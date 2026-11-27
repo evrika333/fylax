@@ -329,7 +329,8 @@ function bocStatus(b) {
   const real = b.mode === 'real';
   $('bocStat').innerHTML = `BoC: ${real ? '<span class="tag-real">REAL SANDBOX</span>' : '<span class="tag-mock">MOCK MODE</span>'}` +
     (real ? '' : ` <span class="dim" title="${esc(b.reason)}">${b.reason.includes('401') ? '(sandbox 401)' : ''}</span>`) +
-    (b.mode === 'real-pending' ? ' <a href="/boc/connect" target="_blank">connect ▸</a>' : '');
+    (b.mode === 'real-pending' ? ' <a href="/boc/connect" target="_blank">connect ▸</a>' : '') +
+    (b.mode === 'real' ? ' <a href="/boc/connect" target="_blank" title="new sandbox subscription: resets its request cap (login 999999 / 112233)">renew ▸</a>' : '');
 }
 function syncDevice(d) { document.querySelectorAll('#dev input').forEach((i) => { i.checked = !!d[i.dataset.k]; }); }
 function syncClock(h) { document.querySelectorAll('#clk .btn').forEach((b) => b.classList.toggle('sel', String(h ?? '') === b.dataset.h)); }

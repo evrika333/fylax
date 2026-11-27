@@ -1,7 +1,7 @@
 {
  "scenario": "A",
  "lang": "el",
- "ran_at": "2026-11-27T18:58:49.208Z",
+ "ran_at": "2026-11-27T21:13:36.365Z",
  "checks": [
   {
    "name": "call connected via auto-dial/auto-answer",
@@ -11,7 +11,7 @@
   {
    "name": "registry PASS (BoC token)",
    "ok": true,
-   "detail": "BoC IS calling: Maria K. (Retail Banking) · token boc-cti-1a21e5f4a9d"
+   "detail": "BoC IS calling: Maria K. (Retail Banking) · token boc-cti-1a21edab1bb"
   },
   {
    "name": "caller-ID pass",
@@ -31,7 +31,7 @@
   {
    "name": "live transcript (first final segment)",
    "ok": true,
-   "detail": "delay 592 ms · asr 592 ms · 3.6s audio"
+   "detail": "delay 645 ms · asr 644 ms · 3.6s audio"
   },
   {
    "name": "no scam-request cues in a real BoC call",
@@ -41,37 +41,37 @@
   {
    "name": "transcript segments from both sides",
    "ok": true,
-   "detail": "4 finals · end-to-end delay median 1176 ms, p90 1449 ms"
+   "detail": "4 finals · end-to-end delay median 1212 ms, p90 1713 ms"
   },
   {
    "name": "end-to-end transcript delay under ~3 s (median)",
    "ok": true,
-   "detail": "1176 ms"
+   "detail": "1212 ms"
   },
   {
    "name": "known payee, usual amount → T0",
    "ok": true,
-   "detail": "T0 score 0.083 vop MATCH"
+   "detail": "T0 score 0.13 vop MATCH"
   },
   {
    "name": "SCA redirect opened in a new tab (call keeps running)",
    "ok": true,
-   "detail": "http://127.0.0.1:3300/mock/boc/authorize?paymentid=840ce7f6-0d71-4d8e-91a3-e6535226f455&state=pay-68343c35"
+   "detail": "http://127.0.0.1:3301/mock/boc/authorize?paymentid=9c863825-39b0-4ed6-8417-0ad0c7348f3d&state=pay-39a216ec"
   },
   {
    "name": "BoC /execute → CPLT",
    "ok": true,
-   "detail": "ref 35474941"
+   "detail": "ref 20462241"
   },
   {
    "name": "Call A stays green (max score < 0.30)",
    "ok": true,
-   "detail": "max 0.083"
+   "detail": "max 0.130"
   },
   {
    "name": "wipe: audio rings zeroed + transcript dropped",
    "ok": true,
-   "detail": "768450 B cleared (ring 768000, transcript 450, 4 segs), 2161280 B audio streamed"
+   "detail": "768474 B cleared (ring 768000, transcript 474, 4 segs), 2151040 B audio streamed"
   },
   {
    "name": "replay history after wipe holds no transcript/cue events",
@@ -103,14 +103,14 @@
      "customer"
     ]
    },
-   "t": 1795805890.198,
+   "t": 1795813977.535,
    "rel": 0
   },
   {
    "type": "log",
    "level": "info",
    "msg": "customer phone connected",
-   "t": 1795805890.198,
+   "t": 1795813977.535,
    "rel": 0
   },
   {
@@ -137,14 +137,14 @@
      "customer"
     ]
    },
-   "t": 1795805890.245,
+   "t": 1795813977.579,
    "rel": 0
   },
   {
    "type": "log",
    "level": "info",
    "msg": "caller phone connected",
-   "t": 1795805890.245,
+   "t": 1795813977.579,
    "rel": 0
   },
   {
@@ -155,14 +155,14 @@
    "ms": 1.2,
    "mock": true,
    "note": "contact centre: calling CUST-0001",
-   "t": 1795805891.229,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
    "type": "log",
    "level": "info",
-   "msg": "BoC CTI wrote call token boc-cti-1a21e5f4a9d for CUST-0001 (agent Maria K. (Retail Banking))",
-   "t": 1795805891.23,
+   "msg": "BoC CTI wrote call token boc-cti-1a21edab1bb for CUST-0001 (agent Maria K. (Retail Banking))",
+   "t": 1795813978.556,
    "rel": 0
   },
   {
@@ -172,7 +172,7 @@
    "evidence": "",
    "ms": null,
    "mock": false,
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
@@ -182,7 +182,7 @@
    "evidence": "",
    "ms": null,
    "mock": true,
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
@@ -192,7 +192,7 @@
    "evidence": "",
    "ms": null,
    "mock": true,
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
@@ -202,7 +202,7 @@
    "evidence": "",
    "ms": null,
    "mock": false,
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
@@ -212,7 +212,7 @@
    "evidence": "",
    "ms": null,
    "mock": false,
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
@@ -222,7 +222,7 @@
    "evidence": "(redacted)",
    "ms": null,
    "mock": false,
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
@@ -232,7 +232,7 @@
    "evidence": "(redacted)",
    "ms": null,
    "mock": false,
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
@@ -242,7 +242,7 @@
    "evidence": "",
    "ms": null,
    "mock": false,
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
@@ -252,7 +252,7 @@
    "evidence": "",
    "ms": null,
    "mock": false,
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
@@ -262,7 +262,7 @@
    "evidence": "",
    "ms": null,
    "mock": false,
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
@@ -272,7 +272,7 @@
    "evidence": "",
    "ms": null,
    "mock": true,
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
@@ -282,7 +282,7 @@
    "evidence": "",
    "ms": null,
    "mock": true,
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
@@ -292,7 +292,7 @@
    "evidence": "",
    "ms": null,
    "mock": false,
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
@@ -302,7 +302,7 @@
    "evidence": "",
    "ms": null,
    "mock": false,
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
@@ -312,7 +312,7 @@
    "evidence": "",
    "ms": null,
    "mock": false,
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
@@ -322,27 +322,27 @@
    "evidence": "",
    "ms": null,
    "mock": false,
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
    "type": "log",
    "level": "info",
    "msg": "armed Call A: real BoC agent · lang=el · route=boc_trunk",
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
    "type": "timeline",
    "label": "armed: Call A: real BoC agent",
    "kind": "info",
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
    "type": "state",
    "state": {
-    "call_id": "call-9a1c113a",
+    "call_id": "call-d2ccaac1",
     "scenario": "A",
     "caller_id": "22128000",
     "lang": "el",
@@ -363,32 +363,32 @@
      "customer"
     ]
    },
-   "t": 1795805891.23,
+   "t": 1795813978.556,
    "rel": 0
   },
   {
    "type": "timeline",
    "label": "ringing: 22128000 → customer",
    "kind": "call",
-   "t": 1795805891.664,
+   "t": 1795813978.989,
    "rel": 0
   },
   {
    "type": "log",
    "level": "info",
    "msg": "incoming call presented as 22128000",
-   "t": 1795805891.664,
+   "t": 1795813978.989,
    "rel": 0
   },
   {
    "type": "state",
    "state": {
-    "call_id": "call-9a1c113a",
+    "call_id": "call-d2ccaac1",
     "scenario": "A",
     "caller_id": "22128000",
     "lang": "el",
     "state": "ringing",
-    "t0": 1795805891.6638093,
+    "t0": 1795813978.988991,
     "registry": null,
     "telco": null,
     "consent": [],
@@ -404,15 +404,15 @@
      "customer"
     ]
    },
-   "t": 1795805891.664,
+   "t": 1795813978.989,
    "rel": 0
   },
   {
    "type": "timeline",
    "label": "customer answered · call connected",
    "kind": "call",
-   "t": 1795805892.905,
-   "rel": 1.24
+   "t": 1795813980.222,
+   "rel": 1.23
   },
   {
    "type": "node",
@@ -421,18 +421,18 @@
    "evidence": "2 parties joined · server relay up (16 kHz PCM over WebSocket)",
    "ms": 0,
    "mock": false,
-   "t": 1795805892.905,
-   "rel": 1.24
+   "t": 1795813980.222,
+   "rel": 1.23
   },
   {
    "type": "state",
    "state": {
-    "call_id": "call-9a1c113a",
+    "call_id": "call-d2ccaac1",
     "scenario": "A",
     "caller_id": "22128000",
     "lang": "el",
     "state": "connected",
-    "t0": 1795805891.6638093,
+    "t0": 1795813978.988991,
     "registry": null,
     "telco": null,
     "consent": [],
@@ -448,8 +448,8 @@
      "customer"
     ]
    },
-   "t": 1795805892.905,
-   "rel": 1.24
+   "t": 1795813980.222,
+   "rel": 1.23
   },
   {
    "type": "node",
@@ -458,28 +458,28 @@
    "evidence": "",
    "ms": null,
    "mock": true,
-   "t": 1795805892.905,
-   "rel": 1.24
+   "t": 1795813980.223,
+   "rel": 1.23
   },
   {
    "type": "api",
    "method": "GET",
    "path": "/mock/telco/cli-risk?msisdn=22128000",
    "status": 200,
-   "ms": 49.864430009620264,
+   "ms": 50.267915008589625,
    "mock": true,
-   "t": 1795805892.955,
-   "rel": 1.29
+   "t": 1795813980.273,
+   "rel": 1.28
   },
   {
    "type": "node",
    "id": "callerid",
    "status": "pass",
    "evidence": "BoC contact-centre SIP trunk · Domestic trunk owned by the number holder",
-   "ms": 49.9,
+   "ms": 50.3,
    "mock": true,
-   "t": 1795805892.955,
-   "rel": 1.29
+   "t": 1795813980.273,
+   "rel": 1.28
   },
   {
    "type": "node",
@@ -488,35 +488,35 @@
    "evidence": "",
    "ms": null,
    "mock": true,
-   "t": 1795805892.955,
-   "rel": 1.29
+   "t": 1795813980.273,
+   "rel": 1.28
   },
   {
    "type": "api",
    "method": "GET",
    "path": "/mock/boc-call-registry?customer=CUST-0001",
    "status": 200,
-   "ms": 30.394251982215792,
+   "ms": 29.924342001322657,
    "mock": true,
-   "t": 1795805892.985,
-   "rel": 1.32
+   "t": 1795813980.303,
+   "rel": 1.31
   },
   {
    "type": "node",
    "id": "registry",
    "status": "pass",
-   "evidence": "BoC IS calling: Maria K. (Retail Banking) · token boc-cti-1a21e5f4a9d",
-   "ms": 30.4,
+   "evidence": "BoC IS calling: Maria K. (Retail Banking) · token boc-cti-1a21edab1bb",
+   "ms": 29.9,
    "mock": true,
-   "t": 1795805892.985,
-   "rel": 1.32
+   "t": 1795813980.303,
+   "rel": 1.31
   },
   {
    "type": "timeline",
    "label": "✓ registry: BoC is calling",
    "kind": "ok",
-   "t": 1795805892.985,
-   "rel": 1.32
+   "t": 1795813980.303,
+   "rel": 1.31
   },
   {
    "type": "node",
@@ -525,8 +525,8 @@
    "evidence": "beep + notice sent to both phones",
    "ms": null,
    "mock": false,
-   "t": 1795805892.985,
-   "rel": 1.32
+   "t": 1795813980.303,
+   "rel": 1.31
   },
   {
    "type": "node",
@@ -535,8 +535,8 @@
    "evidence": "parakeet-tdt-0.6b-v3-greek int8 (el) + whisper-small int8 (en/ru) · RAM ring 12.0 s per speaker",
    "ms": null,
    "mock": false,
-   "t": 1795805892.985,
-   "rel": 1.32
+   "t": 1795813980.303,
+   "rel": 1.31
   },
   {
    "type": "node",
@@ -545,8 +545,8 @@
    "evidence": "(redacted)",
    "ms": null,
    "mock": false,
-   "t": 1795805892.985,
-   "rel": 1.32
+   "t": 1795813980.303,
+   "rel": 1.31
   },
   {
    "type": "node",
@@ -555,8 +555,8 @@
    "evidence": "(redacted)",
    "ms": null,
    "mock": false,
-   "t": 1795805892.985,
-   "rel": 1.32
+   "t": 1795813980.303,
+   "rel": 1.31
   },
   {
    "type": "node",
@@ -565,30 +565,30 @@
    "evidence": "no remote access · no screen share · no BoC SMS with link (simulated)",
    "ms": null,
    "mock": false,
-   "t": 1795805892.985,
-   "rel": 1.32
+   "t": 1795813980.303,
+   "rel": 1.31
   },
   {
    "type": "device",
    "device": {},
-   "t": 1795805892.985,
-   "rel": 1.32
+   "t": 1795813980.303,
+   "rel": 1.31
   },
   {
    "type": "state",
    "state": {
-    "call_id": "call-9a1c113a",
+    "call_id": "call-d2ccaac1",
     "scenario": "A",
     "caller_id": "22128000",
     "lang": "el",
     "state": "connected",
-    "t0": 1795805891.6638093,
+    "t0": 1795813978.988991,
     "registry": {
      "customer": "CUST-0001",
      "boc_calling": true,
      "agent": "Maria K. (Retail Banking)",
-     "token": "boc-cti-1a21e5f4a9d",
-     "since": "2026-11-27T18:58:11.229470+00:00"
+     "token": "boc-cti-1a21edab1bb",
+     "since": "2026-11-27T21:12:58.555862+00:00"
     },
     "telco": {
      "msisdn": "22128000",
@@ -612,8 +612,8 @@
      "customer"
     ]
    },
-   "t": 1795805892.985,
-   "rel": 1.32
+   "t": 1795813980.303,
+   "rel": 1.31
   },
   {
    "type": "risk",
@@ -628,19 +628,19 @@
    "content_applied": 0,
    "content_capped": false,
    "why": "call connected",
-   "fusion_ms": 0.037,
-   "t": 1795805892.985,
-   "rel": 1.32
+   "fusion_ms": 0.051,
+   "t": 1795813980.303,
+   "rel": 1.31
   },
   {
    "type": "node",
    "id": "fusion",
    "status": "pass",
    "evidence": "σ(-3.0 +0.00) = 0.05 · prior only",
-   "ms": 0,
+   "ms": 0.1,
    "mock": false,
-   "t": 1795805892.985,
-   "rel": 1.32
+   "t": 1795813980.303,
+   "rel": 1.31
   },
   {
    "type": "node",
@@ -649,34 +649,34 @@
    "evidence": "T0 (score band T0)",
    "ms": null,
    "mock": false,
-   "t": 1795805892.985,
-   "rel": 1.32
+   "t": 1795813980.303,
+   "rel": 1.31
   },
   {
    "type": "node",
    "id": "consent",
    "status": "running",
-   "evidence": "beep + \"analysed by Fylax\" notice shown · acknowledged by: caller",
+   "evidence": "beep + \"analysed by Fylax\" notice shown · acknowledged by: customer",
    "ms": null,
    "mock": false,
-   "t": 1795805892.991,
-   "rel": 1.33
+   "t": 1795813980.308,
+   "rel": 1.32
   },
   {
    "type": "state",
    "state": {
-    "call_id": "call-9a1c113a",
+    "call_id": "call-d2ccaac1",
     "scenario": "A",
     "caller_id": "22128000",
     "lang": "el",
     "state": "connected",
-    "t0": 1795805891.6638093,
+    "t0": 1795813978.988991,
     "registry": {
      "customer": "CUST-0001",
      "boc_calling": true,
      "agent": "Maria K. (Retail Banking)",
-     "token": "boc-cti-1a21e5f4a9d",
-     "since": "2026-11-27T18:58:11.229470+00:00"
+     "token": "boc-cti-1a21edab1bb",
+     "since": "2026-11-27T21:12:58.555862+00:00"
     },
     "telco": {
      "msisdn": "22128000",
@@ -688,7 +688,7 @@
      "reason": "Domestic trunk owned by the number holder"
     },
     "consent": [
-     "caller"
+     "customer"
     ],
     "customer": {
      "name": "Andreas Michael",
@@ -702,8 +702,8 @@
      "customer"
     ]
    },
-   "t": 1795805892.991,
-   "rel": 1.33
+   "t": 1795813980.308,
+   "rel": 1.32
   },
   {
    "type": "node",
@@ -712,31 +712,31 @@
    "evidence": "beep + \"analysed by Fylax\" notice shown · acknowledged by: caller, customer",
    "ms": null,
    "mock": false,
-   "t": 1795805892.992,
-   "rel": 1.33
+   "t": 1795813980.309,
+   "rel": 1.32
   },
   {
    "type": "timeline",
    "label": "consent notice played on both phones",
    "kind": "ok",
-   "t": 1795805892.992,
-   "rel": 1.33
+   "t": 1795813980.309,
+   "rel": 1.32
   },
   {
    "type": "state",
    "state": {
-    "call_id": "call-9a1c113a",
+    "call_id": "call-d2ccaac1",
     "scenario": "A",
     "caller_id": "22128000",
     "lang": "el",
     "state": "connected",
-    "t0": 1795805891.6638093,
+    "t0": 1795813978.988991,
     "registry": {
      "customer": "CUST-0001",
      "boc_calling": true,
      "agent": "Maria K. (Retail Banking)",
-     "token": "boc-cti-1a21e5f4a9d",
-     "since": "2026-11-27T18:58:11.229470+00:00"
+     "token": "boc-cti-1a21edab1bb",
+     "since": "2026-11-27T21:12:58.555862+00:00"
     },
     "telco": {
      "msisdn": "22128000",
@@ -763,8 +763,8 @@
      "customer"
     ]
    },
-   "t": 1795805892.992,
-   "rel": 1.33
+   "t": 1795813980.309,
+   "rel": 1.32
   },
   {
    "type": "transcript",
@@ -775,22 +775,22 @@
     "len": 14,
     "sha": "cd00dceb346f"
    },
-   "asr_ms": 496,
-   "delay_ms": 496,
+   "asr_ms": 404,
+   "delay_ms": 404,
    "since_speech_ms": null,
    "audio_s": 1.59,
-   "t": 1795805897.456,
-   "rel": 5.79
+   "t": 1795813984.69,
+   "rel": 5.7
   },
   {
    "type": "node",
    "id": "transcript",
    "status": "running",
-   "evidence": "partial · ASR 496 ms",
+   "evidence": "partial · ASR 404 ms",
    "ms": null,
    "mock": false,
-   "t": 1795805897.456,
-   "rel": 5.79
+   "t": 1795813984.69,
+   "rel": 5.7
   },
   {
    "type": "transcript",
@@ -801,22 +801,22 @@
     "len": 53,
     "sha": "753a7349d362"
    },
-   "asr_ms": 668,
-   "delay_ms": 669,
+   "asr_ms": 651,
+   "delay_ms": 651,
    "since_speech_ms": null,
    "audio_s": 3.99,
-   "t": 1795805900.029,
-   "rel": 8.37
+   "t": 1795813987.337,
+   "rel": 8.35
   },
   {
    "type": "node",
    "id": "transcript",
    "status": "running",
-   "evidence": "partial · ASR 668 ms",
+   "evidence": "partial · ASR 651 ms",
    "ms": null,
    "mock": false,
-   "t": 1795805900.029,
-   "rel": 8.37
+   "t": 1795813987.337,
+   "rel": 8.35
   },
   {
    "type": "transcript",
@@ -827,22 +827,22 @@
     "len": 53,
     "sha": "753a7349d362"
    },
-   "asr_ms": 592,
-   "delay_ms": 592,
-   "since_speech_ms": 1740,
+   "asr_ms": 644,
+   "delay_ms": 645,
+   "since_speech_ms": 1775,
    "audio_s": 3.6,
-   "t": 1795805900.63,
-   "rel": 8.97
+   "t": 1795813987.99,
+   "rel": 9
   },
   {
    "type": "node",
    "id": "transcript",
    "status": "running",
-   "evidence": "1 final segments · ASR 592 ms · delay median 592 ms",
+   "evidence": "1 final segments · ASR 644 ms · delay median 645 ms",
    "ms": null,
    "mock": false,
-   "t": 1795805900.63,
-   "rel": 8.97
+   "t": 1795813987.99,
+   "rel": 9
   },
   {
    "type": "transcript",
@@ -850,25 +850,77 @@
    "utt": 1,
    "final": false,
    "text": {
-    "len": 2,
-    "sha": "30f3d50e5918"
+    "len": 6,
+    "sha": "e224dba32c33"
    },
-   "asr_ms": 431,
-   "delay_ms": 431,
+   "asr_ms": 407,
+   "delay_ms": 408,
    "since_speech_ms": null,
    "audio_s": 1.59,
-   "t": 1795805902.922,
-   "rel": 11.26
+   "t": 1795813990.167,
+   "rel": 11.18
   },
   {
    "type": "node",
    "id": "transcript",
    "status": "running",
-   "evidence": "1 final segments · ASR 431 ms · delay median 592 ms",
+   "evidence": "1 final segments · ASR 407 ms · delay median 645 ms",
    "ms": null,
    "mock": false,
-   "t": 1795805902.922,
-   "rel": 11.26
+   "t": 1795813990.167,
+   "rel": 11.18
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 1,
+   "final": false,
+   "text": {
+    "len": 11,
+    "sha": "9eab0106a876"
+   },
+   "asr_ms": 546,
+   "delay_ms": 547,
+   "since_speech_ms": null,
+   "audio_s": 2.79,
+   "t": 1795813991.515,
+   "rel": 12.53
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "1 final segments · ASR 546 ms · delay median 645 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795813991.515,
+   "rel": 12.53
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 1,
+   "final": false,
+   "text": {
+    "len": 36,
+    "sha": "4a78f82cdae7"
+   },
+   "asr_ms": 1380,
+   "delay_ms": 1381,
+   "since_speech_ms": null,
+   "audio_s": 7.59,
+   "t": 1795813997.139,
+   "rel": 18.15
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "1 final segments · ASR 1380 ms · delay median 645 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795813997.139,
+   "rel": 18.15
   },
   {
    "type": "transcript",
@@ -879,48 +931,22 @@
     "len": 24,
     "sha": "308f3452aaa9"
    },
-   "asr_ms": 532,
-   "delay_ms": 533,
+   "asr_ms": 524,
+   "delay_ms": 525,
    "since_speech_ms": null,
    "audio_s": 1.59,
-   "t": 1795805909.904,
+   "t": 1795813997.23,
    "rel": 18.24
   },
   {
    "type": "node",
    "id": "transcript",
    "status": "running",
-   "evidence": "1 final segments · ASR 532 ms · delay median 592 ms",
+   "evidence": "1 final segments · ASR 524 ms · delay median 645 ms",
    "ms": null,
    "mock": false,
-   "t": 1795805909.904,
+   "t": 1795813997.23,
    "rel": 18.24
-  },
-  {
-   "type": "transcript",
-   "role": "customer",
-   "utt": 1,
-   "final": false,
-   "text": {
-    "len": 37,
-    "sha": "c5cdf7189a28"
-   },
-   "asr_ms": 1462,
-   "delay_ms": 1463,
-   "since_speech_ms": null,
-   "audio_s": 7.59,
-   "t": 1795805909.944,
-   "rel": 18.28
-  },
-  {
-   "type": "node",
-   "id": "transcript",
-   "status": "running",
-   "evidence": "1 final segments · ASR 1462 ms · delay median 592 ms",
-   "ms": null,
-   "mock": false,
-   "t": 1795805909.945,
-   "rel": 18.28
   },
   {
    "type": "transcript",
@@ -928,25 +954,25 @@
    "utt": 1,
    "final": true,
    "text": {
-    "len": 37,
-    "sha": "92f81aff9c5d"
+    "len": 50,
+    "sha": "f0ea1a8ddb0f"
    },
-   "asr_ms": 1448,
-   "delay_ms": 1449,
-   "since_speech_ms": 3092,
+   "asr_ms": 1712,
+   "delay_ms": 1713,
+   "since_speech_ms": 3271,
    "audio_s": 7.5,
-   "t": 1795805911.394,
-   "rel": 19.73
+   "t": 1795813998.852,
+   "rel": 19.86
   },
   {
    "type": "node",
    "id": "transcript",
    "status": "running",
-   "evidence": "2 final segments · ASR 1448 ms · delay median 1449 ms",
+   "evidence": "2 final segments · ASR 1712 ms · delay median 1713 ms",
    "ms": null,
    "mock": false,
-   "t": 1795805911.394,
-   "rel": 19.73
+   "t": 1795813998.852,
+   "rel": 19.86
   },
   {
    "type": "transcript",
@@ -954,25 +980,25 @@
    "utt": 2,
    "final": false,
    "text": {
-    "len": 56,
-    "sha": "647e7ff05806"
+    "len": 58,
+    "sha": "3a6d5290b9c6"
    },
-   "asr_ms": 683,
-   "delay_ms": 684,
+   "asr_ms": 964,
+   "delay_ms": 965,
    "since_speech_ms": null,
    "audio_s": 3.99,
-   "t": 1795805912.454,
-   "rel": 20.79
+   "t": 1795814000.08,
+   "rel": 21.09
   },
   {
    "type": "node",
    "id": "transcript",
    "status": "running",
-   "evidence": "2 final segments · ASR 683 ms · delay median 1449 ms",
+   "evidence": "2 final segments · ASR 964 ms · delay median 1713 ms",
    "ms": null,
    "mock": false,
-   "t": 1795805912.454,
-   "rel": 20.79
+   "t": 1795814000.08,
+   "rel": 21.09
   },
   {
    "type": "transcript",
@@ -980,25 +1006,25 @@
    "utt": 2,
    "final": true,
    "text": {
-    "len": 55,
-    "sha": "06d3918515b4"
+    "len": 56,
+    "sha": "7363f15bc5ad"
    },
-   "asr_ms": 911,
-   "delay_ms": 912,
-   "since_speech_ms": 2007,
+   "asr_ms": 986,
+   "delay_ms": 988,
+   "since_speech_ms": 2374,
    "audio_s": 3.69,
-   "t": 1795805913.379,
-   "rel": 21.72
+   "t": 1795814001.091,
+   "rel": 22.1
   },
   {
    "type": "node",
    "id": "transcript",
    "status": "running",
-   "evidence": "3 final segments · ASR 911 ms · delay median 912 ms",
+   "evidence": "3 final segments · ASR 986 ms · delay median 988 ms",
    "ms": null,
    "mock": false,
-   "t": 1795805913.379,
-   "rel": 21.72
+   "t": 1795814001.091,
+   "rel": 22.1
   },
   {
    "type": "transcript",
@@ -1007,23 +1033,23 @@
    "final": false,
    "text": {
     "len": 12,
-    "sha": "050db916074a"
+    "sha": "93d0768de71f"
    },
    "asr_ms": 515,
-   "delay_ms": 515,
+   "delay_ms": 516,
    "since_speech_ms": null,
    "audio_s": 1.59,
-   "t": 1795805915.548,
+   "t": 1795814002.864,
    "rel": 23.88
   },
   {
    "type": "node",
    "id": "transcript",
    "status": "running",
-   "evidence": "3 final segments · ASR 515 ms · delay median 912 ms",
+   "evidence": "3 final segments · ASR 515 ms · delay median 988 ms",
    "ms": null,
    "mock": false,
-   "t": 1795805915.548,
+   "t": 1795814002.864,
    "rel": 23.88
   },
   {
@@ -1032,25 +1058,25 @@
    "utt": 2,
    "final": false,
    "text": {
-    "len": 31,
-    "sha": "3940ef5d33da"
+    "len": 50,
+    "sha": "d1d34e33ff10"
    },
-   "asr_ms": 840,
-   "delay_ms": 841,
+   "asr_ms": 1009,
+   "delay_ms": 1009,
    "since_speech_ms": null,
    "audio_s": 3.99,
-   "t": 1795805918.262,
-   "rel": 26.6
+   "t": 1795814005.747,
+   "rel": 26.76
   },
   {
    "type": "node",
    "id": "transcript",
    "status": "running",
-   "evidence": "3 final segments · ASR 840 ms · delay median 912 ms",
+   "evidence": "3 final segments · ASR 1009 ms · delay median 988 ms",
    "ms": null,
    "mock": false,
-   "t": 1795805918.262,
-   "rel": 26.6
+   "t": 1795814005.747,
+   "rel": 26.76
   },
   {
    "type": "transcript",
@@ -1058,24 +1084,24 @@
    "utt": 3,
    "final": false,
    "text": {
-    "len": 8,
-    "sha": "32cc1145ec3c"
+    "len": 9,
+    "sha": "456472d38e9c"
    },
    "asr_ms": 734,
-   "delay_ms": 735,
+   "delay_ms": 734,
    "since_speech_ms": null,
    "audio_s": 1.59,
-   "t": 1795805919.426,
+   "t": 1795814006.753,
    "rel": 27.76
   },
   {
    "type": "node",
    "id": "transcript",
    "status": "running",
-   "evidence": "3 final segments · ASR 734 ms · delay median 912 ms",
+   "evidence": "3 final segments · ASR 734 ms · delay median 988 ms",
    "ms": null,
    "mock": false,
-   "t": 1795805919.426,
+   "t": 1795814006.753,
    "rel": 27.76
   },
   {
@@ -1084,25 +1110,25 @@
    "utt": 2,
    "final": true,
    "text": {
-    "len": 52,
-    "sha": "20df4d25865b"
+    "len": 50,
+    "sha": "d1d34e33ff10"
    },
-   "asr_ms": 1175,
-   "delay_ms": 1176,
-   "since_speech_ms": 1988,
-   "audio_s": 4.11,
-   "t": 1795805919.437,
-   "rel": 27.77
+   "asr_ms": 1211,
+   "delay_ms": 1212,
+   "since_speech_ms": 2221,
+   "audio_s": 4.08,
+   "t": 1795814006.959,
+   "rel": 27.97
   },
   {
    "type": "node",
    "id": "transcript",
    "status": "running",
-   "evidence": "4 final segments · ASR 1175 ms · delay median 1176 ms",
+   "evidence": "4 final segments · ASR 1211 ms · delay median 1212 ms",
    "ms": null,
    "mock": false,
-   "t": 1795805919.437,
-   "rel": 27.77
+   "t": 1795814006.959,
+   "rel": 27.97
   },
   {
    "type": "transcript",
@@ -1111,24 +1137,24 @@
    "final": false,
    "text": {
     "len": 6,
-    "sha": "72a49b6d4b46"
+    "sha": "d475a94fcf3f"
    },
-   "asr_ms": 681,
-   "delay_ms": 681,
+   "asr_ms": 647,
+   "delay_ms": 647,
    "since_speech_ms": null,
    "audio_s": 2.79,
-   "t": 1795805920.572,
-   "rel": 28.91
+   "t": 1795814007.853,
+   "rel": 28.86
   },
   {
    "type": "node",
    "id": "transcript",
    "status": "running",
-   "evidence": "4 final segments · ASR 681 ms · delay median 1176 ms",
+   "evidence": "4 final segments · ASR 647 ms · delay median 1212 ms",
    "ms": null,
    "mock": false,
-   "t": 1795805920.572,
-   "rel": 28.91
+   "t": 1795814007.853,
+   "rel": 28.86
   },
   {
    "type": "transcript",
@@ -1136,31 +1162,31 @@
    "utt": 3,
    "final": false,
    "text": {
-    "len": 4,
-    "sha": "34b8e809d402"
+    "len": 8,
+    "sha": "a4bb11567280"
    },
-   "asr_ms": 892,
-   "delay_ms": 892,
+   "asr_ms": 843,
+   "delay_ms": 843,
    "since_speech_ms": null,
    "audio_s": 3.99,
-   "t": 1795805921.983,
-   "rel": 30.32
+   "t": 1795814009.259,
+   "rel": 30.27
   },
   {
    "type": "node",
    "id": "transcript",
    "status": "running",
-   "evidence": "4 final segments · ASR 892 ms · delay median 1176 ms",
+   "evidence": "4 final segments · ASR 843 ms · delay median 1212 ms",
    "ms": null,
    "mock": false,
-   "t": 1795805921.983,
-   "rel": 30.32
+   "t": 1795814009.259,
+   "rel": 30.27
   },
   {
    "type": "timeline",
    "label": "banking app opened mid-call",
    "kind": "warn",
-   "t": 1795805922.127,
+   "t": 1795814009.447,
    "rel": 30.46
   },
   {
@@ -1170,7 +1196,7 @@
    "evidence": "simulated: app opened mid call",
    "ms": null,
    "mock": false,
-   "t": 1795805922.127,
+   "t": 1795814009.447,
    "rel": 30.46
   },
   {
@@ -1178,7 +1204,7 @@
    "device": {
     "app_opened_mid_call": true
    },
-   "t": 1795805922.127,
+   "t": 1795814009.447,
    "rel": 30.46
   },
   {
@@ -1204,8 +1230,8 @@
    "content_applied": 0,
    "content_capped": false,
    "why": "app opened mid-call",
-   "fusion_ms": 0.07,
-   "t": 1795805922.127,
+   "fusion_ms": 0.067,
+   "t": 1795814009.447,
    "rel": 30.46
   },
   {
@@ -1215,7 +1241,7 @@
    "evidence": "σ(-3.0 +0.60) = 0.08 · app_opened_mid_call",
    "ms": 0.1,
    "mock": false,
-   "t": 1795805922.127,
+   "t": 1795814009.448,
    "rel": 30.46
   },
   {
@@ -1225,7 +1251,7 @@
    "evidence": "T0 (score band T0)",
    "ms": null,
    "mock": false,
-   "t": 1795805922.127,
+   "t": 1795814009.448,
    "rel": 30.46
   },
   {
@@ -1235,15 +1261,15 @@
    "evidence": "T0: silent · reason codes logged",
    "ms": null,
    "mock": false,
-   "t": 1795805922.127,
+   "t": 1795814009.448,
    "rel": 30.46
   },
   {
    "type": "timeline",
    "label": "payment attempt €86.40 → CY26 0050…",
    "kind": "pay",
-   "t": 1795805922.257,
-   "rel": 30.59
+   "t": 1795814009.553,
+   "rel": 30.56
   },
   {
    "type": "node",
@@ -1252,8 +1278,8 @@
    "evidence": "€86.40 to Electricity Authority of Cyprus · CY26 0050 0001 0000 0012 3400 991 · DURING A CALL",
    "ms": null,
    "mock": false,
-   "t": 1795805922.257,
-   "rel": 30.59
+   "t": 1795814009.553,
+   "rel": 30.56
   },
   {
    "type": "node",
@@ -1262,98 +1288,98 @@
    "evidence": "MOCK · balance + statement",
    "ms": null,
    "mock": false,
-   "t": 1795805922.257,
-   "rel": 30.59
+   "t": 1795814009.553,
+   "rel": 30.56
   },
   {
    "type": "api",
    "method": "GET",
    "path": "/v1/accounts/{id}/balance",
    "status": 200,
-   "ms": 168.1,
+   "ms": 179.9,
    "mock": true,
    "note": "",
-   "t": 1795805922.427,
-   "rel": 30.76
+   "t": 1795814009.733,
+   "rel": 30.74
   },
   {
    "type": "api",
    "method": "GET",
    "path": "/v1/accounts/{id}/statement",
    "status": 200,
-   "ms": 92.4,
+   "ms": 165.6,
    "mock": true,
    "note": "",
-   "t": 1795805922.521,
-   "rel": 30.86
+   "t": 1795814009.902,
+   "rel": 30.91
   },
   {
    "type": "node",
    "id": "boc",
    "status": "pass",
-   "evidence": "MOCK (same shapes) · available €4,820.55 · 44 statement rows · ledger p95 €750, median €90",
-   "ms": 264.5,
+   "evidence": "MOCK (same shapes) · available €4,820.55 · 46 statement rows · ledger p95 €750, median €86",
+   "ms": 348.9,
    "mock": true,
-   "t": 1795805922.521,
-   "rel": 30.86
+   "t": 1795814009.902,
+   "rel": 30.91
   },
   {
    "type": "api",
    "method": "POST",
    "path": "/mock/vop",
    "status": 200,
-   "ms": 42.03615398728289,
+   "ms": 41.27429399522953,
    "mock": true,
    "note": "MATCH",
-   "t": 1795805922.563,
-   "rel": 30.9
+   "t": 1795814009.943,
+   "rel": 30.95
   },
   {
    "type": "node",
    "id": "vop",
    "status": "pass",
    "evidence": "MATCH: Name matches the account holder",
-   "ms": 42,
+   "ms": 41.3,
    "mock": true,
-   "t": 1795805922.564,
-   "rel": 30.9
+   "t": 1795814009.944,
+   "rel": 30.95
   },
   {
    "type": "api",
    "method": "GET",
    "path": "/mock/consortium/iban-risk?h=213995b4dd…",
    "status": 200,
-   "ms": 30.688539991388097,
+   "ms": 33.16454798914492,
    "mock": true,
-   "t": 1795805922.594,
-   "rel": 30.93
+   "t": 1795814009.977,
+   "rel": 30.99
   },
   {
    "type": "node",
    "id": "mule",
    "status": "pass",
    "evidence": "not on the shared list (hashed IBAN only)",
-   "ms": 30.7,
+   "ms": 33.2,
    "mock": true,
-   "t": 1795805922.594,
-   "rel": 30.93
+   "t": 1795814009.977,
+   "rel": 30.99
   },
   {
    "type": "node",
    "id": "payment",
    "status": "warn",
-   "evidence": "€86.40 to Electricity Authority of Cyprus · known payee · 1.0× median · 2% of balance · hour 20:xx (18% of history)",
+   "evidence": "€86.40 to Electricity Authority of Cyprus · known payee · 1.0× median · 2% of balance · hour 23:xx (2% of history)",
    "ms": null,
    "mock": false,
-   "t": 1795805922.594,
-   "rel": 30.93
+   "t": 1795814009.977,
+   "rel": 30.99
   },
   {
    "type": "risk",
-   "score": 0.0832,
+   "score": 0.1301,
    "tier": "T0",
-   "z": -2.4,
-   "score_without_content": 0.0832,
+   "z": -1.9,
+   "score_without_content": 0.1301,
    "tier_from_score": "T0",
    "contributions": [
     {
@@ -1364,6 +1390,15 @@
      "logodds": 0.6,
      "el": "Η τραπεζική εφαρμογή άνοιξε κατά τη διάρκεια κλήσης",
      "en": "Banking app opened mid-call"
+    },
+    {
+     "code": "unusual_hour",
+     "group": "payment",
+     "w": 0.5,
+     "s": 1,
+     "logodds": 0.5,
+     "el": "Ασυνήθιστη ώρα για εσάς",
+     "en": "Unusual hour for this customer"
     }
    ],
    "hard_rules": [],
@@ -1371,19 +1406,19 @@
    "content_applied": 0,
    "content_capped": false,
    "why": "payment attempt",
-   "fusion_ms": 0.051,
-   "t": 1795805922.594,
-   "rel": 30.93
+   "fusion_ms": 0.066,
+   "t": 1795814009.977,
+   "rel": 30.99
   },
   {
    "type": "node",
    "id": "fusion",
    "status": "pass",
-   "evidence": "σ(-3.0 +0.60) = 0.08 · app_opened_mid_call",
+   "evidence": "σ(-3.0 +1.10) = 0.13 · app_opened_mid_call, unusual_hour",
    "ms": 0.1,
    "mock": false,
-   "t": 1795805922.594,
-   "rel": 30.93
+   "t": 1795814009.977,
+   "rel": 30.99
   },
   {
    "type": "node",
@@ -1392,8 +1427,8 @@
    "evidence": "T0 (score band T0)",
    "ms": null,
    "mock": false,
-   "t": 1795805922.594,
-   "rel": 30.93
+   "t": 1795814009.977,
+   "rel": 30.99
   },
   {
    "type": "node",
@@ -1402,18 +1437,18 @@
    "evidence": "T0: silent · reason codes logged · continue to SCA",
    "ms": null,
    "mock": false,
-   "t": 1795805922.597,
-   "rel": 30.93
+   "t": 1795814009.985,
+   "rel": 31
   },
   {
    "type": "payment",
    "payment": {
-    "id": "pay-68343c35",
+    "id": "pay-39a216ec",
     "iban": "CY26 0050 0001 0000 0012 3400 991",
     "name": "Electricity Authority of Cyprus",
     "amount": 86.4,
     "tier": "T0",
-    "score": 0.083,
+    "score": 0.13,
     "status": "warn",
     "boc_payment_id": null,
     "vop": {
@@ -1421,39 +1456,40 @@
      "description": "Name matches the account holder"
     },
     "ref": null,
-    "cooling_left": 0
+    "cooling_left": 0,
+    "boc_mock": false
    },
-   "t": 1795805922.598,
-   "rel": 30.93
+   "t": 1795814009.985,
+   "rel": 31
   },
   {
    "type": "api",
    "method": "POST",
    "path": "/jwssignverifyapi/sign",
    "status": 200,
-   "ms": 47.3,
+   "ms": 73.3,
    "mock": true,
    "note": "",
-   "t": 1795805923.242,
-   "rel": 31.58
+   "t": 1795814010.761,
+   "rel": 31.77
   },
   {
    "type": "api",
    "method": "POST",
    "path": "/v1/payments/initiate",
    "status": 200,
-   "ms": 115.3,
+   "ms": 73.5,
    "mock": true,
    "note": "",
-   "t": 1795805923.359,
-   "rel": 31.7
+   "t": 1795814010.835,
+   "rel": 31.85
   },
   {
    "type": "timeline",
-   "label": "BoC /payments/initiate → 840ce7f6…",
+   "label": "BoC /payments/initiate → 9c863825… (MOCK)",
    "kind": "pay",
-   "t": 1795805923.359,
-   "rel": 31.7
+   "t": 1795814010.835,
+   "rel": 31.85
   },
   {
    "type": "node",
@@ -1462,122 +1498,98 @@
    "evidence": "T0: released to SCA redirect (mock SCA)",
    "ms": null,
    "mock": false,
-   "t": 1795805923.359,
-   "rel": 31.7
+   "t": 1795814010.835,
+   "rel": 31.85
   },
   {
    "type": "timeline",
    "label": "→ SCA redirect",
    "kind": "pay",
-   "t": 1795805923.359,
-   "rel": 31.7
+   "t": 1795814010.835,
+   "rel": 31.85
   },
   {
    "type": "payment",
    "payment": {
-    "id": "pay-68343c35",
+    "id": "pay-39a216ec",
     "iban": "CY26 0050 0001 0000 0012 3400 991",
     "name": "Electricity Authority of Cyprus",
     "amount": 86.4,
     "tier": "T0",
-    "score": 0.083,
+    "score": 0.13,
     "status": "sca",
-    "boc_payment_id": "840ce7f6-0d71-4d8e-91a3-e6535226f455",
+    "boc_payment_id": "9c863825-39b0-4ed6-8417-0ad0c7348f3d",
     "vop": {
      "result": "MATCH",
      "description": "Name matches the account holder"
     },
     "ref": null,
-    "cooling_left": 0
+    "cooling_left": 0,
+    "boc_mock": true
    },
-   "t": 1795805923.359,
-   "rel": 31.7
-  },
-  {
-   "type": "transcript",
-   "role": "caller",
-   "utt": 3,
-   "final": false,
-   "text": {
-    "len": 16,
-    "sha": "b88703c89c27"
-   },
-   "asr_ms": 1107,
-   "delay_ms": 1108,
-   "since_speech_ms": null,
-   "audio_s": 5.19,
-   "t": 1795805923.398,
-   "rel": 31.73
-  },
-  {
-   "type": "node",
-   "id": "transcript",
-   "status": "running",
-   "evidence": "4 final segments · ASR 1107 ms · delay median 1176 ms",
-   "ms": null,
-   "mock": false,
-   "t": 1795805923.398,
-   "rel": 31.73
+   "t": 1795814010.835,
+   "rel": 31.85
   },
   {
    "type": "api",
    "method": "POST",
    "path": "/oauth2/token (authorization_code)",
    "status": 200,
-   "ms": 65.9,
+   "ms": 68.4,
    "mock": true,
    "note": "",
-   "t": 1795805924.452,
-   "rel": 32.79
+   "t": 1795814011.539,
+   "rel": 32.55
   },
   {
    "type": "api",
    "method": "POST",
    "path": "/v1/payments/{id}/execute",
    "status": 200,
-   "ms": 172.8,
+   "ms": 113.1,
    "mock": true,
    "note": "",
-   "t": 1795805924.625,
-   "rel": 32.96
+   "t": 1795814011.652,
+   "rel": 32.66
   },
   {
    "type": "timeline",
-   "label": "/execute → CPLT ref 35474941",
+   "label": "/execute → CPLT ref 20462241",
    "kind": "ok",
-   "t": 1795805924.63,
-   "rel": 32.97
+   "t": 1795814011.653,
+   "rel": 32.66
   },
   {
    "type": "node",
    "id": "boc",
    "status": "pass",
-   "evidence": "/payments/{id}/execute → CPLT · ref 35474941",
+   "evidence": "/payments/{id}/execute → CPLT · ref 20462241",
    "ms": null,
    "mock": false,
-   "t": 1795805924.63,
-   "rel": 32.97
+   "t": 1795814011.653,
+   "rel": 32.66
   },
   {
    "type": "payment",
    "payment": {
-    "id": "pay-68343c35",
+    "id": "pay-39a216ec",
     "iban": "CY26 0050 0001 0000 0012 3400 991",
     "name": "Electricity Authority of Cyprus",
     "amount": 86.4,
     "tier": "T0",
-    "score": 0.083,
+    "score": 0.13,
     "status": "completed",
-    "boc_payment_id": "840ce7f6-0d71-4d8e-91a3-e6535226f455",
+    "boc_payment_id": "9c863825-39b0-4ed6-8417-0ad0c7348f3d",
     "vop": {
      "result": "MATCH",
      "description": "Name matches the account holder"
     },
-    "ref": "35474941",
-    "cooling_left": 0
+    "ref": "20462241",
+    "cooling_left": 0,
+    "boc_mock": true
    },
-   "t": 1795805924.632,
-   "rel": 32.97
+   "t": 1795814011.653,
+   "rel": 32.66
   },
   {
    "type": "transcript",
@@ -1585,32 +1597,32 @@
    "utt": 3,
    "final": false,
    "text": {
-    "len": 51,
-    "sha": "770daff398ea"
+    "len": 53,
+    "sha": "ceea578c0091"
    },
-   "asr_ms": 1416,
-   "delay_ms": 1419,
+   "asr_ms": 1441,
+   "delay_ms": 1442,
    "since_speech_ms": null,
-   "audio_s": 7.59,
-   "t": 1795805926.11,
-   "rel": 34.45
+   "audio_s": 7.65,
+   "t": 1795814013.527,
+   "rel": 34.54
   },
   {
    "type": "node",
    "id": "transcript",
    "status": "running",
-   "evidence": "4 final segments · ASR 1416 ms · delay median 1176 ms",
+   "evidence": "4 final segments · ASR 1441 ms · delay median 1212 ms",
    "ms": null,
    "mock": false,
-   "t": 1795805926.11,
-   "rel": 34.45
+   "t": 1795814013.528,
+   "rel": 34.54
   },
   {
    "type": "timeline",
    "label": "call ended by dashboard",
    "kind": "call",
-   "t": 1795805926.675,
-   "rel": 35.01
+   "t": 1795814013.859,
+   "rel": 34.87
   },
   {
    "type": "node",
@@ -1619,76 +1631,76 @@
    "evidence": "ended by dashboard after 34 s",
    "ms": null,
    "mock": false,
-   "t": 1795805926.675,
-   "rel": 35.01
+   "t": 1795814013.859,
+   "rel": 34.87
   },
   {
    "type": "node",
    "id": "transcript",
    "status": "pass",
-   "evidence": "stopped · 4 segments · median delay 1176 ms · wiped",
+   "evidence": "stopped · 4 segments · median delay 1212 ms · wiped",
    "ms": null,
    "mock": false,
-   "t": 1795805926.725,
-   "rel": 35.06
+   "t": 1795814013.911,
+   "rel": 34.92
   },
   {
    "type": "node",
    "id": "wipe",
    "status": "pass",
-   "evidence": "Audio buffers and transcript wiped from memory. Nothing written to disk. 768,450 bytes cleared (audio ring 768,000 B zeroed · transcript 450 B · 4 segments)",
-   "ms": 0.4,
+   "evidence": "Audio buffers and transcript wiped from memory. Nothing written to disk. 768,474 bytes cleared (audio ring 768,000 B zeroed · transcript 474 B · 4 segments)",
+   "ms": 0.3,
    "mock": false,
    "wipe": {
     "ring_bytes": 768000,
-    "audio_processed_bytes": 2161280,
-    "relay_bytes": 2161280,
-    "transcript_bytes": 450,
+    "audio_processed_bytes": 2151040,
+    "relay_bytes": 2151040,
+    "transcript_bytes": 474,
     "segments": 4,
     "cue_evidence_bytes": 0,
     "llm_bytes": 0,
-    "total_cleared_bytes": 768450,
+    "total_cleared_bytes": 768474,
     "history_events_purged": 17
    },
-   "t": 1795805926.725,
-   "rel": 35.06
+   "t": 1795814013.911,
+   "rel": 34.92
   },
   {
    "type": "wipe",
    "ring_bytes": 768000,
-   "audio_processed_bytes": 2161280,
-   "relay_bytes": 2161280,
-   "transcript_bytes": 450,
+   "audio_processed_bytes": 2151040,
+   "relay_bytes": 2151040,
+   "transcript_bytes": 474,
    "segments": 4,
    "cue_evidence_bytes": 0,
    "llm_bytes": 0,
-   "total_cleared_bytes": 768450,
+   "total_cleared_bytes": 768474,
    "history_events_purged": 17,
-   "t": 1795805926.725,
-   "rel": 35.06
+   "t": 1795814013.911,
+   "rel": 34.92
   },
   {
    "type": "timeline",
-   "label": "memory wipe: 768,450 B cleared, nothing on disk",
+   "label": "memory wipe: 768,474 B cleared, nothing on disk",
    "kind": "ok",
-   "t": 1795805926.725,
-   "rel": 35.06
+   "t": 1795814013.911,
+   "rel": 34.92
   },
   {
    "type": "state",
    "state": {
-    "call_id": "call-9a1c113a",
+    "call_id": "call-d2ccaac1",
     "scenario": "A",
     "caller_id": "22128000",
     "lang": "el",
     "state": "ended",
-    "t0": 1795805891.6638093,
+    "t0": 1795813978.988991,
     "registry": {
      "customer": "CUST-0001",
      "boc_calling": true,
      "agent": "Maria K. (Retail Banking)",
-     "token": "boc-cti-1a21e5f4a9d",
-     "since": "2026-11-27T18:58:11.229470+00:00"
+     "token": "boc-cti-1a21edab1bb",
+     "since": "2026-11-27T21:12:58.555862+00:00"
     },
     "telco": {
      "msisdn": "22128000",
@@ -1715,8 +1727,8 @@
      "customer"
     ]
    },
-   "t": 1795805926.725,
-   "rel": 35.06
+   "t": 1795814013.911,
+   "rel": 34.92
   }
  ]
 }

@@ -56,9 +56,11 @@ hub: Hub | None = None
 async def lifespan(app: FastAPI):
     global hub
     hub = Hub(cfg, PUBLIC)
-    threading.Thread(target=hub.engine.load, daemon=True, name="stt-load").start()
+    if os.environ.get("FYLAX_STT", "1").strip() != "0":   # FYLAX_STT=0: test copies without the ~2 GB speech models
+        threading.Thread(target=hub.engine.load, daemon=True, name="stt-load").start()
     st = await hub.boc.probe()
     log.info("BoC mode: %s (%s)", st["mode"], st["reason"])
+    log.info("access: %s", "OPEN (no key, FYLAX_OPEN=1)" if OPEN_ACCESS else "key required (?k=)")
     yield
     await hub.boc.http.aclose()
 
@@ -67,7 +69,13 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
 OPEN = ("/healthz", "/static/", "/favicon")
 
 
+# FYLAX_OPEN=1 in .env: no access key needed (anyone with the URL can open every page).
+OPEN_ACCESS = os.environ.get("FYLAX_OPEN", "0").strip().lower() in ("1", "true", "yes")
+
+
 def authed(req_or_ws) -> bool:
+    if OPEN_ACCESS:
+        return True
     c = req_or_ws.cookies.get("fylax_k", "")
     return bool(c) and hmac.compare_digest(c, KEY)
 
@@ -337,7 +345,9 @@ async def boc_callback(code: str = "", state: str = "", error: str = ""):
         try:
             await hub.boc.finish_subscription(code)
         except Exception as e:  # noqa: BLE001
-            return HTMLResponse(f"<pre>subscription failed: {e}</pre>", 502)
+            log.warning("BoC subscription activation failed: %s: %s", type(e).__name__, e)
+            hub.logline(f"BoC subscription activation failed: {type(e).__name__}: {e}", "bad")
+            return HTMLResponse(f"<pre>subscription failed: {type(e).__name__}: {e}</pre>", 500)
         return RedirectResponse("/dashboard", 303)
     res = await hub.sca_done(state, code)
     ok = "error" not in res

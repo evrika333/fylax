@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-11-27T19:01:41.227Z",
+ "ran_at": "2026-11-27T21:14:47.271Z",
  "checks": [
   {
    "name": "batch loaded from Jinius (mock)",
@@ -64,7 +64,7 @@
   {
    "name": "bulk payment sent to BoC B2B (mock) · nothing held back",
    "ok": true,
-   "detail": "BLK-533C45E1 · 7 lines €33325.6"
+   "detail": "BLK-2089280E · 7 lines €33325.6"
   },
   {
    "name": "B2B calls in the API log",
@@ -282,40 +282,40 @@
     "total": 33325.6,
     "submitted": null
    },
-   "t": 1795806095.462,
-   "rel": 0
+   "t": 1795814081.338,
+   "rel": 61.69
   },
   {
    "type": "log",
    "level": "info",
    "msg": "SME batch reset",
-   "t": 1795806095.462,
-   "rel": 0
+   "t": 1795814081.338,
+   "rel": 61.69
   },
   {
    "type": "api",
    "method": "GET",
    "path": "/jinius/v1/invoices?status=pending&payer=BIZ-0420",
    "status": 200,
-   "ms": 102.80195099767298,
+   "ms": 101.34810698218644,
    "mock": true,
    "note": "7 invoices",
-   "t": 1795806095.565,
-   "rel": 0.1
+   "t": 1795814081.441,
+   "rel": 61.79
   },
   {
    "type": "timeline",
    "label": "SME: batch B-2026-48 loaded from Jinius · 7 lines",
    "kind": "pay",
-   "t": 1795806095.565,
-   "rel": 0.1
+   "t": 1795814081.441,
+   "rel": 61.79
   },
   {
    "type": "log",
    "level": "info",
    "msg": "SME mode: Mesaoria Foods Ltd · batch B-2026-48 · 7 supplier payments €33,325.60 awaiting Sofia Georgiou's approval",
-   "t": 1795806095.565,
-   "rel": 0.1
+   "t": 1795814081.441,
+   "rel": 61.79
   },
   {
    "type": "sme",
@@ -521,15 +521,15 @@
     "total": 33325.6,
     "submitted": null
    },
-   "t": 1795806095.565,
-   "rel": 0.1
+   "t": 1795814081.441,
+   "rel": 61.79
   },
   {
    "type": "timeline",
    "label": "SME: approver on call ON (simulated)",
    "kind": "warn",
-   "t": 1795806096.368,
-   "rel": 0.91
+   "t": 1795814082.339,
+   "rel": 62.69
   },
   {
    "type": "sme",
@@ -735,106 +735,106 @@
     "total": 33325.6,
     "submitted": null
    },
-   "t": 1795806096.368,
-   "rel": 0.91
+   "t": 1795814082.339,
+   "rel": 62.69
   },
   {
    "type": "api",
    "method": "GET",
    "path": "/jinius/v1/suppliers?payer=BIZ-0420 (verified profiles)",
    "status": 200,
-   "ms": 82.48617898789234,
+   "ms": 53.32692799856886,
    "mock": true,
    "note": "6 suppliers",
-   "t": 1795806096.669,
-   "rel": 1.21
+   "t": 1795814082.491,
+   "rel": 62.84
   },
   {
    "type": "api",
    "method": "POST",
    "path": "/mock/vop · line 1",
    "status": 200,
-   "ms": 30.498634005198255,
+   "ms": 30.496835010126233,
    "mock": true,
    "note": "MATCH",
-   "t": 1795806096.7,
-   "rel": 1.24
+   "t": 1795814082.521,
+   "rel": 62.87
   },
   {
    "type": "api",
    "method": "POST",
    "path": "/mock/vop · line 2",
    "status": 200,
-   "ms": 30.5099849938415,
+   "ms": 30.482019006740302,
    "mock": true,
    "note": "MATCH",
-   "t": 1795806096.73,
-   "rel": 1.27
+   "t": 1795814082.552,
+   "rel": 62.9
   },
   {
    "type": "api",
    "method": "POST",
    "path": "/mock/vop · line 3",
    "status": 200,
-   "ms": 30.593236006097868,
+   "ms": 29.67258502030745,
    "mock": true,
    "note": "MATCH",
-   "t": 1795806096.761,
-   "rel": 1.3
+   "t": 1795814082.582,
+   "rel": 62.93
   },
   {
    "type": "api",
    "method": "POST",
    "path": "/mock/vop · line 4",
    "status": 200,
-   "ms": 30.506959999911487,
+   "ms": 30.635398026788607,
    "mock": true,
    "note": "CLOSE_MATCH",
-   "t": 1795806096.791,
-   "rel": 1.33
+   "t": 1795814082.612,
+   "rel": 62.96
   },
   {
    "type": "api",
    "method": "POST",
    "path": "/mock/vop · line 5",
    "status": 200,
-   "ms": 30.384539015358314,
+   "ms": 30.44458501972258,
    "mock": true,
    "note": "MATCH",
-   "t": 1795806096.822,
-   "rel": 1.36
+   "t": 1795814082.643,
+   "rel": 62.99
   },
   {
    "type": "api",
    "method": "POST",
    "path": "/mock/vop · line 6",
    "status": 200,
-   "ms": 30.05907899932936,
+   "ms": 29.79550400050357,
    "mock": true,
    "note": "MATCH",
-   "t": 1795806096.852,
-   "rel": 1.39
+   "t": 1795814082.673,
+   "rel": 63.02
   },
   {
    "type": "api",
    "method": "POST",
    "path": "/mock/vop · line 7",
    "status": 200,
-   "ms": 30.56034800829366,
+   "ms": 30.607070977566764,
    "mock": true,
    "note": "MATCH",
-   "t": 1795806096.883,
-   "rel": 1.42
+   "t": 1795814082.703,
+   "rel": 63.05
   },
   {
    "type": "api",
    "method": "GET",
    "path": "/mock/consortium/iban-risk ×7 (hashed)",
    "status": 200,
-   "ms": 40.50537900184281,
+   "ms": 40.40319501655176,
    "mock": true,
-   "t": 1795806096.923,
-   "rel": 1.46
+   "t": 1795814082.744,
+   "rel": 63.09
   },
   {
    "type": "risk",
@@ -899,37 +899,37 @@
    "content_applied": 0,
    "content_capped": false,
    "why": "SME batch · line 4 Troodos Packaging Ltd",
-   "fusion_ms": 0.032,
-   "t": 1795806096.924,
-   "rel": 1.46
+   "fusion_ms": 0.033,
+   "t": 1795814082.745,
+   "rel": 63.09
   },
   {
    "type": "timeline",
    "label": "SME: 3 of 7 lines flagged · worst line 4 T3",
    "kind": "bad",
-   "t": 1795806096.924,
-   "rel": 1.46
+   "t": 1795814082.745,
+   "rel": 63.09
   },
   {
    "type": "log",
    "level": "bad",
    "msg": "SME line 4 Troodos Packaging Ltd: T3 locked · vop_mismatch, sme_iban_changed, first_time_payee, approver_on_call",
-   "t": 1795806096.924,
-   "rel": 1.46
+   "t": 1795814082.745,
+   "rel": 63.09
   },
   {
    "type": "log",
    "level": "warn",
    "msg": "SME line 5 Akamas Print & Label Ltd: T2 needs_2nd · amount_p95, approver_on_call",
-   "t": 1795806096.924,
-   "rel": 1.46
+   "t": 1795814082.745,
+   "rel": 63.09
   },
   {
    "type": "log",
    "level": "warn",
    "msg": "SME line 6 A. Charalambous: T1 check · sme_new_beneficiary, first_time_payee, approver_on_call",
-   "t": 1795806096.924,
-   "rel": 1.46
+   "t": 1795814082.745,
+   "rel": 63.09
   },
   {
    "type": "sme",
@@ -992,7 +992,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.049,
+      "fusion_ms": 0.045,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -1054,7 +1054,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.033,
+      "fusion_ms": 0.029,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -1116,7 +1116,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.018,
+      "fusion_ms": 0.02,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -1215,7 +1215,7 @@
        "VoP CLOSE_MATCH (account holder: Troodos Packing Services Ltd)"
       ],
       "mule": false,
-      "fusion_ms": 0.032,
+      "fusion_ms": 0.033,
       "risk": {
        "score": 0.7858,
        "tier": "T3",
@@ -1330,7 +1330,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.017,
+      "fusion_ms": 0.023,
       "risk": {
        "score": 0.2315,
        "tier": "T2",
@@ -1420,7 +1420,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.017,
+      "fusion_ms": 0.028,
       "risk": {
        "score": 0.475,
        "tier": "T1",
@@ -1500,7 +1500,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.013,
+      "fusion_ms": 0.017,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -1532,47 +1532,47 @@
     "total": 33325.6,
     "submitted": null
    },
-   "t": 1795806096.925,
-   "rel": 1.46
+   "t": 1795814082.745,
+   "rel": 63.09
   },
   {
    "type": "timeline",
    "label": "SME: call-back to Troodos Packaging Ltd on the number on file +357 25 871 200",
    "kind": "call",
-   "t": 1795806098.167,
-   "rel": 2.7
+   "t": 1795814084.018,
+   "rel": 64.37
   },
   {
    "type": "log",
    "level": "info",
    "msg": "verification call to +357 25 871 200 (supplier master data since 2018), NOT +44 20 7946 0321 from the email (mock call)",
-   "t": 1795806098.167,
-   "rel": 2.7
+   "t": 1795814084.018,
+   "rel": 64.37
   },
   {
    "type": "api",
    "method": "POST",
    "path": "/mock/consortium/iban-report (hashed)",
    "status": 201,
-   "ms": 50.22097399341874,
+   "ms": 50.29733799165115,
    "mock": true,
    "note": "BEC redirection",
-   "t": 1795806098.517,
-   "rel": 3.06
+   "t": 1795814084.369,
+   "rel": 64.72
   },
   {
    "type": "timeline",
    "label": "SME: Troodos Packaging Ltd did NOT change banks → fake IBAN rejected + reported; paid to the IBAN on file",
    "kind": "ok",
-   "t": 1795806098.517,
-   "rel": 3.06
+   "t": 1795814084.369,
+   "rel": 64.72
   },
   {
    "type": "log",
    "level": "warn",
    "msg": "line 4: fake IBAN CY36 0180… reported to the shared mule list (hash 879fdb4636…) · line restored to the IBAN on file",
-   "t": 1795806098.517,
-   "rel": 3.06
+   "t": 1795814084.369,
+   "rel": 64.72
   },
   {
    "type": "risk",
@@ -1597,9 +1597,9 @@
    "content_applied": 0,
    "content_capped": false,
    "why": "SME batch · line 4 Troodos Packaging Ltd",
-   "fusion_ms": 0.034,
-   "t": 1795806098.518,
-   "rel": 3.06
+   "fusion_ms": 0.043,
+   "t": 1795814084.369,
+   "rel": 64.72
   },
   {
    "type": "sme",
@@ -1662,7 +1662,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.049,
+      "fusion_ms": 0.045,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -1724,7 +1724,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.033,
+      "fusion_ms": 0.029,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -1786,7 +1786,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.018,
+      "fusion_ms": 0.02,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -1853,7 +1853,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.034,
+      "fusion_ms": 0.043,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -1928,7 +1928,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.017,
+      "fusion_ms": 0.023,
       "risk": {
        "score": 0.2315,
        "tier": "T2",
@@ -2018,7 +2018,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.017,
+      "fusion_ms": 0.028,
       "risk": {
        "score": 0.475,
        "tier": "T1",
@@ -2098,7 +2098,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.013,
+      "fusion_ms": 0.017,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -2130,22 +2130,22 @@
     "total": 33325.6,
     "submitted": null
    },
-   "t": 1795806098.518,
-   "rel": 3.06
+   "t": 1795814084.369,
+   "rel": 64.72
   },
   {
    "type": "timeline",
    "label": "SME: second approval requested from Petros Andreou (director)",
    "kind": "warn",
-   "t": 1795806098.876,
-   "rel": 3.41
+   "t": 1795814084.627,
+   "rel": 64.97
   },
   {
    "type": "log",
    "level": "info",
    "msg": "push → Petros Andreou (mock): approve 1 line(s) €12,400.00 · reason: approver on a call + above-normal amount",
-   "t": 1795806098.876,
-   "rel": 3.41
+   "t": 1795814084.627,
+   "rel": 64.97
   },
   {
    "type": "sme",
@@ -2208,7 +2208,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.049,
+      "fusion_ms": 0.045,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -2270,7 +2270,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.033,
+      "fusion_ms": 0.029,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -2332,7 +2332,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.018,
+      "fusion_ms": 0.02,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -2399,7 +2399,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.034,
+      "fusion_ms": 0.043,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -2474,7 +2474,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.017,
+      "fusion_ms": 0.023,
       "risk": {
        "score": 0.2315,
        "tier": "T2",
@@ -2564,7 +2564,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.017,
+      "fusion_ms": 0.028,
       "risk": {
        "score": 0.475,
        "tier": "T1",
@@ -2644,7 +2644,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.013,
+      "fusion_ms": 0.017,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -2676,15 +2676,15 @@
     "total": 33325.6,
     "submitted": null
    },
-   "t": 1795806098.876,
-   "rel": 3.41
+   "t": 1795814084.627,
+   "rel": 64.97
   },
   {
    "type": "timeline",
    "label": "SME: Petros Andreou approved 1 line(s) (simulated)",
    "kind": "ok",
-   "t": 1795806099.107,
-   "rel": 3.65
+   "t": 1795814084.949,
+   "rel": 65.3
   },
   {
    "type": "sme",
@@ -2747,7 +2747,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.049,
+      "fusion_ms": 0.045,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -2809,7 +2809,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.033,
+      "fusion_ms": 0.029,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -2871,7 +2871,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.018,
+      "fusion_ms": 0.02,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -2938,7 +2938,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.034,
+      "fusion_ms": 0.043,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -3013,7 +3013,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.017,
+      "fusion_ms": 0.023,
       "risk": {
        "score": 0.2315,
        "tier": "T2",
@@ -3103,7 +3103,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.017,
+      "fusion_ms": 0.028,
       "risk": {
        "score": 0.475,
        "tier": "T1",
@@ -3183,7 +3183,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.013,
+      "fusion_ms": 0.017,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -3215,44 +3215,44 @@
     "total": 33325.6,
     "submitted": null
    },
-   "t": 1795806099.107,
-   "rel": 3.65
+   "t": 1795814084.949,
+   "rel": 65.3
   },
   {
    "type": "api",
    "method": "POST",
    "path": "/b2b/v1/bulk-payments",
    "status": 201,
-   "ms": 114.38853500294499,
+   "ms": 162.7045839850325,
    "mock": true,
    "note": "7 lines · PENDING_AUTHORIZATION",
-   "t": 1795806099.433,
-   "rel": 3.97
+   "t": 1795814085.187,
+   "rel": 65.53
   },
   {
    "type": "api",
    "method": "POST",
-   "path": "/b2b/v1/bulk-payments/BLK-533C45E1/authorize",
+   "path": "/b2b/v1/bulk-payments/BLK-2089280E/authorize",
    "status": 200,
-   "ms": 134.2150930140633,
+   "ms": 134.60271898657084,
    "mock": true,
    "note": "ACCEPTED",
-   "t": 1795806099.568,
-   "rel": 4.11
+   "t": 1795814085.322,
+   "rel": 65.67
   },
   {
    "type": "timeline",
-   "label": "SME: bulk BLK-533C45E1 sent · 7 lines €33,325.60 · 0 held back",
+   "label": "SME: bulk BLK-2089280E sent · 7 lines €33,325.60 · 0 held back",
    "kind": "ok",
-   "t": 1795806099.568,
-   "rel": 4.11
+   "t": 1795814085.323,
+   "rel": 65.67
   },
   {
    "type": "log",
    "level": "info",
-   "msg": "B2B bulk BLK-533C45E1: 7 lines €33,325.60 ACCEPTED (mock) · held back: none",
-   "t": 1795806099.568,
-   "rel": 4.11
+   "msg": "B2B bulk BLK-2089280E: 7 lines €33,325.60 ACCEPTED (mock) · held back: none",
+   "t": 1795814085.323,
+   "rel": 65.67
   },
   {
    "type": "sme",
@@ -3315,7 +3315,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.049,
+      "fusion_ms": 0.045,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -3377,7 +3377,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.033,
+      "fusion_ms": 0.029,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -3439,7 +3439,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.018,
+      "fusion_ms": 0.02,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -3506,7 +3506,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.034,
+      "fusion_ms": 0.043,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -3581,7 +3581,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.017,
+      "fusion_ms": 0.023,
       "risk": {
        "score": 0.2315,
        "tier": "T2",
@@ -3671,7 +3671,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.017,
+      "fusion_ms": 0.028,
       "risk": {
        "score": 0.475,
        "tier": "T1",
@@ -3751,7 +3751,7 @@
        "VoP MATCH"
       ],
       "mule": false,
-      "fusion_ms": 0.013,
+      "fusion_ms": 0.017,
       "risk": {
        "score": 0.0911,
        "tier": "T0",
@@ -3782,7 +3782,7 @@
     ],
     "total": 33325.6,
     "submitted": {
-     "bulk_id": "BLK-533C45E1",
+     "bulk_id": "BLK-2089280E",
      "lines": 7,
      "total": 33325.6,
      "held": 0,
@@ -3790,8 +3790,8 @@
      "status": "ACCEPTED"
     }
    },
-   "t": 1795806099.569,
-   "rel": 4.11
+   "t": 1795814085.323,
+   "rel": 65.67
   },
   {
    "type": "sme",
@@ -3997,40 +3997,40 @@
     "total": 33325.6,
     "submitted": null
    },
-   "t": 1795806100.673,
-   "rel": 0
+   "t": 1795814086.566,
+   "rel": 66.91
   },
   {
    "type": "log",
    "level": "info",
    "msg": "SME batch reset",
-   "t": 1795806100.673,
-   "rel": 0
+   "t": 1795814086.566,
+   "rel": 66.91
   },
   {
    "type": "api",
    "method": "GET",
    "path": "/jinius/v1/invoices?status=pending&payer=BIZ-0420",
    "status": 200,
-   "ms": 98.52756600594148,
+   "ms": 97.44039399083704,
    "mock": true,
    "note": "7 invoices",
-   "t": 1795806101.015,
-   "rel": 0.1
+   "t": 1795814086.665,
+   "rel": 67.01
   },
   {
    "type": "timeline",
    "label": "SME: batch B-2026-48 loaded from Jinius · 7 lines",
    "kind": "pay",
-   "t": 1795806101.015,
-   "rel": 0.1
+   "t": 1795814086.665,
+   "rel": 67.01
   },
   {
    "type": "log",
    "level": "info",
    "msg": "SME mode: Mesaoria Foods Ltd · batch B-2026-48 · 7 supplier payments €33,325.60 awaiting Sofia Georgiou's approval",
-   "t": 1795806101.015,
-   "rel": 0.1
+   "t": 1795814086.665,
+   "rel": 67.01
   },
   {
    "type": "sme",
@@ -4236,8 +4236,8 @@
     "total": 33325.6,
     "submitted": null
    },
-   "t": 1795806101.015,
-   "rel": 0.1
+   "t": 1795814086.665,
+   "rel": 67.01
   }
  ]
 }

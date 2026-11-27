@@ -21,7 +21,7 @@ import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Callable
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 import httpx
 
@@ -55,6 +55,12 @@ class BocClient:
         self.http = httpx.AsyncClient(timeout=20)
         self._mock_payments: dict[str, dict] = {}
         self._mock_codes: dict[str, str] = {}
+        # The sandbox caps requests per subscription (balance refused after ~4 calls, 2026-11-27), so account
+        # reads are cached, and a refused call falls back to the cache or a labelled MOCK instead of failing.
+        self.cache_s = float(os.environ.get("BOC_CACHE_S", "1800"))
+        self.fallback = os.environ.get("BOC_FALLBACK", "1").strip() != "0"
+        self._cache: dict[str, tuple[float, object]] = {}
+        self.source: dict[str, str] = {}   # what served the last balance/statement: real | cache | mock | mock-fallback
 
     # ---- mode -----------------------------------------------------------------
     async def probe(self) -> dict:
@@ -160,24 +166,44 @@ class BocClient:
         return self.authorize_url(subscription_id=sub["subscriptionId"], state="sub")
 
     def authorize_url(self, subscription_id=None, payment_id=None, state="") -> str:
-        q = {"response_type": "code", "redirect_uri": self.redirect_uri, "scope": "UserOAuth2Security",
-             "client_id": self.client_id, "state": state}
-        if subscription_id:
-            q["subscriptionid"] = subscription_id
+        # redirect_uri goes RAW (as in BoC's guide). The sandbox's consent app rebuilds this query with the
+        # value decoded and the gateway checks it against its rstate: a percent-encoded redirect_uri comes
+        # back as error=badstate (verified 2026-11-27).
+        # The parameter ORDER matters for the same reason: the consent app returns
+        #   subscriptions: ...&client_id&state&subscriptionid   payments: ...&client_id&paymentid&state
+        q = [("response_type", "code"), ("redirect_uri", self.redirect_uri), ("scope", "UserOAuth2Security"),
+             ("client_id", self.client_id)]
         if payment_id:
-            q["paymentid"] = payment_id
-        return PSD2 + "/oauth2/authorize?" + urlencode(q)
+            q += [("paymentid", payment_id), ("state", state)]
+        else:
+            q.append(("state", state))
+            if subscription_id:
+                q.append(("subscriptionid", subscription_id))
+        return PSD2 + "/oauth2/authorize?" + "&".join(
+            f"{k}={v if k == 'redirect_uri' else quote(str(v), safe='-_.~')}" for k, v in q)
 
     async def finish_subscription(self, code: str) -> dict:
         utok = await self._token_code(code)
         sid = self.state["subscription_id"]
         sub = await self._req("GET", PSD2 + f"/v1/subscriptions/{sid}", label="/v1/subscriptions/{id}",
                               headers=self._hdr(utok))
-        accts = sub.get("selectedAccounts") or []
+        if isinstance(sub, list):  # the 2026 sandbox may wrap it in a list (the guide shows an object)
+            sub = next((x for x in sub if isinstance(x, dict)), {})
+        accts = [{"accountId": a["accountId"]} for a in (sub.get("selectedAccounts") or []) if isinstance(a, dict) and a.get("accountId")]
         if not accts:
-            accts = [{"accountId": a["accountId"]} for a in await self._accounts_real(utok, sid)]
-        patch = {k: v for k, v in sub.items() if k not in ("SubscriptionId",)}
-        patch.update({"subscriptionId": sid, "selectedAccounts": accts})
+            try:
+                accts = [{"accountId": a["accountId"]} for a in await self._accounts_real(utok, sid) if a.get("accountId")]
+            except BocError:
+                accts = []
+        if not accts:
+            accts = [{"accountId": CUSTOMER["account_id"]}]  # the account picked on the consent screen
+        # PATCH body as in BoC's "How to test" example
+        patch = {"subscriptionId": sid, "status": sub.get("status", "PENDING"), "description": sub.get("description", "SUBSCRIPTION"),
+                 "selectedAccounts": accts, "accounts": sub.get("accounts") or {"transactionHistory": True, "balance": True,
+                                                                              "details": True, "checkFundsAvailability": True},
+                 "payments": sub.get("payments") or {"limit": 99999999, "currency": "EUR", "amount": 999999999}}
+        if sub.get("expirationDate"):
+            patch["expirationDate"] = sub["expirationDate"]
         res = await self._req("PATCH", PSD2 + f"/v1/subscriptions/{sid}", label="PATCH /v1/subscriptions/{id}",
                               json=patch, headers=self._hdr(utok))
         self.state.update({"subscription_status": res.get("status"), "accounts": [a["accountId"] for a in accts]})
@@ -202,52 +228,96 @@ class BocClient:
         acc = self.state.get("accounts") or []
         return acc[0] if (self.real and acc) else CUSTOMER["account_id"]
 
+    async def _cached(self, key: str, fetch, mock_fetch):
+        """Real read through a cache; on a refusal use the (stale) cache, else a labelled MOCK fallback."""
+        if not self.real:
+            self.source[key] = "mock"
+            return await mock_fetch()
+        hit = self._cache.get(key)
+        if hit and time.time() - hit[0] < self.cache_s:
+            self.source[key] = f"cache ({int(time.time() - hit[0])} s old)"
+            return hit[1]
+        try:
+            val = await fetch()
+        except BocError as e:
+            if hit:
+                self.source[key] = f"cache (BoC refused: {str(e)[:60]})"
+                return hit[1]
+            if not self.fallback:
+                raise
+            self.source[key] = f"mock-fallback (BoC refused: {str(e)[:60]})"
+            return await mock_fetch()
+        self._cache[key] = (time.time(), val)
+        self.source[key] = "real"
+        return val
+
     async def balance(self) -> float:
         aid = self.account_id()
-        if self.real:
-            b = await self._req("GET", PSD2 + f"/v1/accounts/{aid}/balance", label="/v1/accounts/{id}/balance",
-                                headers=self._hdr(await self._token_cc(), subscriptionId=self.state["subscription_id"]))
-            rows = b if isinstance(b, list) else [b]
-            for acc in rows:
-                for bal in acc.get("balances", []):
-                    if bal.get("balanceType") == "AVAILABLE":
-                        return float(bal["amount"])
-            raise BocError("no AVAILABLE balance")
+        return await self._cached(f"balance:{aid}", self._balance_real, self._balance_mock)
+
+    async def _balance_mock(self) -> float:
+        aid = self.account_id() if not self.real else CUSTOMER["account_id"]
         await self._mock("GET", "/v1/accounts/{id}/balance", [{"accountId": aid, "balances": [
             {"amount": MOCK_BALANCE, "balanceType": "AVAILABLE"}, {"amount": MOCK_BALANCE, "balanceType": "CURRENT"}]}])
         return MOCK_BALANCE
 
-    async def statement(self, days: int = 183) -> list[dict]:
+    async def _balance_real(self) -> float:
         aid = self.account_id()
+        b = await self._req("GET", PSD2 + f"/v1/accounts/{aid}/balance", label="/v1/accounts/{id}/balance",
+                            headers=self._hdr(await self._token_cc(), subscriptionId=self.state["subscription_id"]))
+        rows = b if isinstance(b, list) else [b]
+        for acc in rows:
+            for bal in acc.get("balances", []):
+                if bal.get("balanceType") == "AVAILABLE":
+                    return float(bal["amount"])
+        raise BocError("no AVAILABLE balance")
+
+    async def statement(self, days: int = 183) -> list[dict]:
         end = datetime.now(TZ)
         start = end - timedelta(days=days)
-        q = {"startDate": start.strftime("%d/%m/%Y"), "endDate": end.strftime("%d/%m/%Y"), "maxCount": 500}
-        if self.real:
-            b = await self._req("GET", PSD2 + f"/v1/accounts/{aid}/statement", label="/v1/accounts/{id}/statement",
+
+        async def real():
+            q = {"startDate": start.strftime("%d/%m/%Y"), "endDate": end.strftime("%d/%m/%Y"), "maxCount": 500}
+            b = await self._req("GET", PSD2 + f"/v1/accounts/{self.account_id()}/statement", label="/v1/accounts/{id}/statement",
                                 params=q, headers=self._hdr(await self._token_cc(), subscriptionId=self.state["subscription_id"]))
             return b.get("transaction", []) if isinstance(b, dict) else []
-        rows = self.ledger.statement_rows(start, end)
-        await self._mock("GET", "/v1/accounts/{id}/statement", {"transaction": rows}, 90, 240)
-        return rows
+
+        async def mock():
+            rows = self.ledger.statement_rows(start, end)
+            await self._mock("GET", "/v1/accounts/{id}/statement", {"transaction": rows}, 90, 240)
+            return rows
+        return await self._cached(f"statement:{self.account_id()}", real, mock)
 
     # ---- payments ---------------------------------------------------------------------
+    @staticmethod
+    def creditor_bic(iban: str) -> str:
+        """The sandbox rejects an empty creditor bankId ("Invalid object syntax", verified 2026-11-27).
+        Known Cypriot bank codes get their BIC; otherwise SEPA's standard 'NOTPROVIDED'."""
+        i = iban.replace(" ", "").upper()
+        if i.startswith("CY") and len(i) >= 7:
+            return {"002": "BCYPCY2N", "005": "HEBACY2N"}.get(i[4:7], "NOTPROVIDED")
+        return "NOTPROVIDED"
+
     def payment_payload(self, creditor_iban: str, amount: float, details: str) -> dict:
         return {"debtor": {"bankId": "", "accountId": self.account_id()},
-                "creditor": {"bankId": "", "accountId": creditor_iban.replace(" ", "")},
+                "creditor": {"bankId": self.creditor_bic(creditor_iban), "accountId": creditor_iban.replace(" ", "")},
                 "transactionAmount": {"amount": round(amount, 2), "currency": "EUR"},
                 "paymentDetails": details[:60]}
 
-    async def sign(self, payload: dict) -> dict:
-        if self.real:
+    def _use_real(self, mock: bool | None) -> bool:
+        return self.real if mock is None else (not mock)
+
+    async def sign(self, payload: dict, mock: bool | None = None) -> dict:
+        if self._use_real(mock):
             return await self._req("POST", SIGN, label="/jwssignverifyapi/sign", json=payload,
                                    headers={"Content-Type": "application/json", "tppId": "singpaymentdata"})
         return await self._mock("POST", "/jwssignverifyapi/sign", {
             "payload": "eyJtb2NrIjp0cnVlfQ", "signatures": [{"protected": "eyJhbGciOiJSUzI1NiJ9", "signature": "mock"}]}, 40, 90)
 
-    async def initiate(self, signed: dict, device: str, ip: str, session_id: str, login_ts: int) -> dict:
+    async def initiate(self, signed: dict, device: str, ip: str, session_id: str, login_ts: int, mock: bool | None = None) -> dict:
         extra = {"customerDevice": device[:60], "customerIP": ip, "customerSessionId": session_id,
                  "loginTimeStamp": str(login_ts)}
-        if self.real:
+        if self._use_real(mock):
             return await self._req("POST", PSD2 + "/v1/payments/initiate", label="/v1/payments/initiate", json=signed,
                                    headers=self._hdr(await self._token_cc(), subscriptionId=self.state["subscription_id"], **extra))
         pid = str(uuid.uuid4())
@@ -255,8 +325,8 @@ class BocClient:
         return await self._mock("POST", "/v1/payments/initiate", {
             "authCodeNeeded": True, "payment": {"paymentId": pid, "charges": [{"name": "Transfer_charges", "value": "0"}]}})
 
-    def sca_url(self, payment_id: str, state: str) -> str:
-        if self.real:
+    def sca_url(self, payment_id: str, state: str, mock: bool | None = None) -> str:
+        if self._use_real(mock):
             return self.authorize_url(payment_id=payment_id, state=state)
         return "/mock/boc/authorize?" + urlencode({"paymentid": payment_id, "state": state})  # relative: same host as the phone
 
@@ -265,8 +335,8 @@ class BocClient:
         self._mock_codes[code] = payment_id
         return code
 
-    async def execute(self, payment_id: str, code: str) -> dict:
-        if self.real:
+    async def execute(self, payment_id: str, code: str, mock: bool | None = None) -> dict:
+        if self._use_real(mock):
             utok = await self._token_code(code)
             return await self._req("POST", PSD2 + f"/v1/payments/{payment_id}/execute", label="/v1/payments/{id}/execute",
                                    json={}, headers=self._hdr(utok, subscriptionId=self.state.get("subscription_id", "")))

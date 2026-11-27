@@ -89,11 +89,13 @@ class Payment:
     cooling_until: float = 0.0
     answers: dict | None = None
     ref: str | None = None
+    boc_mock: bool = False   # this payment ran on the labelled MOCK (mock mode, or BoC refused in real mode)
 
     def public(self) -> dict:
         return {"id": self.id, "iban": fmt_iban(self.iban), "name": self.name, "amount": self.amount, "tier": self.tier,
                 "score": round(self.score, 3), "status": self.status, "boc_payment_id": self.boc_payment_id,
-                "vop": self.vop, "ref": self.ref, "cooling_left": max(0, round(self.cooling_until - time.time()))}
+                "vop": self.vop, "ref": self.ref, "cooling_left": max(0, round(self.cooling_until - time.time())),
+                "boc_mock": self.boc_mock}
 
 
 class Hub:
@@ -492,7 +494,9 @@ class Hub:
             return {"error": "boc", "el": "Σφάλμα τράπεζας", "en": f"Bank error: {e}"}
         bms = (time.perf_counter() - t) * 1000
         amounts = self.ledger.amounts()
-        if self.boc.real:
+        src_b, src_s = self.boc.source.get(f"balance:{self.boc.account_id()}", "?"), self.boc.source.get(f"statement:{self.boc.account_id()}", "?")
+        real_data = self.boc.real and not src_s.startswith("mock")
+        if real_data:
             amounts += [float(x["transactionAmount"]["amount"]) for x in stmt if x.get("dcInd", "DEBIT") == "DEBIT"]
         a_sorted = sorted(amounts)
         p95 = a_sorted[int(round(0.95 * (len(a_sorted) - 1)))] if a_sorted else 0
@@ -500,8 +504,13 @@ class Hub:
         known = self.ledger.known_payee(iban)
         hour = self.now_hour()
         hshare = self.ledger.hour_share(hour)
-        self.node("boc", "pass", f"{'REAL sandbox' if self.boc.real else 'MOCK (same shapes)'} · available €{balance:,.2f} · "
-                  f"{len(stmt)} statement rows · ledger p95 €{p95:,.0f}, median €{med:,.0f}", bms, mock=not self.boc.real)
+        fell_back = self.boc.real and (src_b.startswith("mock") or src_s.startswith("mock"))
+        label = ("REAL sandbox" if self.boc.real else "MOCK (same shapes)") + ("" if src_b in ("real", "mock") else f" · balance: {src_b}")
+        if fell_back:
+            label = f"REAL sandbox refused → labelled MOCK values ({src_b if src_b.startswith('mock') else src_s})"
+            self.logline(f"BoC sandbox refused an account read → labelled MOCK values for this check", "warn")
+        self.node("boc", "warn" if fell_back else "pass", f"{label} · available €{balance:,.2f} · "
+                  f"{len(stmt)} statement rows · ledger p95 €{p95:,.0f}, median €{med:,.0f}", bms, mock=not real_data)
         # VoP + mule
         t = time.perf_counter(); await asyncio.sleep(0.04)
         p.vop = mocks.vop(iban, p.name)
@@ -577,12 +586,25 @@ class Hub:
         return {**base, "action": "proceed", "msg": texts.OK}
 
     async def initiate(self, p: Payment, device: str, ip: str):
+        payload = self.boc.payment_payload(p.iban, p.amount, p.details or "Fylax Safe Pay")
+        # customerSessionId is mandatory for BoC: the call id, or this payment's id when no call is live
+        args = (device or "unknown", ip, self.s.id or f"app-{p.id}", int(self.s.t0 or time.time()))
+        use_mock = not self.boc.real
         try:
-            signed = await self.boc.sign(self.boc.payment_payload(p.iban, p.amount, p.details or "Fylax Safe Pay"))
-            res = await self.boc.initiate(signed, device, ip, self.s.id, int(self.s.t0 or time.time()))
+            try:
+                res = await self.boc.initiate(await self.boc.sign(payload, mock=use_mock), *args, mock=use_mock)
+            except (BocError, KeyError, TypeError) as e:
+                if use_mock or not self.boc.fallback:
+                    raise
+                # real sandbox refused (e.g. its per-subscription request cap): keep the demo honest + running
+                use_mock = True
+                self.node("boc", "warn", f"BoC sandbox refused /payments/initiate ({str(e)[:80]}) → this payment runs on the labelled MOCK", mock=True)
+                self.logline(f"{p.id}: BoC sandbox refused initiate → labelled MOCK fallback for this payment", "warn")
+                res = await self.boc.initiate(await self.boc.sign(payload, mock=True), *args, mock=True)
             p.boc_payment_id = res["payment"]["paymentId"]
+            p.boc_mock = use_mock
             p.status = "initiated"
-            self.timeline(f"BoC /payments/initiate → {p.boc_payment_id[:8]}…", "pay")
+            self.timeline(f"BoC /payments/initiate → {p.boc_payment_id[:8]}…" + (" (MOCK)" if use_mock else " (REAL sandbox)"), "pay")
         except (BocError, KeyError, TypeError) as e:
             p.status = "failed"
             self.node("boc", "fail", f"initiate failed: {e}")
@@ -614,8 +636,8 @@ class Hub:
 
     def to_sca(self, p: Payment) -> dict:
         p.status = "sca"
-        url = self.boc.sca_url(p.boc_payment_id, state=p.id)
-        self.node("action", "pass" if p.tier in ("T0", "T1") else "warn", f"{p.tier}: released to SCA redirect ({'BoC sandbox login' if self.boc.real else 'mock SCA'})")
+        url = self.boc.sca_url(p.boc_payment_id, state=p.id, mock=p.boc_mock)
+        self.node("action", "pass" if p.tier in ("T0", "T1") else "warn", f"{p.tier}: released to SCA redirect ({'mock SCA' if p.boc_mock else 'BoC sandbox login'})")
         self.timeline("→ SCA redirect", "pay")
         self.emit({"type": "payment", "payment": p.public()})
         return {"payment": p.public(), "action": "sca", "url": url}
@@ -647,7 +669,7 @@ class Hub:
         if not p or p.status != "sca":
             return {"error": "no payment awaiting SCA"}
         try:
-            res = await self.boc.execute(p.boc_payment_id, code)
+            res = await self.boc.execute(p.boc_payment_id, code, mock=p.boc_mock)
         except BocError as e:
             p.status = "failed"
             self.node("boc", "fail", f"execute failed: {e}")

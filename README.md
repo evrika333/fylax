@@ -8,7 +8,9 @@ The server **is the call centre**. Two phones join one call through it. A laptop
 
 ## URLs
 
-The first time on each device, open a link **with `?k=<access key>`**. That sets a cookie, and plain links work after that.
+**Currently public: no key needed** (`FYLAX_OPEN=1` in `.env`). Anyone with the URL can open every page, arm calls and take a phone slot. To require the key again, set `FYLAX_OPEN=0` in `.env` and run `systemctl --user restart fylax`.
+
+With the key required, open a link **with `?k=<access key>`** the first time on each device. That sets a cookie, and plain links work after that.
 The key is in `data/access_key`.
 
 | Screen | URL |
@@ -46,7 +48,7 @@ Before you start: dashboard on the projector. Teammate A has the caller page, te
 2. Caller taps **☏ call the customer**. The customer phone rings with **22128000 · Τράπεζα Κύπρου**. Customer taps **answer**.
 3. Both phones beep and show *"This call is analysed by Fylax for scam protection"*. The customer sees the green **✓ Επαληθεύτηκε: σας καλεί η Τράπεζα Κύπρου / Verified: Bank of Cyprus is calling you**.
 4. Dashboard: caller-ID **pass** (BoC trunk), registry **pass** (token), transcript flowing, no scam cues, score ~0.05–0.08 (T0).
-5. The agent says the appointment line from their screen. The customer opens **Safe Pay**, picks **Electricity / ΑΗΚ**, pays €86.40 → **T0** → *continue to bank approval* → the approval tab → **CPLT**.
+5. The agent says the appointment line from their screen. The customer opens **Safe Pay**, picks **Electricity / ΑΗΚ**, pays €86.40 → **T0** → *continue to bank approval* → the approval tab opens **BoC's own sandbox page**: log in **999999 / 112233** → *Authorize Payment* shows the payment (+ €10 sandbox charge) → **Submit** → type any OTP (the sandbox doesn't check it) → **Confirm** → back to Fylax: **CPLT** with BoC's reference.
 6. **end call** → the wipe card appears: *"Audio buffers and transcript wiped from memory. Nothing written to disk."* with the byte counts.
 
 **1:45 Call B: scammer spoofing 22128000.**
@@ -74,7 +76,8 @@ Before you start: dashboard on the projector. Teammate A has the caller page, te
 Over time? The pitch slot is 5–6 min. Cut Call A's payment (show the green banner, then hang up) to save ~40 s, or show only SME steps 1, 2 and 4. **reset** in the SME overlay restores the batch between rehearsals.
 
 Presenter notes:
-- **Keep the first transfer at or below 50% of the €4,820 balance** (e.g. €2,000). Above half the balance, with *remote-access app* ticked, or with the demo clock on 23:40, the same transfer becomes **T4 instead of T3**. That's fine if you want to show the block straight away.
+- **Before the pitch, renew the BoC subscription** (the sandbox caps requests per subscription): click **renew ▸** next to *BoC: REAL SANDBOX* on the dashboard (or open `/boc/connect`) → log in **999999 / 112233** → tick account **351012345671** → **Submit** → any OTP → **Confirm**. Takes a minute. If BoC refuses a call anyway, that check runs on clearly labelled MOCK values instead of failing.
+- **Keep the first transfer at or below 50% of the balance** (real sandbox: €50,000; labelled-MOCK fallback: €4,820), e.g. €2,000. Above half the balance, with *remote-access app* ticked, or with the demo clock on 23:40, the same transfer becomes **T4 instead of T3**. That's fine if you want to show the block straight away.
 - The device signals on the dashboard (remote access, screen sharing, "BoC" SMS with a link) are **simulated toggles**. "Bank app opened mid-call" is set automatically when the customer opens Safe Pay during the call.
 - A phone that drops (network blip, app switch) has 8 s to reconnect before the call ends. Don't lock the screen.
 - Approving a payment opens the bank-approval page in a **new tab**, so the call keeps running in the first tab.
@@ -88,7 +91,7 @@ Presenter notes:
 | Scam-cue rules (Greek with/without accents, Greeklish, English, Russian, fuzzy against ASR errors) | **Real** |
 | LLM judge (`claude-haiku-5-5`, strict JSON) | **Real but off**: set `ANTHROPIC_API_KEY` in `.env` and restart. Untested here (no key). Note it sends the last ~30 s of transcript to Anthropic's API. |
 | Log-odds fusion, hard rules, content cap, T0–T4 actions on the phone | **Real** (weights are illustrative, from the report's simulator: `config.toml`) |
-| BoC PSD2 sandbox (token, subscription, accounts, balance, statement, JWS sign, initiate, SCA redirect, execute) | **Implemented, but running in MOCK mode**: the sandbox answers `401 client_id unauthorized` for the current credentials (see below). The mock returns the documented response shapes and is labelled MOCK on every line. |
+| BoC PSD2 sandbox (token, subscription consent, accounts, balance, statement, JWS sign, initiate, SCA on BoC's page, execute) | **Real** since 2026-11-27 21:10: verified end to end (initiate 201 → BoC *Authorize Payment* → `/execute` 200, completed with BoC's reference). T3 holds create a real BoC payment and withhold `/execute`. The sandbox statement has no rows, so history comes from the Fylax ledger. If BoC refuses a call (its per-subscription request cap), that step falls back to labelled MOCK values, shown in amber on the dashboard. `BOC_MODE=mock` forces mock. |
 | Fylax ledger: 6 months of synthetic history for "Andreas Michael", hashed payees, p95/median/hour profile | **Real** logic, **synthetic** data |
 | VoP name check, BoC call registry, telco caller-ID risk, consortium mule list, card freeze | **Mock** (`/mock/...`, dashed MOCK nodes) |
 | Device signals: remote access, screen sharing, BoC SMS with a link | **Simulated** toggles. "App opened mid-call" is real. |
@@ -98,14 +101,18 @@ Presenter notes:
 | SME: approver on a call | **Real** when a Fylax call is live, otherwise a **simulated** toggle (as is "remote desktop") |
 | SME: call-back to the supplier, second-approver push, mule-list report | **Mock** (the reported IBAN is added to the in-memory mule list; **reset** removes it) |
 
-### Getting the real BoC sandbox working
+### The real BoC sandbox: setup and what we learned
 
-Your credentials are in `.env` (mode 600, gitignored, never logged). Every token request currently returns `401 apicoa401 client_id unauthorized`. That usually means the app in the developer portal isn't **subscribed to the sandbox PSD2 product/plan** yet, or the client ID/secret pair is from a different app. To fix it:
-1. In developer.bankofcyprus.com, open your app, subscribe it to the **Sandbox PSD2** (accounts + payments) plan, and register the redirect URI **`https://fylax.fremmy.net/boc/callback`**.
-2. On the dashboard, click the **BoC: MOCK MODE** label to re-probe. It turns into **connect ▸**: click it, log in with **999999 / 112233**, and select the accounts. The subscription becomes `ACTV`, and the label shows **REAL SANDBOX**.
-3. Payments then go to the real sandbox. The bank-approval tab is BoC's own SCA login page.
+Setup (done): app **fylax** on sandbox.bankofcyprus.com, subscribed to **PSD2-AISP-PISP-Product** (subscription, accounts, payments) and **B2B-APIs-Product** (it holds the JWS signing API that every payment needs), OAuth redirect URI **`https://fylax.fremmy.net/boc/callback`**. Credentials in `.env`. The subscription consent covers account **351012345671 (ANDREAS MICHAEL)**, which is the demo persona.
 
-Built from the 2024 "How to test our APIs" page. Nothing on it is marked as new for the "upgraded" 2026 sandbox, so check the Swagger console for new fields when you have access. Three things are unverified because the sandbox wouldn't issue a token: header casing, whether account calls accept the app token plus `subscriptionId`, and how long an unexecuted `paymentId` stays valid (ask the mentors).
+Sandbox quirks found on 2026-11-27 (all handled in `app/boc.py`; none of them are in BoC's 2024 guide):
+- **Without a registered redirect URI** on the app, `/oauth2/authorize` answers `missing redirect_uri` whatever you send.
+- **`redirect_uri` must be sent raw** (not percent-encoded), and the **parameter order matters**: the consent page rebuilds the query and the gateway checks it against its `rstate`, otherwise you get `error=badstate`. Subscriptions: `…&client_id&state&subscriptionid`; payments: `…&client_id&paymentid&state`.
+- `GET /v1/subscriptions/{id}` may come back as a list. The PATCH body follows the guide's example.
+- **Creditor `bankId` can't be empty** (`500 Invalid object syntax`): Fylax sends the BIC for BoC (002) and Hellenic (005) IBANs, otherwise SEPA's `NOTPROVIDED`. `customerSessionId` is mandatory (the call id, or the payment id outside a call).
+- The consent pages show an **OTP field that is never submitted** (no `name`): type anything.
+- **Request cap per subscription**: `GET …/balance` was refused after about 4 calls ("has reached the max number of requests"). Fylax caches balance and statement for 30 min (`BOC_CACHE_S`), falls back to labelled MOCK values on a refusal (`BOC_FALLBACK=0` turns that off), and **renew ▸** makes a fresh subscription.
+- Still unknown: how long an unexecuted `paymentId` stays valid (ask the mentors). That decides how long a T3 hold can last before the payment has to be re-initiated.
 
 ## Benchmarks (this server: Intel i5-1035G1, 8 threads, no GPU, 4 threads per engine)
 
@@ -147,7 +154,7 @@ On the synthetic Greek TTS voice, Whisper hallucinated badly (WER 109%, one clip
 - **Not yet tested on real phones with real voices.** Everything above used headless browsers and synthetic audio. Do a run-through with two real phones (Android Chrome and iPhone Safari) before Sunday.
 - One call at a time (single session). Anyone with the key can open the pages.
 - Greek ASR on real Cypriot speech will be noticeably worse than the benchmark. Detection relies on fuzzy cues, not exact words.
-- The BoC sandbox is in mock mode until the credentials issue is fixed (see above). The real flow is implemented but not exercised end to end.
+- The BoC sandbox caps requests per subscription. Renew before the pitch; refused calls fall back to labelled MOCK values.
 - The telco route and BoC registry are decided by the chosen scenario. They are mocks of feeds that don't exist yet (a pitch for Cyta/BoC CTI).
 - Device signals are simulated. A real Android SDK would supply them.
 - The LLM judge is implemented but untested (no API key here).
@@ -166,5 +173,5 @@ config.toml all weights, tiers, hard rules, STT and LLM settings
 bench/      STT benchmarks, demo scripts, Piper voices + clips (clips/voices gitignored)
 tests/      unit tests · e2e/ (Playwright headless calls, no-trace check, local Chrome libs in .chromelibs/)
 data/       ledger.json · audit.jsonl · salt · access_key   (no audio, no transcripts)
-.env        BOC_CLIENT_ID / BOC_CLIENT_SECRET / BOC_MODE / optional ANTHROPIC_API_KEY (mode 600, never commit)
+.env        BOC_CLIENT_ID / BOC_CLIENT_SECRET / BOC_MODE / FYLAX_OPEN / optional ANTHROPIC_API_KEY (mode 600, never commit)
 ```
