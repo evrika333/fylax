@@ -1,0 +1,4243 @@
+{
+ "ran_at": "2026-11-27T19:01:41.227Z",
+ "checks": [
+  {
+   "name": "batch loaded from Jinius (mock)",
+   "ok": true,
+   "detail": "7 lines · €33325.6"
+  },
+  {
+   "name": "overlay visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "clean lines stay T0 while the approver is on a call",
+   "ok": true,
+   "detail": "{\"1\":\"T0\",\"2\":\"T0\",\"3\":\"T0\",\"4\":\"T3\",\"5\":\"T2\",\"6\":\"T1\",\"7\":\"T0\"}"
+  },
+  {
+   "name": "changed supplier IBAN → T3 locked (HR_SME_IBAN_CHANGE)",
+   "ok": true,
+   "detail": "score 0.7858 · VoP CLOSE_MATCH · vop_mismatch,sme_iban_changed,first_time_payee,approver_on_call"
+  },
+  {
+   "name": "approver on a call + above-normal amount → T2 second approver",
+   "ok": true,
+   "detail": "score 0.2315"
+  },
+  {
+   "name": "new beneficiary slipped into the batch → T1 confirm",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "VoP checked on every line",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "risk gauge shows the worst line",
+   "ok": true,
+   "detail": "SME batch · line 4 Troodos Packaging Ltd"
+  },
+  {
+   "name": "locked line auto-selected with verify-by-phone panel",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "verified on the number on file: IBAN restored, line ready",
+   "ok": true,
+   "detail": "score 0.0911"
+  },
+  {
+   "name": "fake IBAN reported to the shared mule list (hashed)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "second approver approves line 5",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "bulk payment sent to BoC B2B (mock) · nothing held back",
+   "ok": true,
+   "detail": "BLK-533C45E1 · 7 lines €33325.6"
+  },
+  {
+   "name": "B2B calls in the API log",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "batch reset for the live demo",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "events": [
+  {
+   "type": "sme",
+   "sme": {
+    "company": {
+     "id": "BIZ-0420",
+     "name": "Mesaoria Foods Ltd",
+     "iban": "CY5500200195000003570420042",
+     "approver": {
+      "name": "Sofia Georgiou",
+      "role": "finance manager"
+     },
+     "second": {
+      "name": "Petros Andreou",
+      "role": "director"
+     }
+    },
+    "batch_id": "B-2026-48",
+    "loaded": false,
+    "reviewed": false,
+    "toggles": {
+     "on_call": false,
+     "remote_desktop": false
+    },
+    "second_requested": false,
+    "on_call": false,
+    "on_call_why": "",
+    "lines": [
+     {
+      "n": 1,
+      "id": "L1",
+      "supplier_id": "s-citrus",
+      "invoice": "INV-2211",
+      "amount": 3480,
+      "payee": "Paphos Citrus Growers Ltd",
+      "iban": "CY10 0050 0001 0000 0031 1200 457",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY10 0050 0001 0000 0031 1200 457",
+      "phone_on_file": "+357 26 811 430",
+      "since": 2019,
+      "supplier_p95": 3524.14
+     },
+     {
+      "n": 2,
+      "id": "L2",
+      "supplier_id": "s-dairy",
+      "invoice": "INV-7740",
+      "amount": 2915.6,
+      "payee": "Limassol Dairy Co-op",
+      "iban": "CY11 0070 0001 0000 0084 0011 022",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY11 0070 0001 0000 0084 0011 022",
+      "phone_on_file": "+357 25 340 118",
+      "since": 2017,
+      "supplier_p95": 2968.71
+     },
+     {
+      "n": 3,
+      "id": "L3",
+      "supplier_id": "s-kition",
+      "invoice": "INV-0932",
+      "amount": 1240,
+      "payee": "Kition Logistics Ltd",
+      "iban": "CY19 0020 0195 0000 0357 0077 310",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY19 0020 0195 0000 0357 0077 310",
+      "phone_on_file": "+357 24 650 902",
+      "since": 2021,
+      "supplier_p95": 1519.8
+     },
+     {
+      "n": 4,
+      "id": "L4",
+      "supplier_id": "s-troodos",
+      "invoice": "INV-8812",
+      "amount": 6840,
+      "payee": "Troodos Packaging Ltd",
+      "iban": "CY36 0180 0001 0000 0093 0044 781",
+      "change": {
+       "requested": "26/11 16:52",
+       "via": "email from accounts@troodos-packaging.co (on file: troodospackaging.com.cy)",
+       "phone_in_email": "+44 20 7946 0321",
+       "text_en": "\"We moved to a new bank, please pay INV-8812 to our new account today.\""
+      },
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY52 0020 0195 0000 0357 0051 884",
+      "phone_on_file": "+357 25 871 200",
+      "since": 2018,
+      "supplier_p95": 7177.26
+     },
+     {
+      "n": 5,
+      "id": "L5",
+      "supplier_id": "s-akamas",
+      "invoice": "INV-1187",
+      "amount": 12400,
+      "payee": "Akamas Print & Label Ltd",
+      "iban": "CY49 0050 0001 0000 0022 7700 118",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY49 0050 0001 0000 0022 7700 118",
+      "phone_on_file": "+357 26 934 551",
+      "since": 2020,
+      "supplier_p95": 2764.5
+     },
+     {
+      "n": 6,
+      "id": "L6",
+      "supplier_id": null,
+      "invoice": "PAY-0045",
+      "amount": 4300,
+      "payee": "A. Charalambous",
+      "iban": "CY22 0070 0001 0000 0051 9900 736",
+      "change": null,
+      "new_beneficiary": "added to the batch file by CSV import, 26/11 23:14",
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": null,
+      "phone_on_file": null,
+      "since": null,
+      "supplier_p95": null
+     },
+     {
+      "n": 7,
+      "id": "L7",
+      "supplier_id": "s-cold",
+      "invoice": "INV-5520",
+      "amount": 2150,
+      "payee": "Nicosia Cold Storage Ltd",
+      "iban": "CY77 0080 0001 0000 0006 6120 093",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY77 0080 0001 0000 0006 6120 093",
+      "phone_on_file": "+357 22 486 300",
+      "since": 2016,
+      "supplier_p95": 2439.5
+     }
+    ],
+    "total": 33325.6,
+    "submitted": null
+   },
+   "t": 1795806095.462,
+   "rel": 0
+  },
+  {
+   "type": "log",
+   "level": "info",
+   "msg": "SME batch reset",
+   "t": 1795806095.462,
+   "rel": 0
+  },
+  {
+   "type": "api",
+   "method": "GET",
+   "path": "/jinius/v1/invoices?status=pending&payer=BIZ-0420",
+   "status": 200,
+   "ms": 102.80195099767298,
+   "mock": true,
+   "note": "7 invoices",
+   "t": 1795806095.565,
+   "rel": 0.1
+  },
+  {
+   "type": "timeline",
+   "label": "SME: batch B-2026-48 loaded from Jinius · 7 lines",
+   "kind": "pay",
+   "t": 1795806095.565,
+   "rel": 0.1
+  },
+  {
+   "type": "log",
+   "level": "info",
+   "msg": "SME mode: Mesaoria Foods Ltd · batch B-2026-48 · 7 supplier payments €33,325.60 awaiting Sofia Georgiou's approval",
+   "t": 1795806095.565,
+   "rel": 0.1
+  },
+  {
+   "type": "sme",
+   "sme": {
+    "company": {
+     "id": "BIZ-0420",
+     "name": "Mesaoria Foods Ltd",
+     "iban": "CY5500200195000003570420042",
+     "approver": {
+      "name": "Sofia Georgiou",
+      "role": "finance manager"
+     },
+     "second": {
+      "name": "Petros Andreou",
+      "role": "director"
+     }
+    },
+    "batch_id": "B-2026-48",
+    "loaded": true,
+    "reviewed": false,
+    "toggles": {
+     "on_call": false,
+     "remote_desktop": false
+    },
+    "second_requested": false,
+    "on_call": false,
+    "on_call_why": "",
+    "lines": [
+     {
+      "n": 1,
+      "id": "L1",
+      "supplier_id": "s-citrus",
+      "invoice": "INV-2211",
+      "amount": 3480,
+      "payee": "Paphos Citrus Growers Ltd",
+      "iban": "CY10 0050 0001 0000 0031 1200 457",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY10 0050 0001 0000 0031 1200 457",
+      "phone_on_file": "+357 26 811 430",
+      "since": 2019,
+      "supplier_p95": 3524.14
+     },
+     {
+      "n": 2,
+      "id": "L2",
+      "supplier_id": "s-dairy",
+      "invoice": "INV-7740",
+      "amount": 2915.6,
+      "payee": "Limassol Dairy Co-op",
+      "iban": "CY11 0070 0001 0000 0084 0011 022",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY11 0070 0001 0000 0084 0011 022",
+      "phone_on_file": "+357 25 340 118",
+      "since": 2017,
+      "supplier_p95": 2968.71
+     },
+     {
+      "n": 3,
+      "id": "L3",
+      "supplier_id": "s-kition",
+      "invoice": "INV-0932",
+      "amount": 1240,
+      "payee": "Kition Logistics Ltd",
+      "iban": "CY19 0020 0195 0000 0357 0077 310",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY19 0020 0195 0000 0357 0077 310",
+      "phone_on_file": "+357 24 650 902",
+      "since": 2021,
+      "supplier_p95": 1519.8
+     },
+     {
+      "n": 4,
+      "id": "L4",
+      "supplier_id": "s-troodos",
+      "invoice": "INV-8812",
+      "amount": 6840,
+      "payee": "Troodos Packaging Ltd",
+      "iban": "CY36 0180 0001 0000 0093 0044 781",
+      "change": {
+       "requested": "26/11 16:52",
+       "via": "email from accounts@troodos-packaging.co (on file: troodospackaging.com.cy)",
+       "phone_in_email": "+44 20 7946 0321",
+       "text_en": "\"We moved to a new bank, please pay INV-8812 to our new account today.\""
+      },
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY52 0020 0195 0000 0357 0051 884",
+      "phone_on_file": "+357 25 871 200",
+      "since": 2018,
+      "supplier_p95": 7177.26
+     },
+     {
+      "n": 5,
+      "id": "L5",
+      "supplier_id": "s-akamas",
+      "invoice": "INV-1187",
+      "amount": 12400,
+      "payee": "Akamas Print & Label Ltd",
+      "iban": "CY49 0050 0001 0000 0022 7700 118",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY49 0050 0001 0000 0022 7700 118",
+      "phone_on_file": "+357 26 934 551",
+      "since": 2020,
+      "supplier_p95": 2764.5
+     },
+     {
+      "n": 6,
+      "id": "L6",
+      "supplier_id": null,
+      "invoice": "PAY-0045",
+      "amount": 4300,
+      "payee": "A. Charalambous",
+      "iban": "CY22 0070 0001 0000 0051 9900 736",
+      "change": null,
+      "new_beneficiary": "added to the batch file by CSV import, 26/11 23:14",
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": null,
+      "phone_on_file": null,
+      "since": null,
+      "supplier_p95": null
+     },
+     {
+      "n": 7,
+      "id": "L7",
+      "supplier_id": "s-cold",
+      "invoice": "INV-5520",
+      "amount": 2150,
+      "payee": "Nicosia Cold Storage Ltd",
+      "iban": "CY77 0080 0001 0000 0006 6120 093",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY77 0080 0001 0000 0006 6120 093",
+      "phone_on_file": "+357 22 486 300",
+      "since": 2016,
+      "supplier_p95": 2439.5
+     }
+    ],
+    "total": 33325.6,
+    "submitted": null
+   },
+   "t": 1795806095.565,
+   "rel": 0.1
+  },
+  {
+   "type": "timeline",
+   "label": "SME: approver on call ON (simulated)",
+   "kind": "warn",
+   "t": 1795806096.368,
+   "rel": 0.91
+  },
+  {
+   "type": "sme",
+   "sme": {
+    "company": {
+     "id": "BIZ-0420",
+     "name": "Mesaoria Foods Ltd",
+     "iban": "CY5500200195000003570420042",
+     "approver": {
+      "name": "Sofia Georgiou",
+      "role": "finance manager"
+     },
+     "second": {
+      "name": "Petros Andreou",
+      "role": "director"
+     }
+    },
+    "batch_id": "B-2026-48",
+    "loaded": true,
+    "reviewed": false,
+    "toggles": {
+     "on_call": true,
+     "remote_desktop": false
+    },
+    "second_requested": false,
+    "on_call": true,
+    "on_call_why": "on a call (simulated)",
+    "lines": [
+     {
+      "n": 1,
+      "id": "L1",
+      "supplier_id": "s-citrus",
+      "invoice": "INV-2211",
+      "amount": 3480,
+      "payee": "Paphos Citrus Growers Ltd",
+      "iban": "CY10 0050 0001 0000 0031 1200 457",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY10 0050 0001 0000 0031 1200 457",
+      "phone_on_file": "+357 26 811 430",
+      "since": 2019,
+      "supplier_p95": 3524.14
+     },
+     {
+      "n": 2,
+      "id": "L2",
+      "supplier_id": "s-dairy",
+      "invoice": "INV-7740",
+      "amount": 2915.6,
+      "payee": "Limassol Dairy Co-op",
+      "iban": "CY11 0070 0001 0000 0084 0011 022",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY11 0070 0001 0000 0084 0011 022",
+      "phone_on_file": "+357 25 340 118",
+      "since": 2017,
+      "supplier_p95": 2968.71
+     },
+     {
+      "n": 3,
+      "id": "L3",
+      "supplier_id": "s-kition",
+      "invoice": "INV-0932",
+      "amount": 1240,
+      "payee": "Kition Logistics Ltd",
+      "iban": "CY19 0020 0195 0000 0357 0077 310",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY19 0020 0195 0000 0357 0077 310",
+      "phone_on_file": "+357 24 650 902",
+      "since": 2021,
+      "supplier_p95": 1519.8
+     },
+     {
+      "n": 4,
+      "id": "L4",
+      "supplier_id": "s-troodos",
+      "invoice": "INV-8812",
+      "amount": 6840,
+      "payee": "Troodos Packaging Ltd",
+      "iban": "CY36 0180 0001 0000 0093 0044 781",
+      "change": {
+       "requested": "26/11 16:52",
+       "via": "email from accounts@troodos-packaging.co (on file: troodospackaging.com.cy)",
+       "phone_in_email": "+44 20 7946 0321",
+       "text_en": "\"We moved to a new bank, please pay INV-8812 to our new account today.\""
+      },
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY52 0020 0195 0000 0357 0051 884",
+      "phone_on_file": "+357 25 871 200",
+      "since": 2018,
+      "supplier_p95": 7177.26
+     },
+     {
+      "n": 5,
+      "id": "L5",
+      "supplier_id": "s-akamas",
+      "invoice": "INV-1187",
+      "amount": 12400,
+      "payee": "Akamas Print & Label Ltd",
+      "iban": "CY49 0050 0001 0000 0022 7700 118",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY49 0050 0001 0000 0022 7700 118",
+      "phone_on_file": "+357 26 934 551",
+      "since": 2020,
+      "supplier_p95": 2764.5
+     },
+     {
+      "n": 6,
+      "id": "L6",
+      "supplier_id": null,
+      "invoice": "PAY-0045",
+      "amount": 4300,
+      "payee": "A. Charalambous",
+      "iban": "CY22 0070 0001 0000 0051 9900 736",
+      "change": null,
+      "new_beneficiary": "added to the batch file by CSV import, 26/11 23:14",
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": null,
+      "phone_on_file": null,
+      "since": null,
+      "supplier_p95": null
+     },
+     {
+      "n": 7,
+      "id": "L7",
+      "supplier_id": "s-cold",
+      "invoice": "INV-5520",
+      "amount": 2150,
+      "payee": "Nicosia Cold Storage Ltd",
+      "iban": "CY77 0080 0001 0000 0006 6120 093",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY77 0080 0001 0000 0006 6120 093",
+      "phone_on_file": "+357 22 486 300",
+      "since": 2016,
+      "supplier_p95": 2439.5
+     }
+    ],
+    "total": 33325.6,
+    "submitted": null
+   },
+   "t": 1795806096.368,
+   "rel": 0.91
+  },
+  {
+   "type": "api",
+   "method": "GET",
+   "path": "/jinius/v1/suppliers?payer=BIZ-0420 (verified profiles)",
+   "status": 200,
+   "ms": 82.48617898789234,
+   "mock": true,
+   "note": "6 suppliers",
+   "t": 1795806096.669,
+   "rel": 1.21
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/mock/vop · line 1",
+   "status": 200,
+   "ms": 30.498634005198255,
+   "mock": true,
+   "note": "MATCH",
+   "t": 1795806096.7,
+   "rel": 1.24
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/mock/vop · line 2",
+   "status": 200,
+   "ms": 30.5099849938415,
+   "mock": true,
+   "note": "MATCH",
+   "t": 1795806096.73,
+   "rel": 1.27
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/mock/vop · line 3",
+   "status": 200,
+   "ms": 30.593236006097868,
+   "mock": true,
+   "note": "MATCH",
+   "t": 1795806096.761,
+   "rel": 1.3
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/mock/vop · line 4",
+   "status": 200,
+   "ms": 30.506959999911487,
+   "mock": true,
+   "note": "CLOSE_MATCH",
+   "t": 1795806096.791,
+   "rel": 1.33
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/mock/vop · line 5",
+   "status": 200,
+   "ms": 30.384539015358314,
+   "mock": true,
+   "note": "MATCH",
+   "t": 1795806096.822,
+   "rel": 1.36
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/mock/vop · line 6",
+   "status": 200,
+   "ms": 30.05907899932936,
+   "mock": true,
+   "note": "MATCH",
+   "t": 1795806096.852,
+   "rel": 1.39
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/mock/vop · line 7",
+   "status": 200,
+   "ms": 30.56034800829366,
+   "mock": true,
+   "note": "MATCH",
+   "t": 1795806096.883,
+   "rel": 1.42
+  },
+  {
+   "type": "api",
+   "method": "GET",
+   "path": "/mock/consortium/iban-risk ×7 (hashed)",
+   "status": 200,
+   "ms": 40.50537900184281,
+   "mock": true,
+   "t": 1795806096.923,
+   "rel": 1.46
+  },
+  {
+   "type": "risk",
+   "score": 0.7858,
+   "tier": "T3",
+   "z": 1.3,
+   "score_without_content": 0.7858,
+   "tier_from_score": "T2",
+   "contributions": [
+    {
+     "code": "vop_mismatch",
+     "group": "payment",
+     "w": 1.4,
+     "s": 1,
+     "logodds": 1.4,
+     "el": "Έλεγχος ονόματος: δεν ταιριάζει ή ταιριάζει μερικώς",
+     "en": "Name check: close match or no match"
+    },
+    {
+     "code": "sme_iban_changed",
+     "group": "payment",
+     "w": 1.2,
+     "s": 1,
+     "logodds": 1.2,
+     "el": "Ο προμηθευτής «άλλαξε» IBAN με email: δεν είναι αυτό του αρχείου",
+     "en": "Supplier's IBAN \"changed\" by email: not the one on file"
+    },
+    {
+     "code": "first_time_payee",
+     "group": "payment",
+     "w": 1,
+     "s": 1,
+     "logodds": 1,
+     "el": "Νέος δικαιούχος, πρώτη πληρωμή",
+     "en": "First-time payee"
+    },
+    {
+     "code": "approver_on_call",
+     "group": "call",
+     "w": 0.7,
+     "s": 1,
+     "logodds": 0.7,
+     "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+     "en": "Approver is on a call or video meeting while approving"
+    }
+   ],
+   "hard_rules": [
+    {
+     "id": "HR_VOP_NEWPAYEE",
+     "min_tier": "T1",
+     "el": "Κανόνας: όνομα δεν ταιριάζει σε νέο δικαιούχο → τουλάχιστον T1",
+     "en": "Rule: name mismatch on a first-time payee → at least T1"
+    },
+    {
+     "id": "HR_SME_IBAN_CHANGE",
+     "min_tier": "T3",
+     "el": "Κανόνας: αλλαγή IBAN προμηθευτή → κλείδωμα μέχρι επιβεβαίωση στο τηλέφωνο του αρχείου",
+     "en": "Rule: supplier IBAN change → locked until verified on the phone number on file"
+    }
+   ],
+   "content_logodds": 0,
+   "content_applied": 0,
+   "content_capped": false,
+   "why": "SME batch · line 4 Troodos Packaging Ltd",
+   "fusion_ms": 0.032,
+   "t": 1795806096.924,
+   "rel": 1.46
+  },
+  {
+   "type": "timeline",
+   "label": "SME: 3 of 7 lines flagged · worst line 4 T3",
+   "kind": "bad",
+   "t": 1795806096.924,
+   "rel": 1.46
+  },
+  {
+   "type": "log",
+   "level": "bad",
+   "msg": "SME line 4 Troodos Packaging Ltd: T3 locked · vop_mismatch, sme_iban_changed, first_time_payee, approver_on_call",
+   "t": 1795806096.924,
+   "rel": 1.46
+  },
+  {
+   "type": "log",
+   "level": "warn",
+   "msg": "SME line 5 Akamas Print & Label Ltd: T2 needs_2nd · amount_p95, approver_on_call",
+   "t": 1795806096.924,
+   "rel": 1.46
+  },
+  {
+   "type": "log",
+   "level": "warn",
+   "msg": "SME line 6 A. Charalambous: T1 check · sme_new_beneficiary, first_time_payee, approver_on_call",
+   "t": 1795806096.924,
+   "rel": 1.46
+  },
+  {
+   "type": "sme",
+   "sme": {
+    "company": {
+     "id": "BIZ-0420",
+     "name": "Mesaoria Foods Ltd",
+     "iban": "CY5500200195000003570420042",
+     "approver": {
+      "name": "Sofia Georgiou",
+      "role": "finance manager"
+     },
+     "second": {
+      "name": "Petros Andreou",
+      "role": "director"
+     }
+    },
+    "batch_id": "B-2026-48",
+    "loaded": true,
+    "reviewed": true,
+    "toggles": {
+     "on_call": true,
+     "remote_desktop": false
+    },
+    "second_requested": false,
+    "on_call": true,
+    "on_call_why": "on a call (simulated)",
+    "lines": [
+     {
+      "n": 1,
+      "id": "L1",
+      "supplier_id": "s-citrus",
+      "invoice": "INV-2211",
+      "amount": 3480,
+      "payee": "Paphos Citrus Growers Ltd",
+      "iban": "CY10 0050 0001 0000 0031 1200 457",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "1.2× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.049,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY10 0050 0001 0000 0031 1200 457",
+      "phone_on_file": "+357 26 811 430",
+      "since": 2019,
+      "supplier_p95": 3524.14
+     },
+     {
+      "n": 2,
+      "id": "L2",
+      "supplier_id": "s-dairy",
+      "invoice": "INV-7740",
+      "amount": 2915.6,
+      "payee": "Limassol Dairy Co-op",
+      "iban": "CY11 0070 0001 0000 0084 0011 022",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "1.1× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.033,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY11 0070 0001 0000 0084 0011 022",
+      "phone_on_file": "+357 25 340 118",
+      "since": 2017,
+      "supplier_p95": 2968.71
+     },
+     {
+      "n": 3,
+      "id": "L3",
+      "supplier_id": "s-kition",
+      "invoice": "INV-0932",
+      "amount": 1240,
+      "payee": "Kition Logistics Ltd",
+      "iban": "CY19 0020 0195 0000 0357 0077 310",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "0.9× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.018,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY19 0020 0195 0000 0357 0077 310",
+      "phone_on_file": "+357 24 650 902",
+      "since": 2021,
+      "supplier_p95": 1519.8
+     },
+     {
+      "n": 4,
+      "id": "L4",
+      "supplier_id": "s-troodos",
+      "invoice": "INV-8812",
+      "amount": 6840,
+      "payee": "Troodos Packaging Ltd",
+      "iban": "CY36 0180 0001 0000 0093 0044 781",
+      "change": {
+       "requested": "26/11 16:52",
+       "via": "email from accounts@troodos-packaging.co (on file: troodospackaging.com.cy)",
+       "phone_in_email": "+44 20 7946 0321",
+       "text_en": "\"We moved to a new bank, please pay INV-8812 to our new account today.\""
+      },
+      "new_beneficiary": null,
+      "status": "locked",
+      "tier": "T3",
+      "score": 0.7858,
+      "reasons": [
+       {
+        "code": "vop_mismatch",
+        "el": "Έλεγχος ονόματος: δεν ταιριάζει ή ταιριάζει μερικώς",
+        "en": "Name check: close match or no match",
+        "logodds": 1.4
+       },
+       {
+        "code": "sme_iban_changed",
+        "el": "Ο προμηθευτής «άλλαξε» IBAN με email: δεν είναι αυτό του αρχείου",
+        "en": "Supplier's IBAN \"changed\" by email: not the one on file",
+        "logodds": 1.2
+       },
+       {
+        "code": "first_time_payee",
+        "el": "Νέος δικαιούχος, πρώτη πληρωμή",
+        "en": "First-time payee",
+        "logodds": 1
+       },
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [
+       {
+        "id": "HR_VOP_NEWPAYEE",
+        "min_tier": "T1",
+        "el": "Κανόνας: όνομα δεν ταιριάζει σε νέο δικαιούχο → τουλάχιστον T1",
+        "en": "Rule: name mismatch on a first-time payee → at least T1"
+       },
+       {
+        "id": "HR_SME_IBAN_CHANGE",
+        "min_tier": "T3",
+        "el": "Κανόνας: αλλαγή IBAN προμηθευτή → κλείδωμα μέχρι επιβεβαίωση στο τηλέφωνο του αρχείου",
+        "en": "Rule: supplier IBAN change → locked until verified on the phone number on file"
+       }
+      ],
+      "vop": {
+       "result": "CLOSE_MATCH",
+       "description": "Close match",
+       "suggested_name": "Troodos Packing Services Ltd"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "1.0× this supplier's median",
+       "IBAN differs from the one on file",
+       "VoP CLOSE_MATCH (account holder: Troodos Packing Services Ltd)"
+      ],
+      "mule": false,
+      "fusion_ms": 0.032,
+      "risk": {
+       "score": 0.7858,
+       "tier": "T3",
+       "z": 1.3,
+       "score_without_content": 0.7858,
+       "tier_from_score": "T2",
+       "contributions": [
+        {
+         "code": "vop_mismatch",
+         "group": "payment",
+         "w": 1.4,
+         "s": 1,
+         "logodds": 1.4,
+         "el": "Έλεγχος ονόματος: δεν ταιριάζει ή ταιριάζει μερικώς",
+         "en": "Name check: close match or no match"
+        },
+        {
+         "code": "sme_iban_changed",
+         "group": "payment",
+         "w": 1.2,
+         "s": 1,
+         "logodds": 1.2,
+         "el": "Ο προμηθευτής «άλλαξε» IBAN με email: δεν είναι αυτό του αρχείου",
+         "en": "Supplier's IBAN \"changed\" by email: not the one on file"
+        },
+        {
+         "code": "first_time_payee",
+         "group": "payment",
+         "w": 1,
+         "s": 1,
+         "logodds": 1,
+         "el": "Νέος δικαιούχος, πρώτη πληρωμή",
+         "en": "First-time payee"
+        },
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [
+        {
+         "id": "HR_VOP_NEWPAYEE",
+         "min_tier": "T1",
+         "el": "Κανόνας: όνομα δεν ταιριάζει σε νέο δικαιούχο → τουλάχιστον T1",
+         "en": "Rule: name mismatch on a first-time payee → at least T1"
+        },
+        {
+         "id": "HR_SME_IBAN_CHANGE",
+         "min_tier": "T3",
+         "el": "Κανόνας: αλλαγή IBAN προμηθευτή → κλείδωμα μέχρι επιβεβαίωση στο τηλέφωνο του αρχείου",
+         "en": "Rule: supplier IBAN change → locked until verified on the phone number on file"
+        }
+       ],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY52 0020 0195 0000 0357 0051 884",
+      "phone_on_file": "+357 25 871 200",
+      "since": 2018,
+      "supplier_p95": 7177.26
+     },
+     {
+      "n": 5,
+      "id": "L5",
+      "supplier_id": "s-akamas",
+      "invoice": "INV-1187",
+      "amount": 12400,
+      "payee": "Akamas Print & Label Ltd",
+      "iban": "CY49 0050 0001 0000 0022 7700 118",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "needs_2nd",
+      "tier": "T2",
+      "score": 0.2315,
+      "reasons": [
+       {
+        "code": "amount_p95",
+        "el": "Ποσό πάνω από το 95ο εκατοστημόριο του ιστορικού σας",
+        "en": "Amount above the 95th percentile of your history",
+        "logodds": 1.1
+       },
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [
+       {
+        "id": "HR_SME_CALL_LARGE",
+        "min_tier": "T2",
+        "el": "Κανόνας: εγκρίνων σε κλήση + ποσό πάνω από το συνηθισμένο → δεύτερος εγκρίνων",
+        "en": "Rule: approver on a call + above-normal amount → second approver"
+       }
+      ],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "5.2× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.017,
+      "risk": {
+       "score": 0.2315,
+       "tier": "T2",
+       "z": -1.2,
+       "score_without_content": 0.2315,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "amount_p95",
+         "group": "payment",
+         "w": 1.1,
+         "s": 1,
+         "logodds": 1.1,
+         "el": "Ποσό πάνω από το 95ο εκατοστημόριο του ιστορικού σας",
+         "en": "Amount above the 95th percentile of your history"
+        },
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [
+        {
+         "id": "HR_SME_CALL_LARGE",
+         "min_tier": "T2",
+         "el": "Κανόνας: εγκρίνων σε κλήση + ποσό πάνω από το συνηθισμένο → δεύτερος εγκρίνων",
+         "en": "Rule: approver on a call + above-normal amount → second approver"
+        }
+       ],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY49 0050 0001 0000 0022 7700 118",
+      "phone_on_file": "+357 26 934 551",
+      "since": 2020,
+      "supplier_p95": 2764.5
+     },
+     {
+      "n": 6,
+      "id": "L6",
+      "supplier_id": null,
+      "invoice": "PAY-0045",
+      "amount": 4300,
+      "payee": "A. Charalambous",
+      "iban": "CY22 0070 0001 0000 0051 9900 736",
+      "change": null,
+      "new_beneficiary": "added to the batch file by CSV import, 26/11 23:14",
+      "status": "check",
+      "tier": "T1",
+      "score": 0.475,
+      "reasons": [
+       {
+        "code": "sme_new_beneficiary",
+        "el": "Νέος δικαιούχος μέσα στη δέσμη (όχι στο αρχείο προμηθευτών)",
+        "en": "New beneficiary inside the batch (not in supplier master data)",
+        "logodds": 1.2
+       },
+       {
+        "code": "first_time_payee",
+        "el": "Νέος δικαιούχος, πρώτη πληρωμή",
+        "en": "First-time payee",
+        "logodds": 1
+       },
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "not in supplier master data",
+       "never paid before",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.017,
+      "risk": {
+       "score": 0.475,
+       "tier": "T1",
+       "z": -0.1,
+       "score_without_content": 0.475,
+       "tier_from_score": "T1",
+       "contributions": [
+        {
+         "code": "sme_new_beneficiary",
+         "group": "payment",
+         "w": 1.2,
+         "s": 1,
+         "logodds": 1.2,
+         "el": "Νέος δικαιούχος μέσα στη δέσμη (όχι στο αρχείο προμηθευτών)",
+         "en": "New beneficiary inside the batch (not in supplier master data)"
+        },
+        {
+         "code": "first_time_payee",
+         "group": "payment",
+         "w": 1,
+         "s": 1,
+         "logodds": 1,
+         "el": "Νέος δικαιούχος, πρώτη πληρωμή",
+         "en": "First-time payee"
+        },
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": null,
+      "phone_on_file": null,
+      "since": null,
+      "supplier_p95": null
+     },
+     {
+      "n": 7,
+      "id": "L7",
+      "supplier_id": "s-cold",
+      "invoice": "INV-5520",
+      "amount": 2150,
+      "payee": "Nicosia Cold Storage Ltd",
+      "iban": "CY77 0080 0001 0000 0006 6120 093",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "0.9× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.013,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY77 0080 0001 0000 0006 6120 093",
+      "phone_on_file": "+357 22 486 300",
+      "since": 2016,
+      "supplier_p95": 2439.5
+     }
+    ],
+    "total": 33325.6,
+    "submitted": null
+   },
+   "t": 1795806096.925,
+   "rel": 1.46
+  },
+  {
+   "type": "timeline",
+   "label": "SME: call-back to Troodos Packaging Ltd on the number on file +357 25 871 200",
+   "kind": "call",
+   "t": 1795806098.167,
+   "rel": 2.7
+  },
+  {
+   "type": "log",
+   "level": "info",
+   "msg": "verification call to +357 25 871 200 (supplier master data since 2018), NOT +44 20 7946 0321 from the email (mock call)",
+   "t": 1795806098.167,
+   "rel": 2.7
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/mock/consortium/iban-report (hashed)",
+   "status": 201,
+   "ms": 50.22097399341874,
+   "mock": true,
+   "note": "BEC redirection",
+   "t": 1795806098.517,
+   "rel": 3.06
+  },
+  {
+   "type": "timeline",
+   "label": "SME: Troodos Packaging Ltd did NOT change banks → fake IBAN rejected + reported; paid to the IBAN on file",
+   "kind": "ok",
+   "t": 1795806098.517,
+   "rel": 3.06
+  },
+  {
+   "type": "log",
+   "level": "warn",
+   "msg": "line 4: fake IBAN CY36 0180… reported to the shared mule list (hash 879fdb4636…) · line restored to the IBAN on file",
+   "t": 1795806098.517,
+   "rel": 3.06
+  },
+  {
+   "type": "risk",
+   "score": 0.0911,
+   "tier": "T0",
+   "z": -2.3,
+   "score_without_content": 0.0911,
+   "tier_from_score": "T0",
+   "contributions": [
+    {
+     "code": "approver_on_call",
+     "group": "call",
+     "w": 0.7,
+     "s": 1,
+     "logodds": 0.7,
+     "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+     "en": "Approver is on a call or video meeting while approving"
+    }
+   ],
+   "hard_rules": [],
+   "content_logodds": 0,
+   "content_applied": 0,
+   "content_capped": false,
+   "why": "SME batch · line 4 Troodos Packaging Ltd",
+   "fusion_ms": 0.034,
+   "t": 1795806098.518,
+   "rel": 3.06
+  },
+  {
+   "type": "sme",
+   "sme": {
+    "company": {
+     "id": "BIZ-0420",
+     "name": "Mesaoria Foods Ltd",
+     "iban": "CY5500200195000003570420042",
+     "approver": {
+      "name": "Sofia Georgiou",
+      "role": "finance manager"
+     },
+     "second": {
+      "name": "Petros Andreou",
+      "role": "director"
+     }
+    },
+    "batch_id": "B-2026-48",
+    "loaded": true,
+    "reviewed": true,
+    "toggles": {
+     "on_call": true,
+     "remote_desktop": false
+    },
+    "second_requested": false,
+    "on_call": true,
+    "on_call_why": "on a call (simulated)",
+    "lines": [
+     {
+      "n": 1,
+      "id": "L1",
+      "supplier_id": "s-citrus",
+      "invoice": "INV-2211",
+      "amount": 3480,
+      "payee": "Paphos Citrus Growers Ltd",
+      "iban": "CY10 0050 0001 0000 0031 1200 457",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "1.2× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.049,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY10 0050 0001 0000 0031 1200 457",
+      "phone_on_file": "+357 26 811 430",
+      "since": 2019,
+      "supplier_p95": 3524.14
+     },
+     {
+      "n": 2,
+      "id": "L2",
+      "supplier_id": "s-dairy",
+      "invoice": "INV-7740",
+      "amount": 2915.6,
+      "payee": "Limassol Dairy Co-op",
+      "iban": "CY11 0070 0001 0000 0084 0011 022",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "1.1× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.033,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY11 0070 0001 0000 0084 0011 022",
+      "phone_on_file": "+357 25 340 118",
+      "since": 2017,
+      "supplier_p95": 2968.71
+     },
+     {
+      "n": 3,
+      "id": "L3",
+      "supplier_id": "s-kition",
+      "invoice": "INV-0932",
+      "amount": 1240,
+      "payee": "Kition Logistics Ltd",
+      "iban": "CY19 0020 0195 0000 0357 0077 310",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "0.9× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.018,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY19 0020 0195 0000 0357 0077 310",
+      "phone_on_file": "+357 24 650 902",
+      "since": 2021,
+      "supplier_p95": 1519.8
+     },
+     {
+      "n": 4,
+      "id": "L4",
+      "supplier_id": "s-troodos",
+      "invoice": "INV-8812",
+      "amount": 6840,
+      "payee": "Troodos Packaging Ltd",
+      "iban": "CY52 0020 0195 0000 0357 0051 884",
+      "change": {
+       "requested": "26/11 16:52",
+       "via": "email from accounts@troodos-packaging.co (on file: troodospackaging.com.cy)",
+       "phone_in_email": "+44 20 7946 0321",
+       "text_en": "\"We moved to a new bank, please pay INV-8812 to our new account today.\""
+      },
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": "not_changed",
+      "facts": [
+       "1.0× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.034,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY52 0020 0195 0000 0357 0051 884",
+      "phone_on_file": "+357 25 871 200",
+      "since": 2018,
+      "supplier_p95": 7177.26
+     },
+     {
+      "n": 5,
+      "id": "L5",
+      "supplier_id": "s-akamas",
+      "invoice": "INV-1187",
+      "amount": 12400,
+      "payee": "Akamas Print & Label Ltd",
+      "iban": "CY49 0050 0001 0000 0022 7700 118",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "needs_2nd",
+      "tier": "T2",
+      "score": 0.2315,
+      "reasons": [
+       {
+        "code": "amount_p95",
+        "el": "Ποσό πάνω από το 95ο εκατοστημόριο του ιστορικού σας",
+        "en": "Amount above the 95th percentile of your history",
+        "logodds": 1.1
+       },
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [
+       {
+        "id": "HR_SME_CALL_LARGE",
+        "min_tier": "T2",
+        "el": "Κανόνας: εγκρίνων σε κλήση + ποσό πάνω από το συνηθισμένο → δεύτερος εγκρίνων",
+        "en": "Rule: approver on a call + above-normal amount → second approver"
+       }
+      ],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "5.2× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.017,
+      "risk": {
+       "score": 0.2315,
+       "tier": "T2",
+       "z": -1.2,
+       "score_without_content": 0.2315,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "amount_p95",
+         "group": "payment",
+         "w": 1.1,
+         "s": 1,
+         "logodds": 1.1,
+         "el": "Ποσό πάνω από το 95ο εκατοστημόριο του ιστορικού σας",
+         "en": "Amount above the 95th percentile of your history"
+        },
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [
+        {
+         "id": "HR_SME_CALL_LARGE",
+         "min_tier": "T2",
+         "el": "Κανόνας: εγκρίνων σε κλήση + ποσό πάνω από το συνηθισμένο → δεύτερος εγκρίνων",
+         "en": "Rule: approver on a call + above-normal amount → second approver"
+        }
+       ],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY49 0050 0001 0000 0022 7700 118",
+      "phone_on_file": "+357 26 934 551",
+      "since": 2020,
+      "supplier_p95": 2764.5
+     },
+     {
+      "n": 6,
+      "id": "L6",
+      "supplier_id": null,
+      "invoice": "PAY-0045",
+      "amount": 4300,
+      "payee": "A. Charalambous",
+      "iban": "CY22 0070 0001 0000 0051 9900 736",
+      "change": null,
+      "new_beneficiary": "added to the batch file by CSV import, 26/11 23:14",
+      "status": "check",
+      "tier": "T1",
+      "score": 0.475,
+      "reasons": [
+       {
+        "code": "sme_new_beneficiary",
+        "el": "Νέος δικαιούχος μέσα στη δέσμη (όχι στο αρχείο προμηθευτών)",
+        "en": "New beneficiary inside the batch (not in supplier master data)",
+        "logodds": 1.2
+       },
+       {
+        "code": "first_time_payee",
+        "el": "Νέος δικαιούχος, πρώτη πληρωμή",
+        "en": "First-time payee",
+        "logodds": 1
+       },
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "not in supplier master data",
+       "never paid before",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.017,
+      "risk": {
+       "score": 0.475,
+       "tier": "T1",
+       "z": -0.1,
+       "score_without_content": 0.475,
+       "tier_from_score": "T1",
+       "contributions": [
+        {
+         "code": "sme_new_beneficiary",
+         "group": "payment",
+         "w": 1.2,
+         "s": 1,
+         "logodds": 1.2,
+         "el": "Νέος δικαιούχος μέσα στη δέσμη (όχι στο αρχείο προμηθευτών)",
+         "en": "New beneficiary inside the batch (not in supplier master data)"
+        },
+        {
+         "code": "first_time_payee",
+         "group": "payment",
+         "w": 1,
+         "s": 1,
+         "logodds": 1,
+         "el": "Νέος δικαιούχος, πρώτη πληρωμή",
+         "en": "First-time payee"
+        },
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": null,
+      "phone_on_file": null,
+      "since": null,
+      "supplier_p95": null
+     },
+     {
+      "n": 7,
+      "id": "L7",
+      "supplier_id": "s-cold",
+      "invoice": "INV-5520",
+      "amount": 2150,
+      "payee": "Nicosia Cold Storage Ltd",
+      "iban": "CY77 0080 0001 0000 0006 6120 093",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "0.9× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.013,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY77 0080 0001 0000 0006 6120 093",
+      "phone_on_file": "+357 22 486 300",
+      "since": 2016,
+      "supplier_p95": 2439.5
+     }
+    ],
+    "total": 33325.6,
+    "submitted": null
+   },
+   "t": 1795806098.518,
+   "rel": 3.06
+  },
+  {
+   "type": "timeline",
+   "label": "SME: second approval requested from Petros Andreou (director)",
+   "kind": "warn",
+   "t": 1795806098.876,
+   "rel": 3.41
+  },
+  {
+   "type": "log",
+   "level": "info",
+   "msg": "push → Petros Andreou (mock): approve 1 line(s) €12,400.00 · reason: approver on a call + above-normal amount",
+   "t": 1795806098.876,
+   "rel": 3.41
+  },
+  {
+   "type": "sme",
+   "sme": {
+    "company": {
+     "id": "BIZ-0420",
+     "name": "Mesaoria Foods Ltd",
+     "iban": "CY5500200195000003570420042",
+     "approver": {
+      "name": "Sofia Georgiou",
+      "role": "finance manager"
+     },
+     "second": {
+      "name": "Petros Andreou",
+      "role": "director"
+     }
+    },
+    "batch_id": "B-2026-48",
+    "loaded": true,
+    "reviewed": true,
+    "toggles": {
+     "on_call": true,
+     "remote_desktop": false
+    },
+    "second_requested": true,
+    "on_call": true,
+    "on_call_why": "on a call (simulated)",
+    "lines": [
+     {
+      "n": 1,
+      "id": "L1",
+      "supplier_id": "s-citrus",
+      "invoice": "INV-2211",
+      "amount": 3480,
+      "payee": "Paphos Citrus Growers Ltd",
+      "iban": "CY10 0050 0001 0000 0031 1200 457",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "1.2× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.049,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY10 0050 0001 0000 0031 1200 457",
+      "phone_on_file": "+357 26 811 430",
+      "since": 2019,
+      "supplier_p95": 3524.14
+     },
+     {
+      "n": 2,
+      "id": "L2",
+      "supplier_id": "s-dairy",
+      "invoice": "INV-7740",
+      "amount": 2915.6,
+      "payee": "Limassol Dairy Co-op",
+      "iban": "CY11 0070 0001 0000 0084 0011 022",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "1.1× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.033,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY11 0070 0001 0000 0084 0011 022",
+      "phone_on_file": "+357 25 340 118",
+      "since": 2017,
+      "supplier_p95": 2968.71
+     },
+     {
+      "n": 3,
+      "id": "L3",
+      "supplier_id": "s-kition",
+      "invoice": "INV-0932",
+      "amount": 1240,
+      "payee": "Kition Logistics Ltd",
+      "iban": "CY19 0020 0195 0000 0357 0077 310",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "0.9× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.018,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY19 0020 0195 0000 0357 0077 310",
+      "phone_on_file": "+357 24 650 902",
+      "since": 2021,
+      "supplier_p95": 1519.8
+     },
+     {
+      "n": 4,
+      "id": "L4",
+      "supplier_id": "s-troodos",
+      "invoice": "INV-8812",
+      "amount": 6840,
+      "payee": "Troodos Packaging Ltd",
+      "iban": "CY52 0020 0195 0000 0357 0051 884",
+      "change": {
+       "requested": "26/11 16:52",
+       "via": "email from accounts@troodos-packaging.co (on file: troodospackaging.com.cy)",
+       "phone_in_email": "+44 20 7946 0321",
+       "text_en": "\"We moved to a new bank, please pay INV-8812 to our new account today.\""
+      },
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": "not_changed",
+      "facts": [
+       "1.0× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.034,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY52 0020 0195 0000 0357 0051 884",
+      "phone_on_file": "+357 25 871 200",
+      "since": 2018,
+      "supplier_p95": 7177.26
+     },
+     {
+      "n": 5,
+      "id": "L5",
+      "supplier_id": "s-akamas",
+      "invoice": "INV-1187",
+      "amount": 12400,
+      "payee": "Akamas Print & Label Ltd",
+      "iban": "CY49 0050 0001 0000 0022 7700 118",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "needs_2nd",
+      "tier": "T2",
+      "score": 0.2315,
+      "reasons": [
+       {
+        "code": "amount_p95",
+        "el": "Ποσό πάνω από το 95ο εκατοστημόριο του ιστορικού σας",
+        "en": "Amount above the 95th percentile of your history",
+        "logodds": 1.1
+       },
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [
+       {
+        "id": "HR_SME_CALL_LARGE",
+        "min_tier": "T2",
+        "el": "Κανόνας: εγκρίνων σε κλήση + ποσό πάνω από το συνηθισμένο → δεύτερος εγκρίνων",
+        "en": "Rule: approver on a call + above-normal amount → second approver"
+       }
+      ],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "5.2× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.017,
+      "risk": {
+       "score": 0.2315,
+       "tier": "T2",
+       "z": -1.2,
+       "score_without_content": 0.2315,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "amount_p95",
+         "group": "payment",
+         "w": 1.1,
+         "s": 1,
+         "logodds": 1.1,
+         "el": "Ποσό πάνω από το 95ο εκατοστημόριο του ιστορικού σας",
+         "en": "Amount above the 95th percentile of your history"
+        },
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [
+        {
+         "id": "HR_SME_CALL_LARGE",
+         "min_tier": "T2",
+         "el": "Κανόνας: εγκρίνων σε κλήση + ποσό πάνω από το συνηθισμένο → δεύτερος εγκρίνων",
+         "en": "Rule: approver on a call + above-normal amount → second approver"
+        }
+       ],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY49 0050 0001 0000 0022 7700 118",
+      "phone_on_file": "+357 26 934 551",
+      "since": 2020,
+      "supplier_p95": 2764.5
+     },
+     {
+      "n": 6,
+      "id": "L6",
+      "supplier_id": null,
+      "invoice": "PAY-0045",
+      "amount": 4300,
+      "payee": "A. Charalambous",
+      "iban": "CY22 0070 0001 0000 0051 9900 736",
+      "change": null,
+      "new_beneficiary": "added to the batch file by CSV import, 26/11 23:14",
+      "status": "check",
+      "tier": "T1",
+      "score": 0.475,
+      "reasons": [
+       {
+        "code": "sme_new_beneficiary",
+        "el": "Νέος δικαιούχος μέσα στη δέσμη (όχι στο αρχείο προμηθευτών)",
+        "en": "New beneficiary inside the batch (not in supplier master data)",
+        "logodds": 1.2
+       },
+       {
+        "code": "first_time_payee",
+        "el": "Νέος δικαιούχος, πρώτη πληρωμή",
+        "en": "First-time payee",
+        "logodds": 1
+       },
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "not in supplier master data",
+       "never paid before",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.017,
+      "risk": {
+       "score": 0.475,
+       "tier": "T1",
+       "z": -0.1,
+       "score_without_content": 0.475,
+       "tier_from_score": "T1",
+       "contributions": [
+        {
+         "code": "sme_new_beneficiary",
+         "group": "payment",
+         "w": 1.2,
+         "s": 1,
+         "logodds": 1.2,
+         "el": "Νέος δικαιούχος μέσα στη δέσμη (όχι στο αρχείο προμηθευτών)",
+         "en": "New beneficiary inside the batch (not in supplier master data)"
+        },
+        {
+         "code": "first_time_payee",
+         "group": "payment",
+         "w": 1,
+         "s": 1,
+         "logodds": 1,
+         "el": "Νέος δικαιούχος, πρώτη πληρωμή",
+         "en": "First-time payee"
+        },
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": null,
+      "phone_on_file": null,
+      "since": null,
+      "supplier_p95": null
+     },
+     {
+      "n": 7,
+      "id": "L7",
+      "supplier_id": "s-cold",
+      "invoice": "INV-5520",
+      "amount": 2150,
+      "payee": "Nicosia Cold Storage Ltd",
+      "iban": "CY77 0080 0001 0000 0006 6120 093",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "0.9× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.013,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY77 0080 0001 0000 0006 6120 093",
+      "phone_on_file": "+357 22 486 300",
+      "since": 2016,
+      "supplier_p95": 2439.5
+     }
+    ],
+    "total": 33325.6,
+    "submitted": null
+   },
+   "t": 1795806098.876,
+   "rel": 3.41
+  },
+  {
+   "type": "timeline",
+   "label": "SME: Petros Andreou approved 1 line(s) (simulated)",
+   "kind": "ok",
+   "t": 1795806099.107,
+   "rel": 3.65
+  },
+  {
+   "type": "sme",
+   "sme": {
+    "company": {
+     "id": "BIZ-0420",
+     "name": "Mesaoria Foods Ltd",
+     "iban": "CY5500200195000003570420042",
+     "approver": {
+      "name": "Sofia Georgiou",
+      "role": "finance manager"
+     },
+     "second": {
+      "name": "Petros Andreou",
+      "role": "director"
+     }
+    },
+    "batch_id": "B-2026-48",
+    "loaded": true,
+    "reviewed": true,
+    "toggles": {
+     "on_call": true,
+     "remote_desktop": false
+    },
+    "second_requested": true,
+    "on_call": true,
+    "on_call_why": "on a call (simulated)",
+    "lines": [
+     {
+      "n": 1,
+      "id": "L1",
+      "supplier_id": "s-citrus",
+      "invoice": "INV-2211",
+      "amount": 3480,
+      "payee": "Paphos Citrus Growers Ltd",
+      "iban": "CY10 0050 0001 0000 0031 1200 457",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "1.2× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.049,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY10 0050 0001 0000 0031 1200 457",
+      "phone_on_file": "+357 26 811 430",
+      "since": 2019,
+      "supplier_p95": 3524.14
+     },
+     {
+      "n": 2,
+      "id": "L2",
+      "supplier_id": "s-dairy",
+      "invoice": "INV-7740",
+      "amount": 2915.6,
+      "payee": "Limassol Dairy Co-op",
+      "iban": "CY11 0070 0001 0000 0084 0011 022",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "1.1× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.033,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY11 0070 0001 0000 0084 0011 022",
+      "phone_on_file": "+357 25 340 118",
+      "since": 2017,
+      "supplier_p95": 2968.71
+     },
+     {
+      "n": 3,
+      "id": "L3",
+      "supplier_id": "s-kition",
+      "invoice": "INV-0932",
+      "amount": 1240,
+      "payee": "Kition Logistics Ltd",
+      "iban": "CY19 0020 0195 0000 0357 0077 310",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "0.9× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.018,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY19 0020 0195 0000 0357 0077 310",
+      "phone_on_file": "+357 24 650 902",
+      "since": 2021,
+      "supplier_p95": 1519.8
+     },
+     {
+      "n": 4,
+      "id": "L4",
+      "supplier_id": "s-troodos",
+      "invoice": "INV-8812",
+      "amount": 6840,
+      "payee": "Troodos Packaging Ltd",
+      "iban": "CY52 0020 0195 0000 0357 0051 884",
+      "change": {
+       "requested": "26/11 16:52",
+       "via": "email from accounts@troodos-packaging.co (on file: troodospackaging.com.cy)",
+       "phone_in_email": "+44 20 7946 0321",
+       "text_en": "\"We moved to a new bank, please pay INV-8812 to our new account today.\""
+      },
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": "not_changed",
+      "facts": [
+       "1.0× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.034,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY52 0020 0195 0000 0357 0051 884",
+      "phone_on_file": "+357 25 871 200",
+      "since": 2018,
+      "supplier_p95": 7177.26
+     },
+     {
+      "n": 5,
+      "id": "L5",
+      "supplier_id": "s-akamas",
+      "invoice": "INV-1187",
+      "amount": 12400,
+      "payee": "Akamas Print & Label Ltd",
+      "iban": "CY49 0050 0001 0000 0022 7700 118",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T2",
+      "score": 0.2315,
+      "reasons": [
+       {
+        "code": "amount_p95",
+        "el": "Ποσό πάνω από το 95ο εκατοστημόριο του ιστορικού σας",
+        "en": "Amount above the 95th percentile of your history",
+        "logodds": 1.1
+       },
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [
+       {
+        "id": "HR_SME_CALL_LARGE",
+        "min_tier": "T2",
+        "el": "Κανόνας: εγκρίνων σε κλήση + ποσό πάνω από το συνηθισμένο → δεύτερος εγκρίνων",
+        "en": "Rule: approver on a call + above-normal amount → second approver"
+       }
+      ],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": true,
+      "verified": null,
+      "facts": [
+       "5.2× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.017,
+      "risk": {
+       "score": 0.2315,
+       "tier": "T2",
+       "z": -1.2,
+       "score_without_content": 0.2315,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "amount_p95",
+         "group": "payment",
+         "w": 1.1,
+         "s": 1,
+         "logodds": 1.1,
+         "el": "Ποσό πάνω από το 95ο εκατοστημόριο του ιστορικού σας",
+         "en": "Amount above the 95th percentile of your history"
+        },
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [
+        {
+         "id": "HR_SME_CALL_LARGE",
+         "min_tier": "T2",
+         "el": "Κανόνας: εγκρίνων σε κλήση + ποσό πάνω από το συνηθισμένο → δεύτερος εγκρίνων",
+         "en": "Rule: approver on a call + above-normal amount → second approver"
+        }
+       ],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY49 0050 0001 0000 0022 7700 118",
+      "phone_on_file": "+357 26 934 551",
+      "since": 2020,
+      "supplier_p95": 2764.5
+     },
+     {
+      "n": 6,
+      "id": "L6",
+      "supplier_id": null,
+      "invoice": "PAY-0045",
+      "amount": 4300,
+      "payee": "A. Charalambous",
+      "iban": "CY22 0070 0001 0000 0051 9900 736",
+      "change": null,
+      "new_beneficiary": "added to the batch file by CSV import, 26/11 23:14",
+      "status": "check",
+      "tier": "T1",
+      "score": 0.475,
+      "reasons": [
+       {
+        "code": "sme_new_beneficiary",
+        "el": "Νέος δικαιούχος μέσα στη δέσμη (όχι στο αρχείο προμηθευτών)",
+        "en": "New beneficiary inside the batch (not in supplier master data)",
+        "logodds": 1.2
+       },
+       {
+        "code": "first_time_payee",
+        "el": "Νέος δικαιούχος, πρώτη πληρωμή",
+        "en": "First-time payee",
+        "logodds": 1
+       },
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "not in supplier master data",
+       "never paid before",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.017,
+      "risk": {
+       "score": 0.475,
+       "tier": "T1",
+       "z": -0.1,
+       "score_without_content": 0.475,
+       "tier_from_score": "T1",
+       "contributions": [
+        {
+         "code": "sme_new_beneficiary",
+         "group": "payment",
+         "w": 1.2,
+         "s": 1,
+         "logodds": 1.2,
+         "el": "Νέος δικαιούχος μέσα στη δέσμη (όχι στο αρχείο προμηθευτών)",
+         "en": "New beneficiary inside the batch (not in supplier master data)"
+        },
+        {
+         "code": "first_time_payee",
+         "group": "payment",
+         "w": 1,
+         "s": 1,
+         "logodds": 1,
+         "el": "Νέος δικαιούχος, πρώτη πληρωμή",
+         "en": "First-time payee"
+        },
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": null,
+      "phone_on_file": null,
+      "since": null,
+      "supplier_p95": null
+     },
+     {
+      "n": 7,
+      "id": "L7",
+      "supplier_id": "s-cold",
+      "invoice": "INV-5520",
+      "amount": 2150,
+      "payee": "Nicosia Cold Storage Ltd",
+      "iban": "CY77 0080 0001 0000 0006 6120 093",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "ready",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "0.9× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.013,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY77 0080 0001 0000 0006 6120 093",
+      "phone_on_file": "+357 22 486 300",
+      "since": 2016,
+      "supplier_p95": 2439.5
+     }
+    ],
+    "total": 33325.6,
+    "submitted": null
+   },
+   "t": 1795806099.107,
+   "rel": 3.65
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/b2b/v1/bulk-payments",
+   "status": 201,
+   "ms": 114.38853500294499,
+   "mock": true,
+   "note": "7 lines · PENDING_AUTHORIZATION",
+   "t": 1795806099.433,
+   "rel": 3.97
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/b2b/v1/bulk-payments/BLK-533C45E1/authorize",
+   "status": 200,
+   "ms": 134.2150930140633,
+   "mock": true,
+   "note": "ACCEPTED",
+   "t": 1795806099.568,
+   "rel": 4.11
+  },
+  {
+   "type": "timeline",
+   "label": "SME: bulk BLK-533C45E1 sent · 7 lines €33,325.60 · 0 held back",
+   "kind": "ok",
+   "t": 1795806099.568,
+   "rel": 4.11
+  },
+  {
+   "type": "log",
+   "level": "info",
+   "msg": "B2B bulk BLK-533C45E1: 7 lines €33,325.60 ACCEPTED (mock) · held back: none",
+   "t": 1795806099.568,
+   "rel": 4.11
+  },
+  {
+   "type": "sme",
+   "sme": {
+    "company": {
+     "id": "BIZ-0420",
+     "name": "Mesaoria Foods Ltd",
+     "iban": "CY5500200195000003570420042",
+     "approver": {
+      "name": "Sofia Georgiou",
+      "role": "finance manager"
+     },
+     "second": {
+      "name": "Petros Andreou",
+      "role": "director"
+     }
+    },
+    "batch_id": "B-2026-48",
+    "loaded": true,
+    "reviewed": true,
+    "toggles": {
+     "on_call": true,
+     "remote_desktop": false
+    },
+    "second_requested": true,
+    "on_call": true,
+    "on_call_why": "on a call (simulated)",
+    "lines": [
+     {
+      "n": 1,
+      "id": "L1",
+      "supplier_id": "s-citrus",
+      "invoice": "INV-2211",
+      "amount": 3480,
+      "payee": "Paphos Citrus Growers Ltd",
+      "iban": "CY10 0050 0001 0000 0031 1200 457",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "sent",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "1.2× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.049,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY10 0050 0001 0000 0031 1200 457",
+      "phone_on_file": "+357 26 811 430",
+      "since": 2019,
+      "supplier_p95": 3524.14
+     },
+     {
+      "n": 2,
+      "id": "L2",
+      "supplier_id": "s-dairy",
+      "invoice": "INV-7740",
+      "amount": 2915.6,
+      "payee": "Limassol Dairy Co-op",
+      "iban": "CY11 0070 0001 0000 0084 0011 022",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "sent",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "1.1× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.033,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY11 0070 0001 0000 0084 0011 022",
+      "phone_on_file": "+357 25 340 118",
+      "since": 2017,
+      "supplier_p95": 2968.71
+     },
+     {
+      "n": 3,
+      "id": "L3",
+      "supplier_id": "s-kition",
+      "invoice": "INV-0932",
+      "amount": 1240,
+      "payee": "Kition Logistics Ltd",
+      "iban": "CY19 0020 0195 0000 0357 0077 310",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "sent",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "0.9× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.018,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY19 0020 0195 0000 0357 0077 310",
+      "phone_on_file": "+357 24 650 902",
+      "since": 2021,
+      "supplier_p95": 1519.8
+     },
+     {
+      "n": 4,
+      "id": "L4",
+      "supplier_id": "s-troodos",
+      "invoice": "INV-8812",
+      "amount": 6840,
+      "payee": "Troodos Packaging Ltd",
+      "iban": "CY52 0020 0195 0000 0357 0051 884",
+      "change": {
+       "requested": "26/11 16:52",
+       "via": "email from accounts@troodos-packaging.co (on file: troodospackaging.com.cy)",
+       "phone_in_email": "+44 20 7946 0321",
+       "text_en": "\"We moved to a new bank, please pay INV-8812 to our new account today.\""
+      },
+      "new_beneficiary": null,
+      "status": "sent",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": "not_changed",
+      "facts": [
+       "1.0× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.034,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY52 0020 0195 0000 0357 0051 884",
+      "phone_on_file": "+357 25 871 200",
+      "since": 2018,
+      "supplier_p95": 7177.26
+     },
+     {
+      "n": 5,
+      "id": "L5",
+      "supplier_id": "s-akamas",
+      "invoice": "INV-1187",
+      "amount": 12400,
+      "payee": "Akamas Print & Label Ltd",
+      "iban": "CY49 0050 0001 0000 0022 7700 118",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "sent",
+      "tier": "T2",
+      "score": 0.2315,
+      "reasons": [
+       {
+        "code": "amount_p95",
+        "el": "Ποσό πάνω από το 95ο εκατοστημόριο του ιστορικού σας",
+        "en": "Amount above the 95th percentile of your history",
+        "logodds": 1.1
+       },
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [
+       {
+        "id": "HR_SME_CALL_LARGE",
+        "min_tier": "T2",
+        "el": "Κανόνας: εγκρίνων σε κλήση + ποσό πάνω από το συνηθισμένο → δεύτερος εγκρίνων",
+        "en": "Rule: approver on a call + above-normal amount → second approver"
+       }
+      ],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": true,
+      "verified": null,
+      "facts": [
+       "5.2× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.017,
+      "risk": {
+       "score": 0.2315,
+       "tier": "T2",
+       "z": -1.2,
+       "score_without_content": 0.2315,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "amount_p95",
+         "group": "payment",
+         "w": 1.1,
+         "s": 1,
+         "logodds": 1.1,
+         "el": "Ποσό πάνω από το 95ο εκατοστημόριο του ιστορικού σας",
+         "en": "Amount above the 95th percentile of your history"
+        },
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [
+        {
+         "id": "HR_SME_CALL_LARGE",
+         "min_tier": "T2",
+         "el": "Κανόνας: εγκρίνων σε κλήση + ποσό πάνω από το συνηθισμένο → δεύτερος εγκρίνων",
+         "en": "Rule: approver on a call + above-normal amount → second approver"
+        }
+       ],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY49 0050 0001 0000 0022 7700 118",
+      "phone_on_file": "+357 26 934 551",
+      "since": 2020,
+      "supplier_p95": 2764.5
+     },
+     {
+      "n": 6,
+      "id": "L6",
+      "supplier_id": null,
+      "invoice": "PAY-0045",
+      "amount": 4300,
+      "payee": "A. Charalambous",
+      "iban": "CY22 0070 0001 0000 0051 9900 736",
+      "change": null,
+      "new_beneficiary": "added to the batch file by CSV import, 26/11 23:14",
+      "status": "sent",
+      "tier": "T1",
+      "score": 0.475,
+      "reasons": [
+       {
+        "code": "sme_new_beneficiary",
+        "el": "Νέος δικαιούχος μέσα στη δέσμη (όχι στο αρχείο προμηθευτών)",
+        "en": "New beneficiary inside the batch (not in supplier master data)",
+        "logodds": 1.2
+       },
+       {
+        "code": "first_time_payee",
+        "el": "Νέος δικαιούχος, πρώτη πληρωμή",
+        "en": "First-time payee",
+        "logodds": 1
+       },
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "not in supplier master data",
+       "never paid before",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.017,
+      "risk": {
+       "score": 0.475,
+       "tier": "T1",
+       "z": -0.1,
+       "score_without_content": 0.475,
+       "tier_from_score": "T1",
+       "contributions": [
+        {
+         "code": "sme_new_beneficiary",
+         "group": "payment",
+         "w": 1.2,
+         "s": 1,
+         "logodds": 1.2,
+         "el": "Νέος δικαιούχος μέσα στη δέσμη (όχι στο αρχείο προμηθευτών)",
+         "en": "New beneficiary inside the batch (not in supplier master data)"
+        },
+        {
+         "code": "first_time_payee",
+         "group": "payment",
+         "w": 1,
+         "s": 1,
+         "logodds": 1,
+         "el": "Νέος δικαιούχος, πρώτη πληρωμή",
+         "en": "First-time payee"
+        },
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": null,
+      "phone_on_file": null,
+      "since": null,
+      "supplier_p95": null
+     },
+     {
+      "n": 7,
+      "id": "L7",
+      "supplier_id": "s-cold",
+      "invoice": "INV-5520",
+      "amount": 2150,
+      "payee": "Nicosia Cold Storage Ltd",
+      "iban": "CY77 0080 0001 0000 0006 6120 093",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "sent",
+      "tier": "T0",
+      "score": 0.0911,
+      "reasons": [
+       {
+        "code": "approver_on_call",
+        "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+        "en": "Approver is on a call or video meeting while approving",
+        "logodds": 0.7
+       }
+      ],
+      "hard_rules": [],
+      "vop": {
+       "result": "MATCH",
+       "description": "Name matches the account holder"
+      },
+      "approved2": false,
+      "verified": null,
+      "facts": [
+       "0.9× this supplier's median",
+       "IBAN on file",
+       "VoP MATCH"
+      ],
+      "mule": false,
+      "fusion_ms": 0.013,
+      "risk": {
+       "score": 0.0911,
+       "tier": "T0",
+       "z": -2.3,
+       "score_without_content": 0.0911,
+       "tier_from_score": "T0",
+       "contributions": [
+        {
+         "code": "approver_on_call",
+         "group": "call",
+         "w": 0.7,
+         "s": 1,
+         "logodds": 0.7,
+         "el": "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης",
+         "en": "Approver is on a call or video meeting while approving"
+        }
+       ],
+       "hard_rules": [],
+       "content_logodds": 0,
+       "content_applied": 0,
+       "content_capped": false
+      },
+      "iban_on_file": "CY77 0080 0001 0000 0006 6120 093",
+      "phone_on_file": "+357 22 486 300",
+      "since": 2016,
+      "supplier_p95": 2439.5
+     }
+    ],
+    "total": 33325.6,
+    "submitted": {
+     "bulk_id": "BLK-533C45E1",
+     "lines": 7,
+     "total": 33325.6,
+     "held": 0,
+     "held_total": 0,
+     "status": "ACCEPTED"
+    }
+   },
+   "t": 1795806099.569,
+   "rel": 4.11
+  },
+  {
+   "type": "sme",
+   "sme": {
+    "company": {
+     "id": "BIZ-0420",
+     "name": "Mesaoria Foods Ltd",
+     "iban": "CY5500200195000003570420042",
+     "approver": {
+      "name": "Sofia Georgiou",
+      "role": "finance manager"
+     },
+     "second": {
+      "name": "Petros Andreou",
+      "role": "director"
+     }
+    },
+    "batch_id": "B-2026-48",
+    "loaded": false,
+    "reviewed": false,
+    "toggles": {
+     "on_call": false,
+     "remote_desktop": false
+    },
+    "second_requested": false,
+    "on_call": false,
+    "on_call_why": "",
+    "lines": [
+     {
+      "n": 1,
+      "id": "L1",
+      "supplier_id": "s-citrus",
+      "invoice": "INV-2211",
+      "amount": 3480,
+      "payee": "Paphos Citrus Growers Ltd",
+      "iban": "CY10 0050 0001 0000 0031 1200 457",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY10 0050 0001 0000 0031 1200 457",
+      "phone_on_file": "+357 26 811 430",
+      "since": 2019,
+      "supplier_p95": 3524.14
+     },
+     {
+      "n": 2,
+      "id": "L2",
+      "supplier_id": "s-dairy",
+      "invoice": "INV-7740",
+      "amount": 2915.6,
+      "payee": "Limassol Dairy Co-op",
+      "iban": "CY11 0070 0001 0000 0084 0011 022",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY11 0070 0001 0000 0084 0011 022",
+      "phone_on_file": "+357 25 340 118",
+      "since": 2017,
+      "supplier_p95": 2968.71
+     },
+     {
+      "n": 3,
+      "id": "L3",
+      "supplier_id": "s-kition",
+      "invoice": "INV-0932",
+      "amount": 1240,
+      "payee": "Kition Logistics Ltd",
+      "iban": "CY19 0020 0195 0000 0357 0077 310",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY19 0020 0195 0000 0357 0077 310",
+      "phone_on_file": "+357 24 650 902",
+      "since": 2021,
+      "supplier_p95": 1519.8
+     },
+     {
+      "n": 4,
+      "id": "L4",
+      "supplier_id": "s-troodos",
+      "invoice": "INV-8812",
+      "amount": 6840,
+      "payee": "Troodos Packaging Ltd",
+      "iban": "CY36 0180 0001 0000 0093 0044 781",
+      "change": {
+       "requested": "26/11 16:52",
+       "via": "email from accounts@troodos-packaging.co (on file: troodospackaging.com.cy)",
+       "phone_in_email": "+44 20 7946 0321",
+       "text_en": "\"We moved to a new bank, please pay INV-8812 to our new account today.\""
+      },
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY52 0020 0195 0000 0357 0051 884",
+      "phone_on_file": "+357 25 871 200",
+      "since": 2018,
+      "supplier_p95": 7177.26
+     },
+     {
+      "n": 5,
+      "id": "L5",
+      "supplier_id": "s-akamas",
+      "invoice": "INV-1187",
+      "amount": 12400,
+      "payee": "Akamas Print & Label Ltd",
+      "iban": "CY49 0050 0001 0000 0022 7700 118",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY49 0050 0001 0000 0022 7700 118",
+      "phone_on_file": "+357 26 934 551",
+      "since": 2020,
+      "supplier_p95": 2764.5
+     },
+     {
+      "n": 6,
+      "id": "L6",
+      "supplier_id": null,
+      "invoice": "PAY-0045",
+      "amount": 4300,
+      "payee": "A. Charalambous",
+      "iban": "CY22 0070 0001 0000 0051 9900 736",
+      "change": null,
+      "new_beneficiary": "added to the batch file by CSV import, 26/11 23:14",
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": null,
+      "phone_on_file": null,
+      "since": null,
+      "supplier_p95": null
+     },
+     {
+      "n": 7,
+      "id": "L7",
+      "supplier_id": "s-cold",
+      "invoice": "INV-5520",
+      "amount": 2150,
+      "payee": "Nicosia Cold Storage Ltd",
+      "iban": "CY77 0080 0001 0000 0006 6120 093",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY77 0080 0001 0000 0006 6120 093",
+      "phone_on_file": "+357 22 486 300",
+      "since": 2016,
+      "supplier_p95": 2439.5
+     }
+    ],
+    "total": 33325.6,
+    "submitted": null
+   },
+   "t": 1795806100.673,
+   "rel": 0
+  },
+  {
+   "type": "log",
+   "level": "info",
+   "msg": "SME batch reset",
+   "t": 1795806100.673,
+   "rel": 0
+  },
+  {
+   "type": "api",
+   "method": "GET",
+   "path": "/jinius/v1/invoices?status=pending&payer=BIZ-0420",
+   "status": 200,
+   "ms": 98.52756600594148,
+   "mock": true,
+   "note": "7 invoices",
+   "t": 1795806101.015,
+   "rel": 0.1
+  },
+  {
+   "type": "timeline",
+   "label": "SME: batch B-2026-48 loaded from Jinius · 7 lines",
+   "kind": "pay",
+   "t": 1795806101.015,
+   "rel": 0.1
+  },
+  {
+   "type": "log",
+   "level": "info",
+   "msg": "SME mode: Mesaoria Foods Ltd · batch B-2026-48 · 7 supplier payments €33,325.60 awaiting Sofia Georgiou's approval",
+   "t": 1795806101.015,
+   "rel": 0.1
+  },
+  {
+   "type": "sme",
+   "sme": {
+    "company": {
+     "id": "BIZ-0420",
+     "name": "Mesaoria Foods Ltd",
+     "iban": "CY5500200195000003570420042",
+     "approver": {
+      "name": "Sofia Georgiou",
+      "role": "finance manager"
+     },
+     "second": {
+      "name": "Petros Andreou",
+      "role": "director"
+     }
+    },
+    "batch_id": "B-2026-48",
+    "loaded": true,
+    "reviewed": false,
+    "toggles": {
+     "on_call": false,
+     "remote_desktop": false
+    },
+    "second_requested": false,
+    "on_call": false,
+    "on_call_why": "",
+    "lines": [
+     {
+      "n": 1,
+      "id": "L1",
+      "supplier_id": "s-citrus",
+      "invoice": "INV-2211",
+      "amount": 3480,
+      "payee": "Paphos Citrus Growers Ltd",
+      "iban": "CY10 0050 0001 0000 0031 1200 457",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY10 0050 0001 0000 0031 1200 457",
+      "phone_on_file": "+357 26 811 430",
+      "since": 2019,
+      "supplier_p95": 3524.14
+     },
+     {
+      "n": 2,
+      "id": "L2",
+      "supplier_id": "s-dairy",
+      "invoice": "INV-7740",
+      "amount": 2915.6,
+      "payee": "Limassol Dairy Co-op",
+      "iban": "CY11 0070 0001 0000 0084 0011 022",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY11 0070 0001 0000 0084 0011 022",
+      "phone_on_file": "+357 25 340 118",
+      "since": 2017,
+      "supplier_p95": 2968.71
+     },
+     {
+      "n": 3,
+      "id": "L3",
+      "supplier_id": "s-kition",
+      "invoice": "INV-0932",
+      "amount": 1240,
+      "payee": "Kition Logistics Ltd",
+      "iban": "CY19 0020 0195 0000 0357 0077 310",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY19 0020 0195 0000 0357 0077 310",
+      "phone_on_file": "+357 24 650 902",
+      "since": 2021,
+      "supplier_p95": 1519.8
+     },
+     {
+      "n": 4,
+      "id": "L4",
+      "supplier_id": "s-troodos",
+      "invoice": "INV-8812",
+      "amount": 6840,
+      "payee": "Troodos Packaging Ltd",
+      "iban": "CY36 0180 0001 0000 0093 0044 781",
+      "change": {
+       "requested": "26/11 16:52",
+       "via": "email from accounts@troodos-packaging.co (on file: troodospackaging.com.cy)",
+       "phone_in_email": "+44 20 7946 0321",
+       "text_en": "\"We moved to a new bank, please pay INV-8812 to our new account today.\""
+      },
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY52 0020 0195 0000 0357 0051 884",
+      "phone_on_file": "+357 25 871 200",
+      "since": 2018,
+      "supplier_p95": 7177.26
+     },
+     {
+      "n": 5,
+      "id": "L5",
+      "supplier_id": "s-akamas",
+      "invoice": "INV-1187",
+      "amount": 12400,
+      "payee": "Akamas Print & Label Ltd",
+      "iban": "CY49 0050 0001 0000 0022 7700 118",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY49 0050 0001 0000 0022 7700 118",
+      "phone_on_file": "+357 26 934 551",
+      "since": 2020,
+      "supplier_p95": 2764.5
+     },
+     {
+      "n": 6,
+      "id": "L6",
+      "supplier_id": null,
+      "invoice": "PAY-0045",
+      "amount": 4300,
+      "payee": "A. Charalambous",
+      "iban": "CY22 0070 0001 0000 0051 9900 736",
+      "change": null,
+      "new_beneficiary": "added to the batch file by CSV import, 26/11 23:14",
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": null,
+      "phone_on_file": null,
+      "since": null,
+      "supplier_p95": null
+     },
+     {
+      "n": 7,
+      "id": "L7",
+      "supplier_id": "s-cold",
+      "invoice": "INV-5520",
+      "amount": 2150,
+      "payee": "Nicosia Cold Storage Ltd",
+      "iban": "CY77 0080 0001 0000 0006 6120 093",
+      "change": null,
+      "new_beneficiary": null,
+      "status": "pending",
+      "tier": null,
+      "score": null,
+      "reasons": [],
+      "hard_rules": [],
+      "vop": null,
+      "approved2": false,
+      "verified": null,
+      "facts": [],
+      "iban_on_file": "CY77 0080 0001 0000 0006 6120 093",
+      "phone_on_file": "+357 22 486 300",
+      "since": 2016,
+      "supplier_p95": 2439.5
+     }
+    ],
+    "total": 33325.6,
+    "submitted": null
+   },
+   "t": 1795806101.015,
+   "rel": 0.1
+  }
+ ]
+}

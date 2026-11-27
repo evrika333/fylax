@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<title>fylax · call</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/call.css">
+<script type="module" src="/static/call.js"></script>
+</head>
+<body>
+<div id="demo" class="demo-label"></div>
+<header id="bar"><span><b class="acc">fylax</b> <span class="dim">·</span> <span id="role"></span></span><span id="net" class="bad">○ offline</span></header>
+
+<!-- shared: consent notice (both phones) -->
+<div id="consent" class="notice" hidden><span class="dot"></span><span id="consentText"></span></div>
+
+<!-- ============ CALLER ============ -->
+<main id="caller" hidden>
+  <section class="card">
+    <div class="dim">you are</div>
+    <div id="callerWho" class="big"></div>
+    <div class="dim" style="margin-top:.6em">number shown to the customer</div>
+    <div id="callerId" class="num"></div>
+  </section>
+  <section id="callerIdle" class="center">
+    <button id="dial" class="btn ok big-btn" type="button">☏ call the customer</button>
+    <div id="callerHint" class="dim small"></div>
+  </section>
+  <section id="callerLive" class="center" hidden>
+    <div id="callerStatus" class="big">ringing…</div>
+    <div id="callerTimer" class="timer">00:00</div>
+    <div class="meter"><i id="lvlCaller"></i></div>
+    <div class="row"><button id="muteCaller" class="btn" type="button">mute</button><button id="hangCaller" class="btn bad solid" type="button">hang up</button></div>
+    <div class="dim small">headphones work best (no echo)</div>
+  </section>
+  <section class="card script" id="script"></section>
+</main>
+
+<!-- ============ CUSTOMER ============ -->
+<main id="customer" hidden>
+  <!-- incoming call screen -->
+  <section id="ring" class="ring" hidden>
+    <div class="dim">incoming call · εισερχόμενη κλήση</div>
+    <div id="ringNum" class="ring-num"></div>
+    <div id="ringContact" class="ring-contact"></div>
+    <div class="ring-pulse"></div>
+    <div class="row ring-btns">
+      <button id="decline" class="btn bad solid round" type="button" aria-label="hang up">✕<small>απόρριψη</small></button>
+      <button id="answer" class="btn ok round" type="button" aria-label="answer">☏<small>απάντηση</small></button>
+    </div>
+  </section>
+
+  <!-- in-call bar -->
+  <section id="callbar" class="callbar" hidden>
+    <span><span id="cbNum"></span> <span class="dim" id="cbContact"></span></span>
+    <span><span id="cbTimer" class="dim">00:00</span> <button id="muteCust" class="btn" type="button">mute</button> <button id="hangCust" class="btn bad solid" type="button">✕</button></span>
+  </section>
+  <div class="meter thin" id="meterCust" hidden><i id="lvlCust"></i></div>
+
+  <!-- Fylax banners -->
+  <section id="banner" class="banner" hidden><div class="b-el"></div><div class="b-en"></div><div class="b-sub dim"></div></section>
+  <section id="nudge" class="nudge" hidden><div class="n-tag">fylax</div><div class="b-el"></div><div class="b-en"></div></section>
+
+  <!-- Safe Pay (mini banking app) -->
+  <section id="app" class="app">
+    <div class="app-head"><span><b>Safe Pay</b> <span class="dim">· demo bank app</span></span><span id="who" class="dim"></span></div>
+    <div id="appHome">
+      <div class="dim small">pay a saved payee · πληρωμή σε αποθηκευμένο δικαιούχο</div>
+      <div id="payees" class="payees"></div>
+      <button id="newPayee" class="btn" type="button">+ new payee · νέος δικαιούχος</button>
+    </div>
+    <form id="payForm" class="pay" hidden autocomplete="off">
+      <label>name · όνομα δικαιούχου<input id="fName" required maxlength="70" autocomplete="off"></label>
+      <label>IBAN<input id="fIban" required maxlength="42" autocomplete="off" spellcheck="false" autocapitalize="characters"></label>
+      <label>amount € · ποσό<input id="fAmount" required inputmode="decimal" autocomplete="off"></label>
+      <label>reference · αιτιολογία<input id="fRef" maxlength="60" autocomplete="off"></label>
+      <div class="row"><button class="btn ok" type="submit">send · αποστολή</button><button id="payBack" class="btn" type="button">back</button></div>
+      <div id="demoFill" class="dim small"></div>
+      <div id="payErr" class="bad small"></div>
+    </form>
+    <div id="result" class="result" hidden></div>
+  </section>
+</main>
+
+<!-- T2 interstitial (call phase) -->
+<div id="inter" class="overlay" hidden><div class="ov-box">
+  <div class="ov-title"><div class="b-el"></div><div class="b-en"></div></div>
+  <div id="interNudge" class="ov-nudge"></div>
+  <ul id="interReasons" class="reasons"></ul>
+  <div class="row"><button id="interHang" class="btn bad solid" type="button">hang up · κλείστε</button><button id="interOk" class="btn" type="button">I understand · κατάλαβα</button></div>
+</div></div>
+<div id="scan" aria-hidden="true"></div>
+</body>
+</html>

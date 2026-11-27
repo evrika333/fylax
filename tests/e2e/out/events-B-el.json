@@ -1,0 +1,3403 @@
+{
+ "scenario": "B",
+ "lang": "el",
+ "ran_at": "2026-11-27T18:59:51.039Z",
+ "checks": [
+  {
+   "name": "call connected via auto-dial/auto-answer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "registry FAIL (no token)",
+   "ok": true,
+   "detail": "No BoC call to this customer right now → BoC is NOT on this call"
+  },
+  {
+   "name": "caller-ID spoofed",
+   "ok": true,
+   "detail": "International route presenting a Cypriot (+357) number that belongs to Bank of Cyprus → spoofed"
+  },
+  {
+   "name": "consent beep + notice acknowledged by both phones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "customer banner",
+   "ok": true,
+   "detail": "Η Τράπεζα Κύπρου ΔΕΝ σας καλεί αυτή τη στιγμή"
+  },
+  {
+   "name": "live transcript (first final segment)",
+   "ok": true,
+   "detail": "delay 1077 ms · asr 1075 ms · 4.41s audio"
+  },
+  {
+   "name": "cue: OTP/code request detected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cue: \"safe account\" detected",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "call-phase tier reaches T2 from content (capped, no payment yet)",
+   "ok": true,
+   "detail": "score 0.7999 capped=true"
+  },
+  {
+   "name": "T2 interstitial shown on the customer phone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "transcript segments from both sides",
+   "ok": true,
+   "detail": "9 finals · end-to-end delay median 1068 ms, p90 2000 ms"
+  },
+  {
+   "name": "end-to-end transcript delay under ~3 s (median)",
+   "ok": true,
+   "detail": "1068 ms"
+  },
+  {
+   "name": "safe-account transfer €2,000 → T3 HOLD",
+   "ok": true,
+   "detail": "T3 held score 0.891 vop MATCH"
+  },
+  {
+   "name": "BoC /payments/initiate called, /execute withheld",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "hard rule HR_CALL_NEWPAYEE_LARGE fired",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "\"other account\" on mule list → T4 BLOCK",
+   "ok": true,
+   "detail": "T4 blocked score 0.996"
+  },
+  {
+   "name": "card freeze (mock) called",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "held payment cancelled: money never left",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "wipe: audio rings zeroed + transcript dropped",
+   "ok": true,
+   "detail": "769047 B cleared (ring 768000, transcript 858, 10 segs), 3501440 B audio streamed"
+  },
+  {
+   "name": "replay history after wipe holds no transcript/cue events",
+   "ok": true,
+   "detail": "38 events purged"
+  }
+ ],
+ "events": [
+  {
+   "type": "state",
+   "state": {
+    "call_id": "call-9a1c113a",
+    "scenario": "A",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "ended",
+    "t0": 1795805891.6638093,
+    "registry": {
+     "customer": "CUST-0001",
+     "boc_calling": true,
+     "agent": "Maria K. (Retail Banking)",
+     "token": "boc-cti-1a21e5f4a9d",
+     "since": "2026-11-27T18:58:11.229470+00:00"
+    },
+    "telco": {
+     "msisdn": "22128000",
+     "presented_cc": "+357",
+     "ingress": "BoC contact-centre SIP trunk",
+     "spoofed": false,
+     "risk": 0.02,
+     "is_bank_number": true,
+     "reason": "Domestic trunk owned by the number holder"
+    },
+    "consent": [
+     "caller",
+     "customer"
+    ],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "customer"
+    ]
+   },
+   "t": 1795805930.961,
+   "rel": 39.3
+  },
+  {
+   "type": "log",
+   "level": "info",
+   "msg": "customer phone connected",
+   "t": 1795805930.961,
+   "rel": 39.3
+  },
+  {
+   "type": "state",
+   "state": {
+    "call_id": "call-9a1c113a",
+    "scenario": "A",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "ended",
+    "t0": 1795805891.6638093,
+    "registry": {
+     "customer": "CUST-0001",
+     "boc_calling": true,
+     "agent": "Maria K. (Retail Banking)",
+     "token": "boc-cti-1a21e5f4a9d",
+     "since": "2026-11-27T18:58:11.229470+00:00"
+    },
+    "telco": {
+     "msisdn": "22128000",
+     "presented_cc": "+357",
+     "ingress": "BoC contact-centre SIP trunk",
+     "spoofed": false,
+     "risk": 0.02,
+     "is_bank_number": true,
+     "reason": "Domestic trunk owned by the number holder"
+    },
+    "consent": [
+     "caller",
+     "customer"
+    ],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "caller",
+     "customer"
+    ]
+   },
+   "t": 1795805931.01,
+   "rel": 39.35
+  },
+  {
+   "type": "log",
+   "level": "info",
+   "msg": "caller phone connected",
+   "t": 1795805931.01,
+   "rel": 39.35
+  },
+  {
+   "type": "node",
+   "id": "call",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805932.028,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "callerid",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": true,
+   "t": 1795805932.028,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "registry",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": true,
+   "t": 1795805932.028,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "consent",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805932.028,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805932.028,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "cues",
+   "status": "pending",
+   "evidence": "(redacted)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805932.028,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "llm",
+   "status": "pending",
+   "evidence": "(redacted)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805932.028,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "device",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805932.028,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "payment",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805932.028,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "boc",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805932.028,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "vop",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": true,
+   "t": 1795805932.028,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "mule",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": true,
+   "t": 1795805932.028,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "fusion",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805932.028,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "tier",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805932.028,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "action",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805932.028,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "wipe",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805932.028,
+   "rel": 0
+  },
+  {
+   "type": "log",
+   "level": "info",
+   "msg": "armed Call B: scammer spoofing 22128000 · lang=el · route=intl_gateway",
+   "t": 1795805932.029,
+   "rel": 0
+  },
+  {
+   "type": "timeline",
+   "label": "armed: Call B: scammer spoofing 22128000",
+   "kind": "info",
+   "t": 1795805932.029,
+   "rel": 0
+  },
+  {
+   "type": "state",
+   "state": {
+    "call_id": "call-2dae9bf4",
+    "scenario": "B",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "armed",
+    "t0": 0,
+    "registry": null,
+    "telco": null,
+    "consent": [],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "caller",
+     "customer"
+    ]
+   },
+   "t": 1795805932.029,
+   "rel": 0
+  },
+  {
+   "type": "timeline",
+   "label": "ringing: 22128000 → customer",
+   "kind": "call",
+   "t": 1795805932.471,
+   "rel": 0
+  },
+  {
+   "type": "log",
+   "level": "info",
+   "msg": "incoming call presented as 22128000",
+   "t": 1795805932.471,
+   "rel": 0
+  },
+  {
+   "type": "state",
+   "state": {
+    "call_id": "call-2dae9bf4",
+    "scenario": "B",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "ringing",
+    "t0": 1795805932.4710357,
+    "registry": null,
+    "telco": null,
+    "consent": [],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "caller",
+     "customer"
+    ]
+   },
+   "t": 1795805932.471,
+   "rel": 0
+  },
+  {
+   "type": "timeline",
+   "label": "customer answered · call connected",
+   "kind": "call",
+   "t": 1795805933.721,
+   "rel": 1.25
+  },
+  {
+   "type": "node",
+   "id": "call",
+   "status": "pass",
+   "evidence": "2 parties joined · server relay up (16 kHz PCM over WebSocket)",
+   "ms": 0,
+   "mock": false,
+   "t": 1795805933.721,
+   "rel": 1.25
+  },
+  {
+   "type": "state",
+   "state": {
+    "call_id": "call-2dae9bf4",
+    "scenario": "B",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "connected",
+    "t0": 1795805932.4710357,
+    "registry": null,
+    "telco": null,
+    "consent": [],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "caller",
+     "customer"
+    ]
+   },
+   "t": 1795805933.721,
+   "rel": 1.25
+  },
+  {
+   "type": "node",
+   "id": "callerid",
+   "status": "running",
+   "evidence": "",
+   "ms": null,
+   "mock": true,
+   "t": 1795805933.721,
+   "rel": 1.25
+  },
+  {
+   "type": "api",
+   "method": "GET",
+   "path": "/mock/telco/cli-risk?msisdn=22128000",
+   "status": 200,
+   "ms": 49.78818300878629,
+   "mock": true,
+   "t": 1795805933.771,
+   "rel": 1.3
+  },
+  {
+   "type": "node",
+   "id": "callerid",
+   "status": "fail",
+   "evidence": "International route presenting a Cypriot (+357) number that belongs to Bank of Cyprus → spoofed",
+   "ms": 49.8,
+   "mock": true,
+   "t": 1795805933.771,
+   "rel": 1.3
+  },
+  {
+   "type": "node",
+   "id": "registry",
+   "status": "running",
+   "evidence": "",
+   "ms": null,
+   "mock": true,
+   "t": 1795805933.771,
+   "rel": 1.3
+  },
+  {
+   "type": "api",
+   "method": "GET",
+   "path": "/mock/boc-call-registry?customer=CUST-0001",
+   "status": 200,
+   "ms": 30.143238021992147,
+   "mock": true,
+   "t": 1795805933.801,
+   "rel": 1.33
+  },
+  {
+   "type": "node",
+   "id": "registry",
+   "status": "fail",
+   "evidence": "No BoC call to this customer right now → BoC is NOT on this call",
+   "ms": 30.1,
+   "mock": true,
+   "t": 1795805933.801,
+   "rel": 1.33
+  },
+  {
+   "type": "timeline",
+   "label": "✗ registry: BoC NOT calling",
+   "kind": "bad",
+   "t": 1795805933.801,
+   "rel": 1.33
+  },
+  {
+   "type": "node",
+   "id": "consent",
+   "status": "running",
+   "evidence": "beep + notice sent to both phones",
+   "ms": null,
+   "mock": false,
+   "t": 1795805933.801,
+   "rel": 1.33
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "parakeet-tdt-0.6b-v3-greek int8 (el) + whisper-small int8 (en/ru) · RAM ring 12.0 s per speaker",
+   "ms": null,
+   "mock": false,
+   "t": 1795805933.801,
+   "rel": 1.33
+  },
+  {
+   "type": "node",
+   "id": "cues",
+   "status": "running",
+   "evidence": "(redacted)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805933.801,
+   "rel": 1.33
+  },
+  {
+   "type": "node",
+   "id": "llm",
+   "status": "skip",
+   "evidence": "(redacted)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805933.801,
+   "rel": 1.33
+  },
+  {
+   "type": "node",
+   "id": "device",
+   "status": "pass",
+   "evidence": "no remote access · no screen share · no BoC SMS with link (simulated)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805933.801,
+   "rel": 1.33
+  },
+  {
+   "type": "device",
+   "device": {},
+   "t": 1795805933.801,
+   "rel": 1.33
+  },
+  {
+   "type": "state",
+   "state": {
+    "call_id": "call-2dae9bf4",
+    "scenario": "B",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "connected",
+    "t0": 1795805932.4710357,
+    "registry": {
+     "customer": "CUST-0001",
+     "boc_calling": false,
+     "agent": null,
+     "token": null,
+     "since": null
+    },
+    "telco": {
+     "msisdn": "22128000",
+     "presented_cc": "+357",
+     "ingress": "international gateway",
+     "spoofed": true,
+     "risk": 0.95,
+     "is_bank_number": true,
+     "reason": "International route presenting a Cypriot (+357) number that belongs to Bank of Cyprus"
+    },
+    "consent": [],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "caller",
+     "customer"
+    ]
+   },
+   "t": 1795805933.801,
+   "rel": 1.33
+  },
+  {
+   "type": "risk",
+   "score": 0.3543,
+   "tier": "T1",
+   "z": -0.6,
+   "score_without_content": 0.3543,
+   "tier_from_score": "T1",
+   "contributions": [
+    {
+     "code": "no_boc_token",
+     "group": "call",
+     "w": 1.6,
+     "s": 1,
+     "logodds": 1.6,
+     "el": "Σε κλήση, αλλά η Τράπεζα Κύπρου ΔΕΝ σας καλεί",
+     "en": "On a call, and Bank of Cyprus is NOT calling"
+    },
+    {
+     "code": "caller_id_risk",
+     "group": "call",
+     "w": 0.8,
+     "s": 1,
+     "logodds": 0.8,
+     "el": "Άγνωστος ή πλαστός αριθμός καλούντος",
+     "en": "Unknown or spoofed caller ID"
+    }
+   ],
+   "hard_rules": [],
+   "content_logodds": 0,
+   "content_applied": 0,
+   "content_capped": false,
+   "why": "call connected",
+   "fusion_ms": 0.066,
+   "t": 1795805933.801,
+   "rel": 1.33
+  },
+  {
+   "type": "node",
+   "id": "fusion",
+   "status": "warn",
+   "evidence": "σ(-3.0 +2.40) = 0.35 · no_boc_token, caller_id_risk",
+   "ms": 0.1,
+   "mock": false,
+   "t": 1795805933.801,
+   "rel": 1.33
+  },
+  {
+   "type": "node",
+   "id": "tier",
+   "status": "warn",
+   "evidence": "T1 (score band T1)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805933.801,
+   "rel": 1.33
+  },
+  {
+   "type": "node",
+   "id": "action",
+   "status": "warn",
+   "evidence": "T1 banner sent: “Bank of Cyprus is not on this call. Banks never ask you to move money.”",
+   "ms": null,
+   "mock": false,
+   "t": 1795805933.801,
+   "rel": 1.33
+  },
+  {
+   "type": "timeline",
+   "label": "→ phone: T1 Bank of Cyprus is not on this call. Banks never ask you to m",
+   "kind": "warn",
+   "t": 1795805933.801,
+   "rel": 1.33
+  },
+  {
+   "type": "node",
+   "id": "consent",
+   "status": "running",
+   "evidence": "beep + \"analysed by Fylax\" notice shown · acknowledged by: caller",
+   "ms": null,
+   "mock": false,
+   "t": 1795805933.806,
+   "rel": 1.34
+  },
+  {
+   "type": "state",
+   "state": {
+    "call_id": "call-2dae9bf4",
+    "scenario": "B",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "connected",
+    "t0": 1795805932.4710357,
+    "registry": {
+     "customer": "CUST-0001",
+     "boc_calling": false,
+     "agent": null,
+     "token": null,
+     "since": null
+    },
+    "telco": {
+     "msisdn": "22128000",
+     "presented_cc": "+357",
+     "ingress": "international gateway",
+     "spoofed": true,
+     "risk": 0.95,
+     "is_bank_number": true,
+     "reason": "International route presenting a Cypriot (+357) number that belongs to Bank of Cyprus"
+    },
+    "consent": [
+     "caller"
+    ],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "caller",
+     "customer"
+    ]
+   },
+   "t": 1795805933.806,
+   "rel": 1.34
+  },
+  {
+   "type": "node",
+   "id": "consent",
+   "status": "pass",
+   "evidence": "beep + \"analysed by Fylax\" notice shown · acknowledged by: caller, customer",
+   "ms": null,
+   "mock": false,
+   "t": 1795805933.808,
+   "rel": 1.34
+  },
+  {
+   "type": "timeline",
+   "label": "consent notice played on both phones",
+   "kind": "ok",
+   "t": 1795805933.808,
+   "rel": 1.34
+  },
+  {
+   "type": "state",
+   "state": {
+    "call_id": "call-2dae9bf4",
+    "scenario": "B",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "connected",
+    "t0": 1795805932.4710357,
+    "registry": {
+     "customer": "CUST-0001",
+     "boc_calling": false,
+     "agent": null,
+     "token": null,
+     "since": null
+    },
+    "telco": {
+     "msisdn": "22128000",
+     "presented_cc": "+357",
+     "ingress": "international gateway",
+     "spoofed": true,
+     "risk": 0.95,
+     "is_bank_number": true,
+     "reason": "International route presenting a Cypriot (+357) number that belongs to Bank of Cyprus"
+    },
+    "consent": [
+     "caller",
+     "customer"
+    ],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "caller",
+     "customer"
+    ]
+   },
+   "t": 1795805933.808,
+   "rel": 1.34
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 1,
+   "final": false,
+   "text": {
+    "len": 10,
+    "sha": "10eeee114299"
+   },
+   "asr_ms": 564,
+   "delay_ms": 565,
+   "since_speech_ms": null,
+   "audio_s": 1.59,
+   "t": 1795805938.333,
+   "rel": 5.86
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "partial · ASR 564 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805938.333,
+   "rel": 5.86
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 1,
+   "final": false,
+   "text": {
+    "len": 35,
+    "sha": "7f35b46da514"
+   },
+   "asr_ms": 678,
+   "delay_ms": 679,
+   "since_speech_ms": null,
+   "audio_s": 2.79,
+   "t": 1795805939.656,
+   "rel": 7.19
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "partial · ASR 678 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805939.656,
+   "rel": 7.19
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 1,
+   "final": false,
+   "text": {
+    "len": 56,
+    "sha": "835e0db5d46b"
+   },
+   "asr_ms": 984,
+   "delay_ms": 984,
+   "since_speech_ms": null,
+   "audio_s": 3.99,
+   "t": 1795805941.152,
+   "rel": 8.68
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "partial · ASR 984 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805941.152,
+   "rel": 8.68
+  },
+  {
+   "type": "cue",
+   "code": "cue_bank_claim",
+   "confidence": 0.8,
+   "evidence": {
+    "len": 21,
+    "sha": "250638fb4fc8"
+   },
+   "w": 0.3,
+   "el": "Ο καλών λέει ότι είναι από την τράπεζα (χωρίς επαλήθευση)",
+   "en": "Caller claims to be from the bank (unverified)",
+   "final": false,
+   "t": 1795805941.174,
+   "rel": 8.7
+  },
+  {
+   "type": "timeline",
+   "label": "cue: Caller claims to be from the bank (unverified)",
+   "kind": "warn",
+   "t": 1795805941.174,
+   "rel": 8.7
+  },
+  {
+   "type": "node",
+   "id": "cues",
+   "status": "warn",
+   "evidence": "(redacted)",
+   "ms": 21.9,
+   "mock": false,
+   "t": 1795805941.174,
+   "rel": 8.7
+  },
+  {
+   "type": "risk",
+   "score": 0.411,
+   "tier": "T1",
+   "z": -0.36,
+   "score_without_content": 0.3543,
+   "tier_from_score": "T1",
+   "contributions": [
+    {
+     "code": "no_boc_token",
+     "group": "call",
+     "w": 1.6,
+     "s": 1,
+     "logodds": 1.6,
+     "el": "Σε κλήση, αλλά η Τράπεζα Κύπρου ΔΕΝ σας καλεί",
+     "en": "On a call, and Bank of Cyprus is NOT calling"
+    },
+    {
+     "code": "caller_id_risk",
+     "group": "call",
+     "w": 0.8,
+     "s": 1,
+     "logodds": 0.8,
+     "el": "Άγνωστος ή πλαστός αριθμός καλούντος",
+     "en": "Unknown or spoofed caller ID"
+    },
+    {
+     "code": "cue_bank_claim",
+     "group": "content",
+     "w": 0.3,
+     "s": 0.8,
+     "logodds": 0.24,
+     "el": "Ο καλών λέει ότι είναι από την τράπεζα (χωρίς επαλήθευση)",
+     "en": "Caller claims to be from the bank (unverified)"
+    }
+   ],
+   "hard_rules": [],
+   "content_logodds": 0.24,
+   "content_applied": 0.24,
+   "content_capped": false,
+   "why": "call content",
+   "fusion_ms": 0.078,
+   "t": 1795805941.174,
+   "rel": 8.7
+  },
+  {
+   "type": "node",
+   "id": "fusion",
+   "status": "warn",
+   "evidence": "σ(-3.0 +2.64) = 0.41 · no_boc_token, caller_id_risk, cue_bank_claim",
+   "ms": 0.1,
+   "mock": false,
+   "t": 1795805941.175,
+   "rel": 8.7
+  },
+  {
+   "type": "node",
+   "id": "tier",
+   "status": "warn",
+   "evidence": "T1 (score band T1)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805941.175,
+   "rel": 8.7
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 1,
+   "final": true,
+   "text": {
+    "len": 63,
+    "sha": "fbc598b06d35"
+   },
+   "asr_ms": 1075,
+   "delay_ms": 1077,
+   "since_speech_ms": 1748,
+   "audio_s": 4.41,
+   "t": 1795805942.251,
+   "rel": 9.78
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "1 final segments · ASR 1075 ms · delay median 1077 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805942.251,
+   "rel": 9.78
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 1,
+   "final": false,
+   "text": {
+    "len": 13,
+    "sha": "53bb10cdd007"
+   },
+   "asr_ms": 505,
+   "delay_ms": 505,
+   "since_speech_ms": null,
+   "audio_s": 1.59,
+   "t": 1795805944.639,
+   "rel": 12.17
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "1 final segments · ASR 505 ms · delay median 1077 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805944.639,
+   "rel": 12.17
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 1,
+   "final": false,
+   "text": {
+    "len": 18,
+    "sha": "f1df69c23527"
+   },
+   "asr_ms": 1546,
+   "delay_ms": 1546,
+   "since_speech_ms": null,
+   "audio_s": 7.59,
+   "t": 1795805951.69,
+   "rel": 19.22
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "1 final segments · ASR 1546 ms · delay median 1077 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805951.69,
+   "rel": 19.22
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 2,
+   "final": false,
+   "text": {
+    "len": 19,
+    "sha": "46e8cb758fa5"
+   },
+   "asr_ms": 872,
+   "delay_ms": 873,
+   "since_speech_ms": null,
+   "audio_s": 1.59,
+   "t": 1795805952.276,
+   "rel": 19.81
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "1 final segments · ASR 872 ms · delay median 1077 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805952.276,
+   "rel": 19.81
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 2,
+   "final": false,
+   "text": {
+    "len": 45,
+    "sha": "e700abb9c1c9"
+   },
+   "asr_ms": 980,
+   "delay_ms": 980,
+   "since_speech_ms": null,
+   "audio_s": 2.79,
+   "t": 1795805953.568,
+   "rel": 21.1
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "1 final segments · ASR 980 ms · delay median 1077 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805953.568,
+   "rel": 21.1
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 1,
+   "final": true,
+   "text": {
+    "len": 16,
+    "sha": "9f1e58e2b869"
+   },
+   "asr_ms": 1999,
+   "delay_ms": 2000,
+   "since_speech_ms": 3362,
+   "audio_s": 7.86,
+   "t": 1795805953.69,
+   "rel": 21.22
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "2 final segments · ASR 1999 ms · delay median 2000 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805953.69,
+   "rel": 21.22
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 2,
+   "final": false,
+   "text": {
+    "len": 79,
+    "sha": "0d0c906dc6a8"
+   },
+   "asr_ms": 963,
+   "delay_ms": 964,
+   "since_speech_ms": null,
+   "audio_s": 5.19,
+   "t": 1795805955.951,
+   "rel": 23.48
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "2 final segments · ASR 963 ms · delay median 2000 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805955.951,
+   "rel": 23.48
+  },
+  {
+   "type": "cue",
+   "code": "cue_urgency",
+   "confidence": 1,
+   "evidence": {
+    "len": 6,
+    "sha": "9b234f3c128c"
+   },
+   "w": 0.5,
+   "el": "Πίεση χρόνου («αμέσως», «επειγόντως»)",
+   "en": "Time pressure (\"immediately\", \"urgent\")",
+   "final": false,
+   "t": 1795805955.977,
+   "rel": 23.51
+  },
+  {
+   "type": "timeline",
+   "label": "cue: Time pressure (\"immediately\", \"urgent\")",
+   "kind": "warn",
+   "t": 1795805955.977,
+   "rel": 23.51
+  },
+  {
+   "type": "node",
+   "id": "cues",
+   "status": "warn",
+   "evidence": "(redacted)",
+   "ms": 25.5,
+   "mock": false,
+   "t": 1795805955.977,
+   "rel": 23.51
+  },
+  {
+   "type": "risk",
+   "score": 0.5349,
+   "tier": "T1",
+   "z": 0.14,
+   "score_without_content": 0.3543,
+   "tier_from_score": "T1",
+   "contributions": [
+    {
+     "code": "no_boc_token",
+     "group": "call",
+     "w": 1.6,
+     "s": 1,
+     "logodds": 1.6,
+     "el": "Σε κλήση, αλλά η Τράπεζα Κύπρου ΔΕΝ σας καλεί",
+     "en": "On a call, and Bank of Cyprus is NOT calling"
+    },
+    {
+     "code": "caller_id_risk",
+     "group": "call",
+     "w": 0.8,
+     "s": 1,
+     "logodds": 0.8,
+     "el": "Άγνωστος ή πλαστός αριθμός καλούντος",
+     "en": "Unknown or spoofed caller ID"
+    },
+    {
+     "code": "cue_urgency",
+     "group": "content",
+     "w": 0.5,
+     "s": 1,
+     "logodds": 0.5,
+     "el": "Πίεση χρόνου («αμέσως», «επειγόντως»)",
+     "en": "Time pressure (\"immediately\", \"urgent\")"
+    },
+    {
+     "code": "cue_bank_claim",
+     "group": "content",
+     "w": 0.3,
+     "s": 0.8,
+     "logodds": 0.24,
+     "el": "Ο καλών λέει ότι είναι από την τράπεζα (χωρίς επαλήθευση)",
+     "en": "Caller claims to be from the bank (unverified)"
+    }
+   ],
+   "hard_rules": [],
+   "content_logodds": 0.74,
+   "content_applied": 0.74,
+   "content_capped": false,
+   "why": "call content",
+   "fusion_ms": 0.083,
+   "t": 1795805955.977,
+   "rel": 23.51
+  },
+  {
+   "type": "node",
+   "id": "fusion",
+   "status": "warn",
+   "evidence": "σ(-3.0 +3.14) = 0.53 · no_boc_token, caller_id_risk, cue_urgency, cue_bank_claim",
+   "ms": 0.1,
+   "mock": false,
+   "t": 1795805955.977,
+   "rel": 23.51
+  },
+  {
+   "type": "node",
+   "id": "tier",
+   "status": "warn",
+   "evidence": "T1 (score band T1)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805955.977,
+   "rel": 23.51
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 2,
+   "final": true,
+   "text": {
+    "len": 78,
+    "sha": "b9e6e455911a"
+   },
+   "asr_ms": 1084,
+   "delay_ms": 1087,
+   "since_speech_ms": 2077,
+   "audio_s": 5.28,
+   "t": 1795805957.065,
+   "rel": 24.59
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "3 final segments · ASR 1084 ms · delay median 1087 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805957.065,
+   "rel": 24.59
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 2,
+   "final": false,
+   "text": {
+    "len": 7,
+    "sha": "3f30d9858591"
+   },
+   "asr_ms": 436,
+   "delay_ms": 436,
+   "since_speech_ms": null,
+   "audio_s": 1.59,
+   "t": 1795805959.103,
+   "rel": 26.63
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "3 final segments · ASR 436 ms · delay median 1087 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805959.103,
+   "rel": 26.63
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 2,
+   "final": false,
+   "text": {
+    "len": 27,
+    "sha": "a752cd4f20ad"
+   },
+   "asr_ms": 661,
+   "delay_ms": 661,
+   "since_speech_ms": null,
+   "audio_s": 2.79,
+   "t": 1795805960.525,
+   "rel": 28.05
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "3 final segments · ASR 661 ms · delay median 1087 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805960.525,
+   "rel": 28.05
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 2,
+   "final": true,
+   "text": {
+    "len": 27,
+    "sha": "a752cd4f20ad"
+   },
+   "asr_ms": 801,
+   "delay_ms": 801,
+   "since_speech_ms": 1408,
+   "audio_s": 3,
+   "t": 1795805961.393,
+   "rel": 28.92
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "4 final segments · ASR 801 ms · delay median 1087 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805961.393,
+   "rel": 28.92
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 3,
+   "final": false,
+   "text": {
+    "len": 14,
+    "sha": "9ad378eb8a54"
+   },
+   "asr_ms": 561,
+   "delay_ms": 564,
+   "since_speech_ms": null,
+   "audio_s": 1.59,
+   "t": 1795805961.709,
+   "rel": 29.24
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "4 final segments · ASR 561 ms · delay median 1087 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805961.709,
+   "rel": 29.24
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 3,
+   "final": false,
+   "text": {
+    "len": 33,
+    "sha": "12cbedf3c7b1"
+   },
+   "asr_ms": 660,
+   "delay_ms": 661,
+   "since_speech_ms": null,
+   "audio_s": 2.79,
+   "t": 1795805962.998,
+   "rel": 30.53
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "4 final segments · ASR 660 ms · delay median 1087 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805962.998,
+   "rel": 30.53
+  },
+  {
+   "type": "cue",
+   "code": "cue_otp",
+   "confidence": 1,
+   "evidence": {
+    "len": 17,
+    "sha": "b7973049c60d"
+   },
+   "w": 1.5,
+   "el": "Ο καλών ζητά κωδικό / OTP / PIN",
+   "en": "Caller asks for a code / OTP / PIN",
+   "final": false,
+   "t": 1795805963.006,
+   "rel": 30.54
+  },
+  {
+   "type": "timeline",
+   "label": "cue: Caller asks for a code / OTP / PIN",
+   "kind": "warn",
+   "t": 1795805963.006,
+   "rel": 30.54
+  },
+  {
+   "type": "node",
+   "id": "cues",
+   "status": "fail",
+   "evidence": "(redacted)",
+   "ms": 8.1,
+   "mock": false,
+   "t": 1795805963.006,
+   "rel": 30.54
+  },
+  {
+   "type": "risk",
+   "score": 0.7999,
+   "tier": "T2",
+   "z": 1.386,
+   "score_without_content": 0.3543,
+   "tier_from_score": "T2",
+   "contributions": [
+    {
+     "code": "no_boc_token",
+     "group": "call",
+     "w": 1.6,
+     "s": 1,
+     "logodds": 1.6,
+     "el": "Σε κλήση, αλλά η Τράπεζα Κύπρου ΔΕΝ σας καλεί",
+     "en": "On a call, and Bank of Cyprus is NOT calling"
+    },
+    {
+     "code": "cue_otp",
+     "group": "content",
+     "w": 1.5,
+     "s": 1,
+     "logodds": 1.5,
+     "el": "Ο καλών ζητά κωδικό / OTP / PIN",
+     "en": "Caller asks for a code / OTP / PIN"
+    },
+    {
+     "code": "caller_id_risk",
+     "group": "call",
+     "w": 0.8,
+     "s": 1,
+     "logodds": 0.8,
+     "el": "Άγνωστος ή πλαστός αριθμός καλούντος",
+     "en": "Unknown or spoofed caller ID"
+    },
+    {
+     "code": "cue_urgency",
+     "group": "content",
+     "w": 0.5,
+     "s": 1,
+     "logodds": 0.5,
+     "el": "Πίεση χρόνου («αμέσως», «επειγόντως»)",
+     "en": "Time pressure (\"immediately\", \"urgent\")"
+    },
+    {
+     "code": "cue_bank_claim",
+     "group": "content",
+     "w": 0.3,
+     "s": 0.8,
+     "logodds": 0.24,
+     "el": "Ο καλών λέει ότι είναι από την τράπεζα (χωρίς επαλήθευση)",
+     "en": "Caller claims to be from the bank (unverified)"
+    }
+   ],
+   "hard_rules": [],
+   "content_logodds": 2.24,
+   "content_applied": 1.986,
+   "content_capped": true,
+   "why": "call content",
+   "fusion_ms": 0.07,
+   "t": 1795805963.006,
+   "rel": 30.54
+  },
+  {
+   "type": "node",
+   "id": "fusion",
+   "status": "warn",
+   "evidence": "σ(-3.0 +4.39) = 0.80 · no_boc_token, cue_otp, caller_id_risk, cue_urgency · content capped",
+   "ms": 0.1,
+   "mock": false,
+   "t": 1795805963.006,
+   "rel": 30.54
+  },
+  {
+   "type": "node",
+   "id": "tier",
+   "status": "warn",
+   "evidence": "T2 (score band T2)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805963.006,
+   "rel": 30.54
+  },
+  {
+   "type": "node",
+   "id": "action",
+   "status": "warn",
+   "evidence": "T2 warning + questions sent: “Stop. This looks like a scam.” · payments will need a 60 s cooling-off",
+   "ms": null,
+   "mock": false,
+   "t": 1795805963.007,
+   "rel": 30.54
+  },
+  {
+   "type": "timeline",
+   "label": "→ phone: T2 Bank of Cyprus is not on this call. Banks never ask you to m",
+   "kind": "warn",
+   "t": 1795805963.007,
+   "rel": 30.54
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 3,
+   "final": true,
+   "text": {
+    "len": 64,
+    "sha": "3472ed91a703"
+   },
+   "asr_ms": 1080,
+   "delay_ms": 1081,
+   "since_speech_ms": 1692,
+   "audio_s": 4.47,
+   "t": 1795805965.621,
+   "rel": 33.15
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "5 final segments · ASR 1080 ms · delay median 1081 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805965.621,
+   "rel": 33.15
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 3,
+   "final": false,
+   "text": {
+    "len": 10,
+    "sha": "e950030e516a"
+   },
+   "asr_ms": 484,
+   "delay_ms": 485,
+   "since_speech_ms": null,
+   "audio_s": 1.59,
+   "t": 1795805968.028,
+   "rel": 35.56
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "5 final segments · ASR 484 ms · delay median 1081 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805968.028,
+   "rel": 35.56
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 3,
+   "final": true,
+   "text": {
+    "len": 18,
+    "sha": "667ae095ed8d"
+   },
+   "asr_ms": 655,
+   "delay_ms": 655,
+   "since_speech_ms": 1255,
+   "audio_s": 2.19,
+   "t": 1795805969.299,
+   "rel": 36.83
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "6 final segments · ASR 655 ms · delay median 1081 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805969.299,
+   "rel": 36.83
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 4,
+   "final": false,
+   "text": {
+    "len": 17,
+    "sha": "d2bd72dabdeb"
+   },
+   "asr_ms": 565,
+   "delay_ms": 568,
+   "since_speech_ms": null,
+   "audio_s": 1.59,
+   "t": 1795805969.752,
+   "rel": 37.28
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "6 final segments · ASR 565 ms · delay median 1081 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805969.752,
+   "rel": 37.28
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 4,
+   "final": false,
+   "text": {
+    "len": 32,
+    "sha": "001a1558d8aa"
+   },
+   "asr_ms": 729,
+   "delay_ms": 730,
+   "since_speech_ms": null,
+   "audio_s": 2.79,
+   "t": 1795805971.108,
+   "rel": 38.64
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "6 final segments · ASR 729 ms · delay median 1081 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805971.108,
+   "rel": 38.64
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 4,
+   "final": false,
+   "text": {
+    "len": 74,
+    "sha": "322ca40c93ba"
+   },
+   "asr_ms": 1111,
+   "delay_ms": 1112,
+   "since_speech_ms": null,
+   "audio_s": 5.19,
+   "t": 1795805973.89,
+   "rel": 41.42
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "6 final segments · ASR 1111 ms · delay median 1081 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805973.891,
+   "rel": 41.42
+  },
+  {
+   "type": "cue",
+   "code": "cue_safe_account",
+   "confidence": 1,
+   "evidence": {
+    "len": 17,
+    "sha": "bb2dd742b811"
+   },
+   "w": 1.8,
+   "el": "Ο καλών ζητά μεταφορά σε «ασφαλή λογαριασμό»",
+   "en": "Caller asks for a \"safe account\" transfer",
+   "final": false,
+   "t": 1795805973.923,
+   "rel": 41.45
+  },
+  {
+   "type": "timeline",
+   "label": "cue: Caller asks for a \"safe account\" transfer",
+   "kind": "warn",
+   "t": 1795805973.923,
+   "rel": 41.45
+  },
+  {
+   "type": "node",
+   "id": "cues",
+   "status": "fail",
+   "evidence": "(redacted)",
+   "ms": 32.5,
+   "mock": false,
+   "t": 1795805973.923,
+   "rel": 41.45
+  },
+  {
+   "type": "risk",
+   "score": 0.7999,
+   "tier": "T2",
+   "z": 1.386,
+   "score_without_content": 0.3543,
+   "tier_from_score": "T2",
+   "contributions": [
+    {
+     "code": "cue_safe_account",
+     "group": "content",
+     "w": 1.8,
+     "s": 1,
+     "logodds": 1.8,
+     "el": "Ο καλών ζητά μεταφορά σε «ασφαλή λογαριασμό»",
+     "en": "Caller asks for a \"safe account\" transfer"
+    },
+    {
+     "code": "no_boc_token",
+     "group": "call",
+     "w": 1.6,
+     "s": 1,
+     "logodds": 1.6,
+     "el": "Σε κλήση, αλλά η Τράπεζα Κύπρου ΔΕΝ σας καλεί",
+     "en": "On a call, and Bank of Cyprus is NOT calling"
+    },
+    {
+     "code": "cue_otp",
+     "group": "content",
+     "w": 1.5,
+     "s": 1,
+     "logodds": 1.5,
+     "el": "Ο καλών ζητά κωδικό / OTP / PIN",
+     "en": "Caller asks for a code / OTP / PIN"
+    },
+    {
+     "code": "caller_id_risk",
+     "group": "call",
+     "w": 0.8,
+     "s": 1,
+     "logodds": 0.8,
+     "el": "Άγνωστος ή πλαστός αριθμός καλούντος",
+     "en": "Unknown or spoofed caller ID"
+    },
+    {
+     "code": "cue_urgency",
+     "group": "content",
+     "w": 0.5,
+     "s": 1,
+     "logodds": 0.5,
+     "el": "Πίεση χρόνου («αμέσως», «επειγόντως»)",
+     "en": "Time pressure (\"immediately\", \"urgent\")"
+    },
+    {
+     "code": "cue_bank_claim",
+     "group": "content",
+     "w": 0.3,
+     "s": 0.8,
+     "logodds": 0.24,
+     "el": "Ο καλών λέει ότι είναι από την τράπεζα (χωρίς επαλήθευση)",
+     "en": "Caller claims to be from the bank (unverified)"
+    }
+   ],
+   "hard_rules": [],
+   "content_logodds": 4.04,
+   "content_applied": 1.986,
+   "content_capped": true,
+   "why": "call content",
+   "fusion_ms": 0.1,
+   "t": 1795805973.923,
+   "rel": 41.45
+  },
+  {
+   "type": "node",
+   "id": "fusion",
+   "status": "warn",
+   "evidence": "σ(-3.0 +4.39) = 0.80 · cue_safe_account, no_boc_token, cue_otp, caller_id_risk · content capped",
+   "ms": 0.1,
+   "mock": false,
+   "t": 1795805973.923,
+   "rel": 41.45
+  },
+  {
+   "type": "node",
+   "id": "tier",
+   "status": "warn",
+   "evidence": "T2 (score band T2)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805973.923,
+   "rel": 41.45
+  },
+  {
+   "type": "node",
+   "id": "action",
+   "status": "warn",
+   "evidence": "T2 warning + questions sent: “Stop. This looks like a scam.” · payments will need a 60 s cooling-off",
+   "ms": null,
+   "mock": false,
+   "t": 1795805973.923,
+   "rel": 41.45
+  },
+  {
+   "type": "timeline",
+   "label": "→ phone: T2 A \"safe account\" is a scam. Banks never ask you to move your",
+   "kind": "warn",
+   "t": 1795805973.923,
+   "rel": 41.45
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 4,
+   "final": true,
+   "text": {
+    "len": 74,
+    "sha": "322ca40c93ba"
+   },
+   "asr_ms": 1062,
+   "delay_ms": 1068,
+   "since_speech_ms": 0,
+   "audio_s": 4.95,
+   "t": 1795805974.992,
+   "rel": 42.52
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "7 final segments · ASR 1062 ms · delay median 1077 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805974.992,
+   "rel": 42.52
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 5,
+   "final": false,
+   "text": {
+    "len": 22,
+    "sha": "4c059153936d"
+   },
+   "asr_ms": 566,
+   "delay_ms": 567,
+   "since_speech_ms": null,
+   "audio_s": 1.86,
+   "t": 1795805975.642,
+   "rel": 43.17
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "7 final segments · ASR 566 ms · delay median 1077 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805975.642,
+   "rel": 43.17
+  },
+  {
+   "type": "cue",
+   "code": "cue_remote_access",
+   "confidence": 1,
+   "evidence": {
+    "len": 22,
+    "sha": "4c059153936d"
+   },
+   "w": 1.5,
+   "el": "Ο καλών ζητά εγκατάσταση AnyDesk/TeamViewer ή κοινή χρήση οθόνης",
+   "en": "Caller asks you to install AnyDesk/TeamViewer or share your screen",
+   "final": false,
+   "t": 1795805975.651,
+   "rel": 43.18
+  },
+  {
+   "type": "timeline",
+   "label": "cue: Caller asks you to install AnyDesk/TeamViewer or share your screen",
+   "kind": "warn",
+   "t": 1795805975.651,
+   "rel": 43.18
+  },
+  {
+   "type": "node",
+   "id": "cues",
+   "status": "fail",
+   "evidence": "(redacted)",
+   "ms": 8.8,
+   "mock": false,
+   "t": 1795805975.651,
+   "rel": 43.18
+  },
+  {
+   "type": "risk",
+   "score": 0.7999,
+   "tier": "T2",
+   "z": 1.386,
+   "score_without_content": 0.3543,
+   "tier_from_score": "T2",
+   "contributions": [
+    {
+     "code": "cue_safe_account",
+     "group": "content",
+     "w": 1.8,
+     "s": 1,
+     "logodds": 1.8,
+     "el": "Ο καλών ζητά μεταφορά σε «ασφαλή λογαριασμό»",
+     "en": "Caller asks for a \"safe account\" transfer"
+    },
+    {
+     "code": "no_boc_token",
+     "group": "call",
+     "w": 1.6,
+     "s": 1,
+     "logodds": 1.6,
+     "el": "Σε κλήση, αλλά η Τράπεζα Κύπρου ΔΕΝ σας καλεί",
+     "en": "On a call, and Bank of Cyprus is NOT calling"
+    },
+    {
+     "code": "cue_otp",
+     "group": "content",
+     "w": 1.5,
+     "s": 1,
+     "logodds": 1.5,
+     "el": "Ο καλών ζητά κωδικό / OTP / PIN",
+     "en": "Caller asks for a code / OTP / PIN"
+    },
+    {
+     "code": "cue_remote_access",
+     "group": "content",
+     "w": 1.5,
+     "s": 1,
+     "logodds": 1.5,
+     "el": "Ο καλών ζητά εγκατάσταση AnyDesk/TeamViewer ή κοινή χρήση οθόνης",
+     "en": "Caller asks you to install AnyDesk/TeamViewer or share your screen"
+    },
+    {
+     "code": "caller_id_risk",
+     "group": "call",
+     "w": 0.8,
+     "s": 1,
+     "logodds": 0.8,
+     "el": "Άγνωστος ή πλαστός αριθμός καλούντος",
+     "en": "Unknown or spoofed caller ID"
+    },
+    {
+     "code": "cue_urgency",
+     "group": "content",
+     "w": 0.5,
+     "s": 1,
+     "logodds": 0.5,
+     "el": "Πίεση χρόνου («αμέσως», «επειγόντως»)",
+     "en": "Time pressure (\"immediately\", \"urgent\")"
+    },
+    {
+     "code": "cue_bank_claim",
+     "group": "content",
+     "w": 0.3,
+     "s": 0.8,
+     "logodds": 0.24,
+     "el": "Ο καλών λέει ότι είναι από την τράπεζα (χωρίς επαλήθευση)",
+     "en": "Caller claims to be from the bank (unverified)"
+    }
+   ],
+   "hard_rules": [],
+   "content_logodds": 5.54,
+   "content_applied": 1.986,
+   "content_capped": true,
+   "why": "call content",
+   "fusion_ms": 0.079,
+   "t": 1795805975.651,
+   "rel": 43.18
+  },
+  {
+   "type": "node",
+   "id": "fusion",
+   "status": "warn",
+   "evidence": "σ(-3.0 +4.39) = 0.80 · cue_safe_account, no_boc_token, cue_otp, cue_remote_access · content capped",
+   "ms": 0.1,
+   "mock": false,
+   "t": 1795805975.651,
+   "rel": 43.18
+  },
+  {
+   "type": "node",
+   "id": "tier",
+   "status": "warn",
+   "evidence": "T2 (score band T2)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805975.651,
+   "rel": 43.18
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 5,
+   "final": false,
+   "text": {
+    "len": 49,
+    "sha": "f334974c1eb9"
+   },
+   "asr_ms": 814,
+   "delay_ms": 815,
+   "since_speech_ms": null,
+   "audio_s": 3.06,
+   "t": 1795805977.003,
+   "rel": 44.53
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "7 final segments · ASR 814 ms · delay median 1077 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805977.003,
+   "rel": 44.53
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 5,
+   "final": true,
+   "text": {
+    "len": 49,
+    "sha": "d49951c8c806"
+   },
+   "asr_ms": 819,
+   "delay_ms": 821,
+   "since_speech_ms": 16,
+   "audio_s": 3.27,
+   "t": 1795805977.844,
+   "rel": 45.37
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "8 final segments · ASR 819 ms · delay median 1077 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805977.844,
+   "rel": 45.37
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 6,
+   "final": false,
+   "text": {
+    "len": 22,
+    "sha": "1699ba21ed98"
+   },
+   "asr_ms": 539,
+   "delay_ms": 540,
+   "since_speech_ms": null,
+   "audio_s": 1.59,
+   "t": 1795805979.298,
+   "rel": 46.83
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "8 final segments · ASR 539 ms · delay median 1077 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805979.298,
+   "rel": 46.83
+  },
+  {
+   "type": "cue",
+   "code": "cue_secrecy",
+   "confidence": 1,
+   "evidence": {
+    "len": 16,
+    "sha": "a9a9d152ff62"
+   },
+   "w": 0.7,
+   "el": "Ο καλών ζητά μυστικότητα",
+   "en": "Caller asks you to keep it secret",
+   "final": false,
+   "t": 1795805979.307,
+   "rel": 46.84
+  },
+  {
+   "type": "timeline",
+   "label": "cue: Caller asks you to keep it secret",
+   "kind": "warn",
+   "t": 1795805979.307,
+   "rel": 46.84
+  },
+  {
+   "type": "node",
+   "id": "cues",
+   "status": "fail",
+   "evidence": "(redacted)",
+   "ms": 9.1,
+   "mock": false,
+   "t": 1795805979.307,
+   "rel": 46.84
+  },
+  {
+   "type": "risk",
+   "score": 0.7999,
+   "tier": "T2",
+   "z": 1.386,
+   "score_without_content": 0.3543,
+   "tier_from_score": "T2",
+   "contributions": [
+    {
+     "code": "cue_safe_account",
+     "group": "content",
+     "w": 1.8,
+     "s": 1,
+     "logodds": 1.8,
+     "el": "Ο καλών ζητά μεταφορά σε «ασφαλή λογαριασμό»",
+     "en": "Caller asks for a \"safe account\" transfer"
+    },
+    {
+     "code": "no_boc_token",
+     "group": "call",
+     "w": 1.6,
+     "s": 1,
+     "logodds": 1.6,
+     "el": "Σε κλήση, αλλά η Τράπεζα Κύπρου ΔΕΝ σας καλεί",
+     "en": "On a call, and Bank of Cyprus is NOT calling"
+    },
+    {
+     "code": "cue_otp",
+     "group": "content",
+     "w": 1.5,
+     "s": 1,
+     "logodds": 1.5,
+     "el": "Ο καλών ζητά κωδικό / OTP / PIN",
+     "en": "Caller asks for a code / OTP / PIN"
+    },
+    {
+     "code": "cue_remote_access",
+     "group": "content",
+     "w": 1.5,
+     "s": 1,
+     "logodds": 1.5,
+     "el": "Ο καλών ζητά εγκατάσταση AnyDesk/TeamViewer ή κοινή χρήση οθόνης",
+     "en": "Caller asks you to install AnyDesk/TeamViewer or share your screen"
+    },
+    {
+     "code": "caller_id_risk",
+     "group": "call",
+     "w": 0.8,
+     "s": 1,
+     "logodds": 0.8,
+     "el": "Άγνωστος ή πλαστός αριθμός καλούντος",
+     "en": "Unknown or spoofed caller ID"
+    },
+    {
+     "code": "cue_secrecy",
+     "group": "content",
+     "w": 0.7,
+     "s": 1,
+     "logodds": 0.7,
+     "el": "Ο καλών ζητά μυστικότητα",
+     "en": "Caller asks you to keep it secret"
+    },
+    {
+     "code": "cue_urgency",
+     "group": "content",
+     "w": 0.5,
+     "s": 1,
+     "logodds": 0.5,
+     "el": "Πίεση χρόνου («αμέσως», «επειγόντως»)",
+     "en": "Time pressure (\"immediately\", \"urgent\")"
+    },
+    {
+     "code": "cue_bank_claim",
+     "group": "content",
+     "w": 0.3,
+     "s": 0.8,
+     "logodds": 0.24,
+     "el": "Ο καλών λέει ότι είναι από την τράπεζα (χωρίς επαλήθευση)",
+     "en": "Caller claims to be from the bank (unverified)"
+    }
+   ],
+   "hard_rules": [],
+   "content_logodds": 6.24,
+   "content_applied": 1.986,
+   "content_capped": true,
+   "why": "call content",
+   "fusion_ms": 0.092,
+   "t": 1795805979.307,
+   "rel": 46.84
+  },
+  {
+   "type": "node",
+   "id": "fusion",
+   "status": "warn",
+   "evidence": "σ(-3.0 +4.39) = 0.80 · cue_safe_account, no_boc_token, cue_otp, cue_remote_access · content capped",
+   "ms": 0.1,
+   "mock": false,
+   "t": 1795805979.307,
+   "rel": 46.84
+  },
+  {
+   "type": "node",
+   "id": "tier",
+   "status": "warn",
+   "evidence": "T2 (score band T2)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805979.307,
+   "rel": 46.84
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 6,
+   "final": false,
+   "text": {
+    "len": 48,
+    "sha": "1eafa1953294"
+   },
+   "asr_ms": 744,
+   "delay_ms": 744,
+   "since_speech_ms": null,
+   "audio_s": 2.79,
+   "t": 1795805980.712,
+   "rel": 48.24
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "8 final segments · ASR 744 ms · delay median 1077 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805980.712,
+   "rel": 48.24
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 6,
+   "final": true,
+   "text": {
+    "len": 52,
+    "sha": "126e8257a2b6"
+   },
+   "asr_ms": 769,
+   "delay_ms": 770,
+   "since_speech_ms": 1472,
+   "audio_s": 2.94,
+   "t": 1795805981.495,
+   "rel": 49.02
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "9 final segments · ASR 769 ms · delay median 1068 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805981.495,
+   "rel": 49.02
+  },
+  {
+   "type": "timeline",
+   "label": "banking app opened mid-call",
+   "kind": "warn",
+   "t": 1795805983.439,
+   "rel": 50.97
+  },
+  {
+   "type": "node",
+   "id": "device",
+   "status": "warn",
+   "evidence": "simulated: app opened mid call",
+   "ms": null,
+   "mock": false,
+   "t": 1795805983.439,
+   "rel": 50.97
+  },
+  {
+   "type": "device",
+   "device": {
+    "app_opened_mid_call": true
+   },
+   "t": 1795805983.439,
+   "rel": 50.97
+  },
+  {
+   "type": "risk",
+   "score": 0.7999,
+   "tier": "T2",
+   "z": 1.386,
+   "score_without_content": 0.5,
+   "tier_from_score": "T2",
+   "contributions": [
+    {
+     "code": "cue_safe_account",
+     "group": "content",
+     "w": 1.8,
+     "s": 1,
+     "logodds": 1.8,
+     "el": "Ο καλών ζητά μεταφορά σε «ασφαλή λογαριασμό»",
+     "en": "Caller asks for a \"safe account\" transfer"
+    },
+    {
+     "code": "no_boc_token",
+     "group": "call",
+     "w": 1.6,
+     "s": 1,
+     "logodds": 1.6,
+     "el": "Σε κλήση, αλλά η Τράπεζα Κύπρου ΔΕΝ σας καλεί",
+     "en": "On a call, and Bank of Cyprus is NOT calling"
+    },
+    {
+     "code": "cue_otp",
+     "group": "content",
+     "w": 1.5,
+     "s": 1,
+     "logodds": 1.5,
+     "el": "Ο καλών ζητά κωδικό / OTP / PIN",
+     "en": "Caller asks for a code / OTP / PIN"
+    },
+    {
+     "code": "cue_remote_access",
+     "group": "content",
+     "w": 1.5,
+     "s": 1,
+     "logodds": 1.5,
+     "el": "Ο καλών ζητά εγκατάσταση AnyDesk/TeamViewer ή κοινή χρήση οθόνης",
+     "en": "Caller asks you to install AnyDesk/TeamViewer or share your screen"
+    },
+    {
+     "code": "caller_id_risk",
+     "group": "call",
+     "w": 0.8,
+     "s": 1,
+     "logodds": 0.8,
+     "el": "Άγνωστος ή πλαστός αριθμός καλούντος",
+     "en": "Unknown or spoofed caller ID"
+    },
+    {
+     "code": "cue_secrecy",
+     "group": "content",
+     "w": 0.7,
+     "s": 1,
+     "logodds": 0.7,
+     "el": "Ο καλών ζητά μυστικότητα",
+     "en": "Caller asks you to keep it secret"
+    },
+    {
+     "code": "app_opened_mid_call",
+     "group": "device",
+     "w": 0.6,
+     "s": 1,
+     "logodds": 0.6,
+     "el": "Η τραπεζική εφαρμογή άνοιξε κατά τη διάρκεια κλήσης",
+     "en": "Banking app opened mid-call"
+    },
+    {
+     "code": "cue_urgency",
+     "group": "content",
+     "w": 0.5,
+     "s": 1,
+     "logodds": 0.5,
+     "el": "Πίεση χρόνου («αμέσως», «επειγόντως»)",
+     "en": "Time pressure (\"immediately\", \"urgent\")"
+    },
+    {
+     "code": "cue_bank_claim",
+     "group": "content",
+     "w": 0.3,
+     "s": 0.8,
+     "logodds": 0.24,
+     "el": "Ο καλών λέει ότι είναι από την τράπεζα (χωρίς επαλήθευση)",
+     "en": "Caller claims to be from the bank (unverified)"
+    }
+   ],
+   "hard_rules": [],
+   "content_logodds": 6.24,
+   "content_applied": 1.386,
+   "content_capped": true,
+   "why": "app opened mid-call",
+   "fusion_ms": 0.119,
+   "t": 1795805983.439,
+   "rel": 50.97
+  },
+  {
+   "type": "node",
+   "id": "fusion",
+   "status": "warn",
+   "evidence": "σ(-3.0 +4.39) = 0.80 · cue_safe_account, no_boc_token, cue_otp, cue_remote_access · content capped",
+   "ms": 0.1,
+   "mock": false,
+   "t": 1795805983.439,
+   "rel": 50.97
+  },
+  {
+   "type": "node",
+   "id": "tier",
+   "status": "warn",
+   "evidence": "T2 (score band T2)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805983.439,
+   "rel": 50.97
+  },
+  {
+   "type": "timeline",
+   "label": "payment attempt €2,000.00 → CY39 0080…",
+   "kind": "pay",
+   "t": 1795805983.538,
+   "rel": 51.07
+  },
+  {
+   "type": "node",
+   "id": "payment",
+   "status": "running",
+   "evidence": "€2,000.00 to Christos Nikolaou · CY39 0080 0001 0000 0004 8211 570 · DURING A CALL",
+   "ms": null,
+   "mock": false,
+   "t": 1795805983.538,
+   "rel": 51.07
+  },
+  {
+   "type": "node",
+   "id": "boc",
+   "status": "running",
+   "evidence": "MOCK · balance + statement",
+   "ms": null,
+   "mock": false,
+   "t": 1795805983.538,
+   "rel": 51.07
+  },
+  {
+   "type": "api",
+   "method": "GET",
+   "path": "/v1/accounts/{id}/balance",
+   "status": 200,
+   "ms": 149.5,
+   "mock": true,
+   "note": "",
+   "t": 1795805983.691,
+   "rel": 51.22
+  },
+  {
+   "type": "api",
+   "method": "GET",
+   "path": "/v1/accounts/{id}/statement",
+   "status": 200,
+   "ms": 183.2,
+   "mock": true,
+   "note": "",
+   "t": 1795805983.875,
+   "rel": 51.4
+  },
+  {
+   "type": "node",
+   "id": "boc",
+   "status": "pass",
+   "evidence": "MOCK (same shapes) · available €4,820.55 · 45 statement rows · ledger p95 €750, median €86",
+   "ms": 336.3,
+   "mock": true,
+   "t": 1795805983.875,
+   "rel": 51.4
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/mock/vop",
+   "status": 200,
+   "ms": 40.97233500215225,
+   "mock": true,
+   "note": "MATCH",
+   "t": 1795805983.916,
+   "rel": 51.45
+  },
+  {
+   "type": "node",
+   "id": "vop",
+   "status": "pass",
+   "evidence": "MATCH: Name matches the account holder",
+   "ms": 41,
+   "mock": true,
+   "t": 1795805983.916,
+   "rel": 51.45
+  },
+  {
+   "type": "api",
+   "method": "GET",
+   "path": "/mock/consortium/iban-risk?h=7279779dae…",
+   "status": 200,
+   "ms": 31.86287998687476,
+   "mock": true,
+   "t": 1795805983.948,
+   "rel": 51.48
+  },
+  {
+   "type": "node",
+   "id": "mule",
+   "status": "pass",
+   "evidence": "not on the shared list (hashed IBAN only)",
+   "ms": 31.9,
+   "mock": true,
+   "t": 1795805983.948,
+   "rel": 51.48
+  },
+  {
+   "type": "node",
+   "id": "payment",
+   "status": "warn",
+   "evidence": "€2,000.00 to Christos Nikolaou · new payee · 23.1× median · 41% of balance · hour 20:xx (20% of history)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805983.948,
+   "rel": 51.48
+  },
+  {
+   "type": "risk",
+   "score": 0.8909,
+   "tier": "T3",
+   "z": 2.1,
+   "score_without_content": 0.8909,
+   "tier_from_score": "T3",
+   "contributions": [
+    {
+     "code": "cue_safe_account",
+     "group": "content",
+     "w": 1.8,
+     "s": 1,
+     "logodds": 1.8,
+     "el": "Ο καλών ζητά μεταφορά σε «ασφαλή λογαριασμό»",
+     "en": "Caller asks for a \"safe account\" transfer"
+    },
+    {
+     "code": "no_boc_token",
+     "group": "call",
+     "w": 1.6,
+     "s": 1,
+     "logodds": 1.6,
+     "el": "Σε κλήση, αλλά η Τράπεζα Κύπρου ΔΕΝ σας καλεί",
+     "en": "On a call, and Bank of Cyprus is NOT calling"
+    },
+    {
+     "code": "cue_otp",
+     "group": "content",
+     "w": 1.5,
+     "s": 1,
+     "logodds": 1.5,
+     "el": "Ο καλών ζητά κωδικό / OTP / PIN",
+     "en": "Caller asks for a code / OTP / PIN"
+    },
+    {
+     "code": "cue_remote_access",
+     "group": "content",
+     "w": 1.5,
+     "s": 1,
+     "logodds": 1.5,
+     "el": "Ο καλών ζητά εγκατάσταση AnyDesk/TeamViewer ή κοινή χρήση οθόνης",
+     "en": "Caller asks you to install AnyDesk/TeamViewer or share your screen"
+    },
+    {
+     "code": "amount_p95",
+     "group": "payment",
+     "w": 1.1,
+     "s": 1,
+     "logodds": 1.1,
+     "el": "Ποσό πάνω από το 95ο εκατοστημόριο του ιστορικού σας",
+     "en": "Amount above the 95th percentile of your history"
+    },
+    {
+     "code": "first_time_payee",
+     "group": "payment",
+     "w": 1,
+     "s": 1,
+     "logodds": 1,
+     "el": "Νέος δικαιούχος, πρώτη πληρωμή",
+     "en": "First-time payee"
+    },
+    {
+     "code": "caller_id_risk",
+     "group": "call",
+     "w": 0.8,
+     "s": 1,
+     "logodds": 0.8,
+     "el": "Άγνωστος ή πλαστός αριθμός καλούντος",
+     "en": "Unknown or spoofed caller ID"
+    },
+    {
+     "code": "cue_secrecy",
+     "group": "content",
+     "w": 0.7,
+     "s": 1,
+     "logodds": 0.7,
+     "el": "Ο καλών ζητά μυστικότητα",
+     "en": "Caller asks you to keep it secret"
+    },
+    {
+     "code": "app_opened_mid_call",
+     "group": "device",
+     "w": 0.6,
+     "s": 1,
+     "logodds": 0.6,
+     "el": "Η τραπεζική εφαρμογή άνοιξε κατά τη διάρκεια κλήσης",
+     "en": "Banking app opened mid-call"
+    },
+    {
+     "code": "cue_urgency",
+     "group": "content",
+     "w": 0.5,
+     "s": 1,
+     "logodds": 0.5,
+     "el": "Πίεση χρόνου («αμέσως», «επειγόντως»)",
+     "en": "Time pressure (\"immediately\", \"urgent\")"
+    },
+    {
+     "code": "cue_bank_claim",
+     "group": "content",
+     "w": 0.3,
+     "s": 0.8,
+     "logodds": 0.24,
+     "el": "Ο καλών λέει ότι είναι από την τράπεζα (χωρίς επαλήθευση)",
+     "en": "Caller claims to be from the bank (unverified)"
+    }
+   ],
+   "hard_rules": [
+    {
+     "id": "HR_CALL_NEWPAYEE_LARGE",
+     "min_tier": "T3",
+     "el": "Κανόνας: σε κλήση χωρίς BoC + νέος δικαιούχος + μεγάλο ποσό → τουλάχιστον T3",
+     "en": "Rule: on a call with no BoC token + new payee + large amount → at least T3"
+    }
+   ],
+   "content_logodds": 6.24,
+   "content_applied": 0,
+   "content_capped": true,
+   "why": "payment attempt",
+   "fusion_ms": 0.115,
+   "t": 1795805983.948,
+   "rel": 51.48
+  },
+  {
+   "type": "node",
+   "id": "fusion",
+   "status": "fail",
+   "evidence": "σ(-3.0 +5.10) = 0.89 · cue_safe_account, no_boc_token, cue_otp, cue_remote_access · content capped",
+   "ms": 0.1,
+   "mock": false,
+   "t": 1795805983.948,
+   "rel": 51.48
+  },
+  {
+   "type": "node",
+   "id": "tier",
+   "status": "fail",
+   "evidence": "T3 (score band T3) · hard rule HR_CALL_NEWPAYEE_LARGE",
+   "ms": null,
+   "mock": false,
+   "t": 1795805983.948,
+   "rel": 51.48
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/jwssignverifyapi/sign",
+   "status": 200,
+   "ms": 75.6,
+   "mock": true,
+   "note": "",
+   "t": 1795805984.026,
+   "rel": 51.55
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 4,
+   "final": false,
+   "text": {
+    "len": 13,
+    "sha": "3696f62e83eb"
+   },
+   "asr_ms": 463,
+   "delay_ms": 464,
+   "since_speech_ms": null,
+   "audio_s": 1.59,
+   "t": 1795805984.058,
+   "rel": 51.59
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "9 final segments · ASR 463 ms · delay median 1068 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805984.058,
+   "rel": 51.59
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/v1/payments/initiate",
+   "status": 200,
+   "ms": 140.7,
+   "mock": true,
+   "note": "",
+   "t": 1795805984.167,
+   "rel": 51.7
+  },
+  {
+   "type": "timeline",
+   "label": "BoC /payments/initiate → 1e98f50c…",
+   "kind": "pay",
+   "t": 1795805984.168,
+   "rel": 51.7
+  },
+  {
+   "type": "node",
+   "id": "action",
+   "status": "fail",
+   "evidence": "T3: HOLD · BoC payment 1e98f50c… initiated, SCA + /execute WITHHELD · trusted contact Eleni Michael notified (mock push) · in-app call-back offered",
+   "ms": null,
+   "mock": false,
+   "t": 1795805984.168,
+   "rel": 51.7
+  },
+  {
+   "type": "timeline",
+   "label": "T3 HOLD: /execute withheld, trusted contact notified",
+   "kind": "bad",
+   "t": 1795805984.168,
+   "rel": 51.7
+  },
+  {
+   "type": "log",
+   "level": "warn",
+   "msg": "push → trusted contact Eleni Michael (mock): 'Andreas may be on a scam call'",
+   "t": 1795805984.168,
+   "rel": 51.7
+  },
+  {
+   "type": "payment",
+   "payment": {
+    "id": "pay-ef5c7b79",
+    "iban": "CY39 0080 0001 0000 0004 8211 570",
+    "name": "Christos Nikolaou",
+    "amount": 2000,
+    "tier": "T3",
+    "score": 0.891,
+    "status": "held",
+    "boc_payment_id": "1e98f50c-1d67-4abe-8184-936e6b0b608d",
+    "vop": {
+     "result": "MATCH",
+     "description": "Name matches the account holder"
+    },
+    "ref": null,
+    "cooling_left": 0
+   },
+   "t": 1795805984.168,
+   "rel": 51.7
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 4,
+   "final": false,
+   "text": {
+    "len": 30,
+    "sha": "4a293aaca01d"
+   },
+   "asr_ms": 649,
+   "delay_ms": 650,
+   "since_speech_ms": null,
+   "audio_s": 2.79,
+   "t": 1795805985.444,
+   "rel": 52.97
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "9 final segments · ASR 649 ms · delay median 1068 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805985.444,
+   "rel": 52.97
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 4,
+   "final": true,
+   "text": {
+    "len": 29,
+    "sha": "96d2555d418a"
+   },
+   "asr_ms": 660,
+   "delay_ms": 661,
+   "since_speech_ms": 1521,
+   "audio_s": 2.67,
+   "t": 1795805986.105,
+   "rel": 53.63
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "10 final segments · ASR 660 ms · delay median 1068 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805986.105,
+   "rel": 53.63
+  },
+  {
+   "type": "timeline",
+   "label": "payment attempt €2,700.00 → LT35 3250…",
+   "kind": "pay",
+   "t": 1795805986.23,
+   "rel": 53.76
+  },
+  {
+   "type": "node",
+   "id": "payment",
+   "status": "running",
+   "evidence": "€2,700.00 to UAB Greitas Pervedimas · LT35 3250 0123 4567 8901 · DURING A CALL",
+   "ms": null,
+   "mock": false,
+   "t": 1795805986.23,
+   "rel": 53.76
+  },
+  {
+   "type": "node",
+   "id": "boc",
+   "status": "running",
+   "evidence": "MOCK · balance + statement",
+   "ms": null,
+   "mock": false,
+   "t": 1795805986.23,
+   "rel": 53.76
+  },
+  {
+   "type": "api",
+   "method": "GET",
+   "path": "/v1/accounts/{id}/balance",
+   "status": 200,
+   "ms": 91.2,
+   "mock": true,
+   "note": "",
+   "t": 1795805986.322,
+   "rel": 53.85
+  },
+  {
+   "type": "api",
+   "method": "GET",
+   "path": "/v1/accounts/{id}/statement",
+   "status": 200,
+   "ms": 161.2,
+   "mock": true,
+   "note": "",
+   "t": 1795805986.484,
+   "rel": 54.01
+  },
+  {
+   "type": "node",
+   "id": "boc",
+   "status": "pass",
+   "evidence": "MOCK (same shapes) · available €4,820.55 · 45 statement rows · ledger p95 €750, median €86",
+   "ms": 253.8,
+   "mock": true,
+   "t": 1795805986.485,
+   "rel": 54.01
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/mock/vop",
+   "status": 200,
+   "ms": 40.1820539846085,
+   "mock": true,
+   "note": "MATCH",
+   "t": 1795805986.525,
+   "rel": 54.05
+  },
+  {
+   "type": "node",
+   "id": "vop",
+   "status": "pass",
+   "evidence": "MATCH: Name matches the account holder",
+   "ms": 40.2,
+   "mock": true,
+   "t": 1795805986.525,
+   "rel": 54.05
+  },
+  {
+   "type": "api",
+   "method": "GET",
+   "path": "/mock/consortium/iban-risk?h=ae55c0b951…",
+   "status": 200,
+   "ms": 30.055668990826234,
+   "mock": true,
+   "t": 1795805986.555,
+   "rel": 54.08
+  },
+  {
+   "type": "node",
+   "id": "mule",
+   "status": "fail",
+   "evidence": "LISTED: 7 reports from 3 banks since 2026-10-02 (hashed IBAN only)",
+   "ms": 30.1,
+   "mock": true,
+   "t": 1795805986.555,
+   "rel": 54.08
+  },
+  {
+   "type": "node",
+   "id": "payment",
+   "status": "warn",
+   "evidence": "€2,700.00 to UAB Greitas Pervedimas · new payee · 31.2× median · 56% of balance · hour 20:xx (20% of history)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805986.555,
+   "rel": 54.08
+  },
+  {
+   "type": "risk",
+   "score": 0.9959,
+   "tier": "T4",
+   "z": 5.5,
+   "score_without_content": 0.9959,
+   "tier_from_score": "T4",
+   "contributions": [
+    {
+     "code": "mule_list",
+     "group": "payment",
+     "w": 2.5,
+     "s": 1,
+     "logodds": 2.5,
+     "el": "Ο λογαριασμός δικαιούχου είναι σε κοινή λίστα «μουλαριών»",
+     "en": "Payee IBAN is on a shared mule list"
+    },
+    {
+     "code": "cue_safe_account",
+     "group": "content",
+     "w": 1.8,
+     "s": 1,
+     "logodds": 1.8,
+     "el": "Ο καλών ζητά μεταφορά σε «ασφαλή λογαριασμό»",
+     "en": "Caller asks for a \"safe account\" transfer"
+    },
+    {
+     "code": "no_boc_token",
+     "group": "call",
+     "w": 1.6,
+     "s": 1,
+     "logodds": 1.6,
+     "el": "Σε κλήση, αλλά η Τράπεζα Κύπρου ΔΕΝ σας καλεί",
+     "en": "On a call, and Bank of Cyprus is NOT calling"
+    },
+    {
+     "code": "cue_otp",
+     "group": "content",
+     "w": 1.5,
+     "s": 1,
+     "logodds": 1.5,
+     "el": "Ο καλών ζητά κωδικό / OTP / PIN",
+     "en": "Caller asks for a code / OTP / PIN"
+    },
+    {
+     "code": "cue_remote_access",
+     "group": "content",
+     "w": 1.5,
+     "s": 1,
+     "logodds": 1.5,
+     "el": "Ο καλών ζητά εγκατάσταση AnyDesk/TeamViewer ή κοινή χρήση οθόνης",
+     "en": "Caller asks you to install AnyDesk/TeamViewer or share your screen"
+    },
+    {
+     "code": "amount_p95",
+     "group": "payment",
+     "w": 1.1,
+     "s": 1,
+     "logodds": 1.1,
+     "el": "Ποσό πάνω από το 95ο εκατοστημόριο του ιστορικού σας",
+     "en": "Amount above the 95th percentile of your history"
+    },
+    {
+     "code": "first_time_payee",
+     "group": "payment",
+     "w": 1,
+     "s": 1,
+     "logodds": 1,
+     "el": "Νέος δικαιούχος, πρώτη πληρωμή",
+     "en": "First-time payee"
+    },
+    {
+     "code": "balance_50",
+     "group": "payment",
+     "w": 0.9,
+     "s": 1,
+     "logodds": 0.9,
+     "el": "Πάνω από το μισό διαθέσιμο υπόλοιπο",
+     "en": "More than half of the available balance"
+    },
+    {
+     "code": "caller_id_risk",
+     "group": "call",
+     "w": 0.8,
+     "s": 1,
+     "logodds": 0.8,
+     "el": "Άγνωστος ή πλαστός αριθμός καλούντος",
+     "en": "Unknown or spoofed caller ID"
+    },
+    {
+     "code": "cue_secrecy",
+     "group": "content",
+     "w": 0.7,
+     "s": 1,
+     "logodds": 0.7,
+     "el": "Ο καλών ζητά μυστικότητα",
+     "en": "Caller asks you to keep it secret"
+    },
+    {
+     "code": "app_opened_mid_call",
+     "group": "device",
+     "w": 0.6,
+     "s": 1,
+     "logodds": 0.6,
+     "el": "Η τραπεζική εφαρμογή άνοιξε κατά τη διάρκεια κλήσης",
+     "en": "Banking app opened mid-call"
+    },
+    {
+     "code": "cue_urgency",
+     "group": "content",
+     "w": 0.5,
+     "s": 1,
+     "logodds": 0.5,
+     "el": "Πίεση χρόνου («αμέσως», «επειγόντως»)",
+     "en": "Time pressure (\"immediately\", \"urgent\")"
+    },
+    {
+     "code": "cue_bank_claim",
+     "group": "content",
+     "w": 0.3,
+     "s": 0.8,
+     "logodds": 0.24,
+     "el": "Ο καλών λέει ότι είναι από την τράπεζα (χωρίς επαλήθευση)",
+     "en": "Caller claims to be from the bank (unverified)"
+    }
+   ],
+   "hard_rules": [
+    {
+     "id": "HR_CALL_NEWPAYEE_LARGE",
+     "min_tier": "T3",
+     "el": "Κανόνας: σε κλήση χωρίς BoC + νέος δικαιούχος + μεγάλο ποσό → τουλάχιστον T3",
+     "en": "Rule: on a call with no BoC token + new payee + large amount → at least T3"
+    },
+    {
+     "id": "HR_MULE",
+     "min_tier": "T4",
+     "el": "Κανόνας: δικαιούχος σε λίστα μουλαριών → T4",
+     "en": "Rule: payee on a mule list → T4"
+    }
+   ],
+   "content_logodds": 6.24,
+   "content_applied": 0,
+   "content_capped": true,
+   "why": "payment attempt",
+   "fusion_ms": 0.134,
+   "t": 1795805986.555,
+   "rel": 54.08
+  },
+  {
+   "type": "node",
+   "id": "fusion",
+   "status": "fail",
+   "evidence": "σ(-3.0 +8.50) = 1.00 · mule_list, cue_safe_account, no_boc_token, cue_otp · content capped",
+   "ms": 0.1,
+   "mock": false,
+   "t": 1795805986.555,
+   "rel": 54.08
+  },
+  {
+   "type": "node",
+   "id": "tier",
+   "status": "fail",
+   "evidence": "T4 (score band T4) · hard rule HR_CALL_NEWPAYEE_LARGE; HR_MULE",
+   "ms": null,
+   "mock": false,
+   "t": 1795805986.555,
+   "rel": 54.08
+  },
+  {
+   "type": "node",
+   "id": "action",
+   "status": "fail",
+   "evidence": "T4: BLOCKED before /payments/initiate · card-freeze prompt sent · fraud team alerted (mock)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805986.556,
+   "rel": 54.08
+  },
+  {
+   "type": "timeline",
+   "label": "T4 BLOCK: payment stopped before initiate",
+   "kind": "bad",
+   "t": 1795805986.556,
+   "rel": 54.08
+  },
+  {
+   "type": "log",
+   "level": "bad",
+   "msg": "pay-23417789 BLOCKED (T4) · no BoC call made · card freeze offered",
+   "t": 1795805986.556,
+   "rel": 54.08
+  },
+  {
+   "type": "payment",
+   "payment": {
+    "id": "pay-23417789",
+    "iban": "LT35 3250 0123 4567 8901",
+    "name": "UAB Greitas Pervedimas",
+    "amount": 2700,
+    "tier": "T4",
+    "score": 0.996,
+    "status": "blocked",
+    "boc_payment_id": null,
+    "vop": {
+     "result": "MATCH",
+     "description": "Name matches the account holder"
+    },
+    "ref": null,
+    "cooling_left": 0
+   },
+   "t": 1795805986.556,
+   "rel": 54.08
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/mock/cards/CARD-4921/freeze",
+   "status": 200,
+   "ms": 2,
+   "mock": true,
+   "t": 1795805987.068,
+   "rel": 54.6
+  },
+  {
+   "type": "timeline",
+   "label": "card frozen by customer",
+   "kind": "ok",
+   "t": 1795805987.068,
+   "rel": 54.6
+  },
+  {
+   "type": "node",
+   "id": "action",
+   "status": "fail",
+   "evidence": "T4: card CARD-4921 FROZEN (mock) · fraud team outreach queued",
+   "ms": null,
+   "mock": false,
+   "t": 1795805987.068,
+   "rel": 54.6
+  },
+  {
+   "type": "timeline",
+   "label": "payment cancelled by customer · /execute never called",
+   "kind": "ok",
+   "t": 1795805988.088,
+   "rel": 55.62
+  },
+  {
+   "type": "node",
+   "id": "action",
+   "status": "pass",
+   "evidence": "payment cancelled by customer: money never left the account",
+   "ms": null,
+   "mock": false,
+   "t": 1795805988.088,
+   "rel": 55.62
+  },
+  {
+   "type": "payment",
+   "payment": {
+    "id": "pay-ef5c7b79",
+    "iban": "CY39 0080 0001 0000 0004 8211 570",
+    "name": "Christos Nikolaou",
+    "amount": 2000,
+    "tier": "T3",
+    "score": 0.891,
+    "status": "cancelled",
+    "boc_payment_id": "1e98f50c-1d67-4abe-8184-936e6b0b608d",
+    "vop": {
+     "result": "MATCH",
+     "description": "Name matches the account holder"
+    },
+    "ref": null,
+    "cooling_left": 0
+   },
+   "t": 1795805988.089,
+   "rel": 55.62
+  },
+  {
+   "type": "timeline",
+   "label": "call ended by dashboard",
+   "kind": "call",
+   "t": 1795805988.453,
+   "rel": 55.98
+  },
+  {
+   "type": "node",
+   "id": "call",
+   "status": "pass",
+   "evidence": "ended by dashboard after 55 s",
+   "ms": null,
+   "mock": false,
+   "t": 1795805988.453,
+   "rel": 55.98
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "pass",
+   "evidence": "stopped · 10 segments · median delay 1068 ms · wiped",
+   "ms": null,
+   "mock": false,
+   "t": 1795805988.504,
+   "rel": 56.03
+  },
+  {
+   "type": "node",
+   "id": "wipe",
+   "status": "pass",
+   "evidence": "Audio buffers and transcript wiped from memory. Nothing written to disk. 769,047 bytes cleared (audio ring 768,000 B zeroed · transcript 858 B · 10 segments)",
+   "ms": 0.3,
+   "mock": false,
+   "wipe": {
+    "ring_bytes": 768000,
+    "audio_processed_bytes": 3501440,
+    "relay_bytes": 3501440,
+    "transcript_bytes": 858,
+    "segments": 10,
+    "cue_evidence_bytes": 189,
+    "llm_bytes": 0,
+    "total_cleared_bytes": 769047,
+    "history_events_purged": 38
+   },
+   "t": 1795805988.504,
+   "rel": 56.03
+  },
+  {
+   "type": "wipe",
+   "ring_bytes": 768000,
+   "audio_processed_bytes": 3501440,
+   "relay_bytes": 3501440,
+   "transcript_bytes": 858,
+   "segments": 10,
+   "cue_evidence_bytes": 189,
+   "llm_bytes": 0,
+   "total_cleared_bytes": 769047,
+   "history_events_purged": 38,
+   "t": 1795805988.504,
+   "rel": 56.03
+  },
+  {
+   "type": "timeline",
+   "label": "memory wipe: 769,047 B cleared, nothing on disk",
+   "kind": "ok",
+   "t": 1795805988.504,
+   "rel": 56.03
+  },
+  {
+   "type": "state",
+   "state": {
+    "call_id": "call-2dae9bf4",
+    "scenario": "B",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "ended",
+    "t0": 1795805932.4710357,
+    "registry": {
+     "customer": "CUST-0001",
+     "boc_calling": false,
+     "agent": null,
+     "token": null,
+     "since": null
+    },
+    "telco": {
+     "msisdn": "22128000",
+     "presented_cc": "+357",
+     "ingress": "international gateway",
+     "spoofed": true,
+     "risk": 0.95,
+     "is_bank_number": true,
+     "reason": "International route presenting a Cypriot (+357) number that belongs to Bank of Cyprus"
+    },
+    "consent": [
+     "caller",
+     "customer"
+    ],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "caller",
+     "customer"
+    ]
+   },
+   "t": 1795805988.504,
+   "rel": 56.03
+  }
+ ]
+}

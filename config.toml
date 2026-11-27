@@ -1,0 +1,213 @@
+# Fylax risk configuration: every weight, threshold and rule lives here.
+# Weights are log-odds evidence: score = sigmoid(prior + sum(w_i * s_i)), s_i in [0, 1].
+# Values come from the report's simulator. They are illustrative, not trained.
+
+[fusion]
+prior = -3.0
+# Content cues (what the caller asks for) are extra evidence. Their summed log-odds are
+# capped at content_cap, and they can raise the score at most to just below the
+# content_max_tier ceiling: holds/blocks (T3/T4) need non-content evidence.
+content_cap = 3.0
+content_max_tier = "T2"
+
+[tiers]  # upper bounds (exclusive); anything >= T3's bound is T4
+T0 = 0.30
+T1 = 0.60
+T2 = 0.80
+T3 = 0.90
+
+# group: call | device | payment | content
+[signals.no_boc_token]
+w = 1.6
+group = "call"
+el = "Σε κλήση, αλλά η Τράπεζα Κύπρου ΔΕΝ σας καλεί"
+en = "On a call, and Bank of Cyprus is NOT calling"
+
+[signals.caller_id_risk]
+w = 0.8
+group = "call"
+el = "Άγνωστος ή πλαστός αριθμός καλούντος"
+en = "Unknown or spoofed caller ID"
+
+[signals.app_opened_mid_call]
+w = 0.6
+group = "device"
+el = "Η τραπεζική εφαρμογή άνοιξε κατά τη διάρκεια κλήσης"
+en = "Banking app opened mid-call"
+
+[signals.remote_access]
+w = 2.0
+group = "device"
+el = "Ενεργή εφαρμογή απομακρυσμένης πρόσβασης ή κοινή χρήση οθόνης"
+en = "Remote-access app or screen sharing active"
+
+[signals.boc_sms_link]
+w = 1.5
+group = "device"
+el = "SMS «Τράπεζα Κύπρου» με σύνδεσμο (η BoC δεν στέλνει ποτέ συνδέσμους)"
+en = "\"BoC\" SMS with a link (BoC never sends links)"
+
+[signals.first_time_payee]
+w = 1.0
+group = "payment"
+el = "Νέος δικαιούχος, πρώτη πληρωμή"
+en = "First-time payee"
+
+[signals.vop_mismatch]
+w = 1.4
+group = "payment"
+el = "Έλεγχος ονόματος: δεν ταιριάζει ή ταιριάζει μερικώς"
+en = "Name check: close match or no match"
+
+[signals.amount_p95]
+w = 1.1
+group = "payment"
+el = "Ποσό πάνω από το 95ο εκατοστημόριο του ιστορικού σας"
+en = "Amount above the 95th percentile of your history"
+
+[signals.balance_50]
+w = 0.9
+group = "payment"
+el = "Πάνω από το μισό διαθέσιμο υπόλοιπο"
+en = "More than half of the available balance"
+
+[signals.unusual_hour]
+w = 0.5
+group = "payment"
+el = "Ασυνήθιστη ώρα για εσάς"
+en = "Unusual hour for this customer"
+
+[signals.mule_list]
+w = 2.5
+group = "payment"
+el = "Ο λογαριασμός δικαιούχου είναι σε κοινή λίστα «μουλαριών»"
+en = "Payee IBAN is on a shared mule list"
+
+# --- SME mode (supplier batch approval) ------------------------------------------
+[signals.sme_iban_changed]
+w = 1.2
+group = "payment"
+el = "Ο προμηθευτής «άλλαξε» IBAN με email: δεν είναι αυτό του αρχείου"
+en = "Supplier's IBAN \"changed\" by email: not the one on file"
+
+[signals.sme_new_beneficiary]
+w = 1.2
+group = "payment"
+el = "Νέος δικαιούχος μέσα στη δέσμη (όχι στο αρχείο προμηθευτών)"
+en = "New beneficiary inside the batch (not in supplier master data)"
+
+[signals.approver_on_call]
+w = 0.7
+group = "call"
+el = "Ο εγκρίνων είναι σε κλήση ή βιντεοκλήση την ώρα της έγκρισης"
+en = "Approver is on a call or video meeting while approving"
+
+# --- live call content (opt-in demo mode; RAM only) ---------------------------
+[signals.cue_otp]
+w = 1.5
+group = "content"
+el = "Ο καλών ζητά κωδικό / OTP / PIN"
+en = "Caller asks for a code / OTP / PIN"
+
+[signals.cue_safe_account]
+w = 1.8
+group = "content"
+el = "Ο καλών ζητά μεταφορά σε «ασφαλή λογαριασμό»"
+en = "Caller asks for a \"safe account\" transfer"
+
+[signals.cue_remote_access]
+w = 1.5
+group = "content"
+el = "Ο καλών ζητά εγκατάσταση AnyDesk/TeamViewer ή κοινή χρήση οθόνης"
+en = "Caller asks you to install AnyDesk/TeamViewer or share your screen"
+
+[signals.cue_secrecy]
+w = 0.7
+group = "content"
+el = "Ο καλών ζητά μυστικότητα"
+en = "Caller asks you to keep it secret"
+
+[signals.cue_urgency]
+w = 0.5
+group = "content"
+el = "Πίεση χρόνου («αμέσως», «επειγόντως»)"
+en = "Time pressure (\"immediately\", \"urgent\")"
+
+[signals.cue_pretext]
+w = 0.4
+group = "content"
+el = "Γνωστό πρόσχημα (αστυνομία, PayPal, κούριερ, ύποπτη συναλλαγή)"
+en = "Known pretext (police, PayPal, courier, suspicious transaction)"
+
+[signals.cue_bank_claim]
+w = 0.3
+group = "content"
+el = "Ο καλών λέει ότι είναι από την τράπεζα (χωρίς επαλήθευση)"
+en = "Caller claims to be from the bank (unverified)"
+
+[signals.llm_judge]
+w = 1.5   # multiplied by (scam_likelihood - 0.5) * 2 when likelihood > 0.5
+group = "content"
+el = "Ο κριτής AI βλέπει σενάριο απάτης"
+en = "AI judge sees a scam script"
+
+# --- deterministic overrides (sit above the model) --------------------------------
+[[hard_rules]]
+id = "HR_CALL_NEWPAYEE_LARGE"
+all = ["no_boc_token", "first_time_payee", "amount_p95"]
+min_tier = "T3"
+el = "Κανόνας: σε κλήση χωρίς BoC + νέος δικαιούχος + μεγάλο ποσό → τουλάχιστον T3"
+en = "Rule: on a call with no BoC token + new payee + large amount → at least T3"
+
+[[hard_rules]]
+id = "HR_MULE"
+all = ["mule_list"]
+min_tier = "T4"
+el = "Κανόνας: δικαιούχος σε λίστα μουλαριών → T4"
+en = "Rule: payee on a mule list → T4"
+
+[[hard_rules]]
+id = "HR_VOP_NEWPAYEE"
+all = ["vop_mismatch", "first_time_payee"]
+min_tier = "T1"
+el = "Κανόνας: όνομα δεν ταιριάζει σε νέο δικαιούχο → τουλάχιστον T1"
+en = "Rule: name mismatch on a first-time payee → at least T1"
+
+[[hard_rules]]
+id = "HR_SME_IBAN_CHANGE"
+all = ["sme_iban_changed"]
+min_tier = "T3"
+el = "Κανόνας: αλλαγή IBAN προμηθευτή → κλείδωμα μέχρι επιβεβαίωση στο τηλέφωνο του αρχείου"
+en = "Rule: supplier IBAN change → locked until verified on the phone number on file"
+
+[[hard_rules]]
+id = "HR_SME_CALL_LARGE"
+all = ["approver_on_call", "amount_p95"]
+min_tier = "T2"
+el = "Κανόνας: εγκρίνων σε κλήση + ποσό πάνω από το συνηθισμένο → δεύτερος εγκρίνων"
+en = "Rule: approver on a call + above-normal amount → second approver"
+
+[payment]
+cooling_off_s = 60
+unusual_hour_share = 0.03     # hour-of-day bucket holding < 3% of history = unusual
+timezone = "Europe/Nicosia"
+
+[stt]
+# Benchmarked on this CPU (bench/results-*.json): Greek -> Parakeet TDT 0.6B v3 Greek int8
+# (WER 10% on FLEURS, 0.7 s per 9 s utterance); English/Russian/auto -> faster-whisper small int8.
+engine = "parakeet"           # "parakeet" (Greek) + whisper for other languages, or "whisper"
+whisper_for_non_greek = true
+model = "small"               # whisper model; medium was too slow (6.9 s / utterance)
+compute_type = "int8"
+cpu_threads = 4
+workers = 2
+partial_every_s = 1.2
+endpoint_silence_ms = 600
+max_utterance_s = 9.0
+ring_seconds = 12.0           # fixed-size per-speaker audio ring (RAM only)
+vad_aggressiveness = 2
+
+[llm]
+model = "claude-haiku-5-5"
+every_s = 4.0
+window_s = 30.0

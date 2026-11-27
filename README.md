@@ -1,0 +1,170 @@
+# Fylax: anti-scam call centre + live check dashboard
+
+Hackathon MVP for the **Bank of Cyprus Fintech Hackathon 7.0** (27–29 Nov 2026).
+The server **is the call centre**. Two phones join one call through it. A laptop dashboard shows every check that the call and the payment go through, live: caller-ID spoofing, BoC's own call registry, live Greek/English transcript, scam-cue detection, BoC sandbox calls, name check, mule list, fused risk score, friction tier, the action sent to the phone, and the end-of-call memory wipe.
+**SME mode** (dashboard button **C · SME batch**) runs the same engine over a business's supplier payment batch: a supplier IBAN "changed" by email is locked until it is verified on the phone number on file, a new beneficiary slipped into the batch is flagged, and an approver who is on a call needs a second approver for above-normal amounts.
+
+> Design source: the team's design notes (not in this repo).
+
+## URLs
+
+The first time on each device, open a link **with `?k=<access key>`**. That sets a cookie, and plain links work after that.
+The key is in `data/access_key`.
+
+| Screen | URL |
+|---|---|
+| Laptop dashboard (projector, 1920×1080) | `https://fylax.fremmy.net/dashboard?k=KEY` |
+| Caller phone (teammate: scammer or BoC agent) | `https://fylax.fremmy.net/call/caller?k=KEY` |
+| Customer phone | `https://fylax.fremmy.net/call/customer?k=KEY` |
+
+Locally, `http://127.0.0.1:3300/...` works too (desktop browsers allow the mic on localhost).
+
+**Use headphones on both phones.** Browsers don't echo-cancel audio played through Web Audio. On a loudspeaker, each phone's mic picks the other side up again.
+
+## Start, stop, logs
+
+```bash
+systemctl --user status fylax          # systemd user unit, 127.0.0.1:3300, starts at boot (linger on)
+systemctl --user restart fylax         # after editing config.toml, .env or code
+journalctl --user -u fylax -f          # logs: event types only, never audio or transcript text
+tests/run-all.sh                       # unit tests + both end-to-end calls + SME (~3.5 min)
+FYLAX_URL=https://fylax.fremmy.net tests/run-all.sh   # same, through Cloudflare
+```
+
+Static files are served `no-cache`, and the pages stamp every `/static/` link with the file's mtime (`?v=…`). Cloudflare caches `.js`/`.css` at the edge for hours by default, so without this a front-end edit would not reach the public URL in time.
+
+Public HTTPS: any HTTPS reverse proxy or tunnel in front of `http://127.0.0.1:3300` that passes WebSockets (the demo runs behind a Cloudflare Tunnel).
+
+## The 5-minute demo script
+
+Before you start: dashboard on the projector. Teammate A has the caller page, teammate B the customer page, both phones with headphones and the screen kept on. Make sure all three show **● online**.
+
+**0:00 Hook (talk).** In July 2026 fraudsters spoofed BoC's real number **22128000**. Cyprus lost €7.7m to payment fraud in 2025. Under the coming PSR, bank-impersonation refunds become the bank's liability.
+
+**0:30 Call A: real BoC agent.**
+1. Dashboard: **A · real BoC agent**, caller ID `22128000`, lang `el` → **arm ▸**. The event log shows *"BoC CTI wrote call token…"*: BoC's contact centre registered the call.
+2. Caller taps **☏ call the customer**. The customer phone rings with **22128000 · Τράπεζα Κύπρου**. Customer taps **answer**.
+3. Both phones beep and show *"This call is analysed by Fylax for scam protection"*. The customer sees the green **✓ Επαληθεύτηκε: σας καλεί η Τράπεζα Κύπρου / Verified: Bank of Cyprus is calling you**.
+4. Dashboard: caller-ID **pass** (BoC trunk), registry **pass** (token), transcript flowing, no scam cues, score ~0.05–0.08 (T0).
+5. The agent says the appointment line from their screen. The customer opens **Safe Pay**, picks **Electricity / ΑΗΚ**, pays €86.40 → **T0** → *continue to bank approval* → the approval tab → **CPLT**.
+6. **end call** → the wipe card appears: *"Audio buffers and transcript wiped from memory. Nothing written to disk."* with the byte counts.
+
+**1:45 Call B: scammer spoofing 22128000.**
+1. Dashboard: **B · scammer spoof** → **arm ▸** (no registry token is written).
+2. Caller calls. The phone shows **exactly the same caller ID and contact name**: that's the point. Answer.
+3. The red banner **⚠ Η Τράπεζα Κύπρου ΔΕΝ σας καλεί αυτή τη στιγμή / Bank of Cyprus is NOT calling you right now**. Dashboard: caller-ID **✗ spoofed** (international gateway presenting +357), registry **✗**, score ~0.35 → **T1**.
+4. The scammer reads the script on their screen: suspicious transaction → *"Διαβάστε μου τον κωδικό"* (OTP cue, highlighted in the transcript) → the phone shows the **T2 "Stop. This looks like a scam."** screen. The score climbs but **stops at 0.80**: call content alone can never cause a hold or a block (content cap, shown in the reasons panel). Then *"ασφαλή λογαριασμό"*, *"AnyDesk"*, *"Μην το πείτε σε κανέναν"*.
+
+**3:00 The safe-account transfer is held.** The customer opens Safe Pay → **+ new payee** → demo shortcut **"safe account" (Christos Nikolaou)** → amount **2000** → send.
+**T3 HOLD (~0.89).** The BoC payment is *initiated*, but SCA and `/execute` are **withheld**. The trusted contact (Eleni, daughter) is notified, and an in-app call-back is offered. Dashboard: hard rule *on a call with no BoC token + new payee + large amount → at least T3*, reasons in Greek and English, BoC API calls with latency.
+
+**3:45 Block.** The scammer: *"it didn't go through, send it to this other account"*. New payee → shortcut **"other account" (LT…)** → **2700** → **T4 BLOCK** (shared mule list) → tap **❄ freeze my card**. Optional: on the dashboard, **cancel** the held payment ("the money never left").
+
+**4:15 Hang up** → the wipe card.
+
+**4:20 SME: the same gate in business banking (Jinius prize).** Dashboard: **C · SME batch ▸**. The overlay shows Mesaoria Foods Ltd's supplier batch from Jinius (7 lines, €33,325.60). Talk: *"Sofia, the finance manager, is approving this week's suppliers while on a call with someone who says he's from Troodos Packaging."*
+1. Tick **on a call** (simulated desktop signal; if a Fylax call is still live it counts automatically) → **review with Fylax ▸**.
+2. Line 4 **Troodos Packaging** goes **T3 locked**: IBAN **CHANGED** by an email from a lookalike domain, name check **CLOSE_MATCH** ("Troodos *Packing Services* Ltd"), first payment to that IBAN, approver on a call. The rule *supplier IBAN change → locked until verified on the phone number on file* fires. The right panel's gauge and reasons follow the selected line.
+3. Line 5 **Akamas Print** goes **T2**: above normal for this supplier while the approver is on a call → second approver. (Untick **on a call**: it drops to T0. That's the call-aware part.) Line 6 is a **NEW PAYEE** slipped into the batch file → T1.
+4. On line 4: **☏ call +357 25 871 200** (the number on file, never the +44 one from the email) → **"we did NOT change banks"** → the fake IBAN is rejected and reported to the shared mule list, and the invoice goes to the IBAN on file (T0). *"The supplier still gets paid, to the right account."*
+5. **request 2nd approver** → **✓ 2nd approves** → **approve & send ▸** → BoC B2B bulk payment **ACCEPTED** (mock), nothing held back.
+
+**5:05 Close:** real vs mocked (below), "no audio leaves RAM, both parties hear the consent beep, not AI-Act high-risk (no emotion analysis)".
+
+Over time? The pitch slot is 5–6 min. Cut Call A's payment (show the green banner, then hang up) to save ~40 s, or show only SME steps 1, 2 and 4. **reset** in the SME overlay restores the batch between rehearsals.
+
+Presenter notes:
+- **Keep the first transfer at or below 50% of the €4,820 balance** (e.g. €2,000). Above half the balance, with *remote-access app* ticked, or with the demo clock on 23:40, the same transfer becomes **T4 instead of T3**. That's fine if you want to show the block straight away.
+- The device signals on the dashboard (remote access, screen sharing, "BoC" SMS with a link) are **simulated toggles**. "Bank app opened mid-call" is set automatically when the customer opens Safe Pay during the call.
+- A phone that drops (network blip, app switch) has 8 s to reconnect before the call ends. Don't lock the screen.
+- Approving a payment opens the bank-approval page in a **new tab**, so the call keeps running in the first tab.
+
+## What is real and what is mocked
+
+| Part | Status |
+|---|---|
+| Two-party call through the server (16 kHz PCM over WebSocket, AudioWorklet capture + jitter-buffered playback) | **Real** |
+| Speech-to-text on the server CPU: Greek → Parakeet TDT 0.6B v3 Greek fine-tune (int8 ONNX); English/Russian/auto → faster-whisper small int8; WebRTC VAD chunking, partials every 1.2 s | **Real** |
+| Scam-cue rules (Greek with/without accents, Greeklish, English, Russian, fuzzy against ASR errors) | **Real** |
+| LLM judge (`claude-haiku-5-5`, strict JSON) | **Real but off**: set `ANTHROPIC_API_KEY` in `.env` and restart. Untested here (no key). Note it sends the last ~30 s of transcript to Anthropic's API. |
+| Log-odds fusion, hard rules, content cap, T0–T4 actions on the phone | **Real** (weights are illustrative, from the report's simulator: `config.toml`) |
+| BoC PSD2 sandbox (token, subscription, accounts, balance, statement, JWS sign, initiate, SCA redirect, execute) | **Implemented, but running in MOCK mode**: the sandbox answers `401 client_id unauthorized` for the current credentials (see below). The mock returns the documented response shapes and is labelled MOCK on every line. |
+| Fylax ledger: 6 months of synthetic history for "Andreas Michael", hashed payees, p95/median/hour profile | **Real** logic, **synthetic** data |
+| VoP name check, BoC call registry, telco caller-ID risk, consortium mule list, card freeze | **Mock** (`/mock/...`, dashed MOCK nodes) |
+| Device signals: remote access, screen sharing, BoC SMS with a link | **Simulated** toggles. "App opened mid-call" is real. |
+| Trusted-contact push, in-app call-back | **Mock** (event log only) |
+| SME mode: per-line scoring, hard rules (IBAN-change lock, approver-on-call → second approver), supplier baselines | **Real** logic (same fusion engine and `config.toml`), **synthetic** company, suppliers and 12-month invoice history |
+| SME: Jinius invoice feed + supplier verified profiles, BoC B2B bulk payment + authorise | **Mock**: no Jinius or B2B sandbox access. Paths in the API log (`/jinius/v1/...`, `/b2b/v1/bulk-payments`) are illustrative, not BoC's documented ones |
+| SME: approver on a call | **Real** when a Fylax call is live, otherwise a **simulated** toggle (as is "remote desktop") |
+| SME: call-back to the supplier, second-approver push, mule-list report | **Mock** (the reported IBAN is added to the in-memory mule list; **reset** removes it) |
+
+### Getting the real BoC sandbox working
+
+Your credentials are in `.env` (mode 600, gitignored, never logged). Every token request currently returns `401 apicoa401 client_id unauthorized`. That usually means the app in the developer portal isn't **subscribed to the sandbox PSD2 product/plan** yet, or the client ID/secret pair is from a different app. To fix it:
+1. In developer.bankofcyprus.com, open your app, subscribe it to the **Sandbox PSD2** (accounts + payments) plan, and register the redirect URI **`https://fylax.fremmy.net/boc/callback`**.
+2. On the dashboard, click the **BoC: MOCK MODE** label to re-probe. It turns into **connect ▸**: click it, log in with **999999 / 112233**, and select the accounts. The subscription becomes `ACTV`, and the label shows **REAL SANDBOX**.
+3. Payments then go to the real sandbox. The bank-approval tab is BoC's own SCA login page.
+
+Built from the 2024 "How to test our APIs" page. Nothing on it is marked as new for the "upgraded" 2026 sandbox, so check the Swagger console for new fields when you have access. Three things are unverified because the sandbox wouldn't issue a token: header casing, whether account calls accept the app token plus `subscriptionId`, and how long an unexecuted `paymentId` stays valid (ask the mentors).
+
+## Benchmarks (this server: Intel i5-1035G1, 8 threads, no GPU, 4 threads per engine)
+
+`bench/stt_bench.py`, `bench/parakeet_bench.py`; raw numbers in `bench/results-*.json`. 10 FLEURS dev clips per language (real speech, ~9 s each) plus the synthetic call scripts (Piper TTS).
+
+| Engine | Greek WER | Greek latency / utterance | 2 s partial | English WER | English latency |
+|---|---|---|---|---|---|
+| faster-whisper **small** int8 | 31.4% | 1.99 s | 2.11 s | 3.7% | 1.73 s |
+| faster-whisper **medium** int8 | 26.2% | 6.87 s ✗ | 4.76 s | 3.6% | 5.14 s ✗ |
+| **Parakeet TDT 0.6B v3 Greek** int8 | **10.3%** | **0.68 s** | **0.30 s** | n/a | n/a |
+
+Chosen: **Parakeet for Greek, Whisper small for English/Russian/auto.** Medium misses the ~3 s budget.
+Whisper pads every chunk to 30 s, so its partials cost as much as full utterances. Parakeet's cost scales with the length of the audio.
+Caveat: FLEURS may overlap with Parakeet's training data. The model card reports **26% (fp32) / 34% (int8) WER on Cypriot Greek**, which is the realistic number. The cue rules are fuzzy for that reason.
+On the synthetic Greek TTS voice, Whisper hallucinated badly (WER 109%, one clip took 22 s) and Parakeet scored 39%. Even so, every scam cue in the script was still detected.
+
+**End-to-end transcript delay in live calls** (speech ends → text on the dashboard, including the 600 ms end-of-speech wait): **median 0.85–0.93 s, p90 1.5–2.2 s** (Call B, Greek, local and through Cloudflare); median 1.2 s for Call A.
+
+## Privacy and legal rules (built in, visible in the demo)
+
+- **Audio**: one fixed-size 12 s `int16` ring buffer per speaker, in RAM only. Each ASR job's copy is zeroed after use. At call end the rings are zeroed in place, and the byte count is shown. No audio file is ever created: the engines take numpy arrays.
+- **Transcript and cue evidence**: RAM only (bounded list). It's dropped at call end and purged from the dashboard replay history. The dashboard clears its transcript panel and blanks the quoted evidence in its event log. The phones never receive transcripts. Nothing goes to `localStorage`, `sessionStorage` or IndexedDB, and pages are served with `Cache-Control: no-store`.
+- **Kept** (`data/audit.jsonl`): timestamps, score, tier, reason codes, hashed payee (salted SHA-256), action/outcome. Logs contain event types only. Uvicorn access logs are off, and core dumps are disabled (`LimitCORE=0`).
+- **Consent**: a beep plus *"This call is analysed by Fylax for scam protection"* on **both** call pages when the call connects (Cyprus all-party consent). Both acknowledgements are shown on the dashboard. A **"Demo, simulated call between team members"** label is on both call pages.
+- **What is analysed**: only *what the caller asks for* (codes, safe account, remote access, secrecy, urgency, pretexts). No emotion, stress, voice or speaker identity analysis (EU AI Act Annex III 1(c)). Only the caller side is scored. The customer side is shown but not scored.
+- Honest limit: Python strings can't be securely overwritten. Transcript text is dropped and garbage-collected rather than zeroed, while the audio buffers are zeroed in place. Audio also passes through OS socket buffers (never disk).
+
+## How this was tested (2026-11-27)
+
+- `tests/test_fusion.py`: 19 unit tests on the report's scenarios (T0 usual payee; T1 new payee on a call = 0.40; simulator default = **0.82 / T3**; T2; T3; T4 VoP + remote access) and the hard rules (call + new payee + large → ≥T3 even at a low score; mule → T4; VoP mismatch + new payee → ≥T1), the content cap, and "no single weak signal exceeds T1".
+- `tests/test_cues.py`: 25 tests across Greek / no accents / Greeklish / English / Russian, negations ("never give the code"), ASR noise, and a benign Call A.
+- `tests/e2e/run-call.mjs`: three headless Chromium instances (dashboard 1920×1080, two phones at 390×844) with **fake microphones fed the scripted calls** (`bench/clips/script/*_caller.wav` / `*_customer.wav`, Piper TTS). It records the dashboard WebSocket stream. Results: **Call A 16/16, Call B 21/21** (also through `https://fylax.fremmy.net`). The redacted event streams are in `tests/e2e/out/events-*.json` (transcript text replaced by length + hash), with screenshots next to them (transcript blurred).
+- `tests/test_sme.py`: 10 tests on the SME batch (tiers with and without a call, the IBAN-change lock at a low score, second approver, new beneficiary, verification outcomes, submit holding back locked lines, the full demo flow).
+- `tests/e2e/run-sme.mjs`: the SME flow on a headless 1920×1080 dashboard, clicked like the presenter would. **15/15**, locally and through `https://fylax.fremmy.net`. Screenshots: `tests/e2e/out/dashboard-SME-*.png`. It resets the batch at the end.
+- `tests/e2e/no-trace.sh` runs after each call. It greps `~/fylax`, `/tmp`, `/var/tmp` and the user journal for **every exact transcript string the call produced** (passed in through a pipe, never a file) and lists audio-like files written during the call. Result: none found.
+
+## Known limitations
+
+- **Not yet tested on real phones with real voices.** Everything above used headless browsers and synthetic audio. Do a run-through with two real phones (Android Chrome and iPhone Safari) before Sunday.
+- One call at a time (single session). Anyone with the key can open the pages.
+- Greek ASR on real Cypriot speech will be noticeably worse than the benchmark. Detection relies on fuzzy cues, not exact words.
+- The BoC sandbox is in mock mode until the credentials issue is fixed (see above). The real flow is implemented but not exercised end to end.
+- The telco route and BoC registry are decided by the chosen scenario. They are mocks of feeds that don't exist yet (a pitch for Cyta/BoC CTI).
+- Device signals are simulated. A real Android SDK would supply them.
+- The LLM judge is implemented but untested (no API key here).
+- iOS Safari pauses audio when the screen locks. Popup blockers inside in-app browsers (Instagram, Messenger) may block the approval tab, so use the real browser.
+- The weights are illustrative. Real ones need labelled data and calibration.
+- SME mode is one fixed demo batch for one synthetic company. The Jinius and B2B calls are mocks with illustrative paths.
+
+## Layout
+
+```
+app/        main.py (FastAPI routes + WebSockets) · session.py (call, relay, pipeline, payments, wipe)
+            stt.py (VAD, ring buffers, Parakeet/Whisper) · cues.py · fusion.py · judge.py · boc.py · mocks.py · ledger.py · texts.py
+            sme.py (SME supplier batch: master data, line scoring, verification, B2B submit)
+web/        dashboard.html/js/css (canvas nerve network + HUD) · call.html/js/css · audio-worklet.js · style.css
+config.toml all weights, tiers, hard rules, STT and LLM settings
+bench/      STT benchmarks, demo scripts, Piper voices + clips (clips/voices gitignored)
+tests/      unit tests · e2e/ (Playwright headless calls, no-trace check, local Chrome libs in .chromelibs/)
+data/       ledger.json · audit.jsonl · salt · access_key   (no audio, no transcripts)
+.env        BOC_CLIENT_ID / BOC_CLIENT_SECRET / BOC_MODE / optional ANTHROPIC_API_KEY (mode 600, never commit)
+```

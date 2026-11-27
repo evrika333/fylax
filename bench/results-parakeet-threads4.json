@@ -1,0 +1,21 @@
+{
+ "load_s": 1.5,
+ "el (FLEURS)": {
+  "clips": 10,
+  "avg_audio_s": 8.65,
+  "avg_latency_s": 0.68,
+  "p90_latency_s": 0.96,
+  "rtf": 0.078,
+  "wer": 0.103,
+  "partial_2s_latency_s": 0.3
+ },
+ "el (scam script, TTS)": {
+  "clips": 16,
+  "avg_audio_s": 4.09,
+  "avg_latency_s": 0.42,
+  "p90_latency_s": 0.6,
+  "rtf": 0.102,
+  "wer": 0.39,
+  "partial_2s_latency_s": 0.3
+ }
+}

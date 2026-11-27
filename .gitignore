@@ -1,0 +1,10 @@
+.env
+.venv/
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+bench/clips/
+bench/voices/
+tests/e2e/node_modules/
+tests/e2e/.chromelibs/

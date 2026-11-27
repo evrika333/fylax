@@ -1,0 +1,1722 @@
+{
+ "scenario": "A",
+ "lang": "el",
+ "ran_at": "2026-11-27T18:58:49.208Z",
+ "checks": [
+  {
+   "name": "call connected via auto-dial/auto-answer",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "registry PASS (BoC token)",
+   "ok": true,
+   "detail": "BoC IS calling: Maria K. (Retail Banking) · token boc-cti-1a21e5f4a9d"
+  },
+  {
+   "name": "caller-ID pass",
+   "ok": true,
+   "detail": "BoC contact-centre SIP trunk · Domestic trunk owned by the number holder"
+  },
+  {
+   "name": "consent beep + notice acknowledged by both phones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "customer banner",
+   "ok": true,
+   "detail": "Επαληθεύτηκε: σας καλεί η Τράπεζα Κύπρου"
+  },
+  {
+   "name": "live transcript (first final segment)",
+   "ok": true,
+   "detail": "delay 592 ms · asr 592 ms · 3.6s audio"
+  },
+  {
+   "name": "no scam-request cues in a real BoC call",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "transcript segments from both sides",
+   "ok": true,
+   "detail": "4 finals · end-to-end delay median 1176 ms, p90 1449 ms"
+  },
+  {
+   "name": "end-to-end transcript delay under ~3 s (median)",
+   "ok": true,
+   "detail": "1176 ms"
+  },
+  {
+   "name": "known payee, usual amount → T0",
+   "ok": true,
+   "detail": "T0 score 0.083 vop MATCH"
+  },
+  {
+   "name": "SCA redirect opened in a new tab (call keeps running)",
+   "ok": true,
+   "detail": "http://127.0.0.1:3300/mock/boc/authorize?paymentid=840ce7f6-0d71-4d8e-91a3-e6535226f455&state=pay-68343c35"
+  },
+  {
+   "name": "BoC /execute → CPLT",
+   "ok": true,
+   "detail": "ref 35474941"
+  },
+  {
+   "name": "Call A stays green (max score < 0.30)",
+   "ok": true,
+   "detail": "max 0.083"
+  },
+  {
+   "name": "wipe: audio rings zeroed + transcript dropped",
+   "ok": true,
+   "detail": "768450 B cleared (ring 768000, transcript 450, 4 segs), 2161280 B audio streamed"
+  },
+  {
+   "name": "replay history after wipe holds no transcript/cue events",
+   "ok": true,
+   "detail": "17 events purged"
+  }
+ ],
+ "events": [
+  {
+   "type": "state",
+   "state": {
+    "call_id": "",
+    "scenario": "B",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "idle",
+    "t0": 0,
+    "registry": null,
+    "telco": null,
+    "consent": [],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "customer"
+    ]
+   },
+   "t": 1795805890.198,
+   "rel": 0
+  },
+  {
+   "type": "log",
+   "level": "info",
+   "msg": "customer phone connected",
+   "t": 1795805890.198,
+   "rel": 0
+  },
+  {
+   "type": "state",
+   "state": {
+    "call_id": "",
+    "scenario": "B",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "idle",
+    "t0": 0,
+    "registry": null,
+    "telco": null,
+    "consent": [],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "caller",
+     "customer"
+    ]
+   },
+   "t": 1795805890.245,
+   "rel": 0
+  },
+  {
+   "type": "log",
+   "level": "info",
+   "msg": "caller phone connected",
+   "t": 1795805890.245,
+   "rel": 0
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/mock/boc-call-registry",
+   "status": 201,
+   "ms": 1.2,
+   "mock": true,
+   "note": "contact centre: calling CUST-0001",
+   "t": 1795805891.229,
+   "rel": 0
+  },
+  {
+   "type": "log",
+   "level": "info",
+   "msg": "BoC CTI wrote call token boc-cti-1a21e5f4a9d for CUST-0001 (agent Maria K. (Retail Banking))",
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "call",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "callerid",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": true,
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "registry",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": true,
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "consent",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "cues",
+   "status": "pending",
+   "evidence": "(redacted)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "llm",
+   "status": "pending",
+   "evidence": "(redacted)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "device",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "payment",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "boc",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "vop",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": true,
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "mule",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": true,
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "fusion",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "tier",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "action",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "node",
+   "id": "wipe",
+   "status": "pending",
+   "evidence": "",
+   "ms": null,
+   "mock": false,
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "log",
+   "level": "info",
+   "msg": "armed Call A: real BoC agent · lang=el · route=boc_trunk",
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "timeline",
+   "label": "armed: Call A: real BoC agent",
+   "kind": "info",
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "state",
+   "state": {
+    "call_id": "call-9a1c113a",
+    "scenario": "A",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "armed",
+    "t0": 0,
+    "registry": null,
+    "telco": null,
+    "consent": [],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "caller",
+     "customer"
+    ]
+   },
+   "t": 1795805891.23,
+   "rel": 0
+  },
+  {
+   "type": "timeline",
+   "label": "ringing: 22128000 → customer",
+   "kind": "call",
+   "t": 1795805891.664,
+   "rel": 0
+  },
+  {
+   "type": "log",
+   "level": "info",
+   "msg": "incoming call presented as 22128000",
+   "t": 1795805891.664,
+   "rel": 0
+  },
+  {
+   "type": "state",
+   "state": {
+    "call_id": "call-9a1c113a",
+    "scenario": "A",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "ringing",
+    "t0": 1795805891.6638093,
+    "registry": null,
+    "telco": null,
+    "consent": [],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "caller",
+     "customer"
+    ]
+   },
+   "t": 1795805891.664,
+   "rel": 0
+  },
+  {
+   "type": "timeline",
+   "label": "customer answered · call connected",
+   "kind": "call",
+   "t": 1795805892.905,
+   "rel": 1.24
+  },
+  {
+   "type": "node",
+   "id": "call",
+   "status": "pass",
+   "evidence": "2 parties joined · server relay up (16 kHz PCM over WebSocket)",
+   "ms": 0,
+   "mock": false,
+   "t": 1795805892.905,
+   "rel": 1.24
+  },
+  {
+   "type": "state",
+   "state": {
+    "call_id": "call-9a1c113a",
+    "scenario": "A",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "connected",
+    "t0": 1795805891.6638093,
+    "registry": null,
+    "telco": null,
+    "consent": [],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "caller",
+     "customer"
+    ]
+   },
+   "t": 1795805892.905,
+   "rel": 1.24
+  },
+  {
+   "type": "node",
+   "id": "callerid",
+   "status": "running",
+   "evidence": "",
+   "ms": null,
+   "mock": true,
+   "t": 1795805892.905,
+   "rel": 1.24
+  },
+  {
+   "type": "api",
+   "method": "GET",
+   "path": "/mock/telco/cli-risk?msisdn=22128000",
+   "status": 200,
+   "ms": 49.864430009620264,
+   "mock": true,
+   "t": 1795805892.955,
+   "rel": 1.29
+  },
+  {
+   "type": "node",
+   "id": "callerid",
+   "status": "pass",
+   "evidence": "BoC contact-centre SIP trunk · Domestic trunk owned by the number holder",
+   "ms": 49.9,
+   "mock": true,
+   "t": 1795805892.955,
+   "rel": 1.29
+  },
+  {
+   "type": "node",
+   "id": "registry",
+   "status": "running",
+   "evidence": "",
+   "ms": null,
+   "mock": true,
+   "t": 1795805892.955,
+   "rel": 1.29
+  },
+  {
+   "type": "api",
+   "method": "GET",
+   "path": "/mock/boc-call-registry?customer=CUST-0001",
+   "status": 200,
+   "ms": 30.394251982215792,
+   "mock": true,
+   "t": 1795805892.985,
+   "rel": 1.32
+  },
+  {
+   "type": "node",
+   "id": "registry",
+   "status": "pass",
+   "evidence": "BoC IS calling: Maria K. (Retail Banking) · token boc-cti-1a21e5f4a9d",
+   "ms": 30.4,
+   "mock": true,
+   "t": 1795805892.985,
+   "rel": 1.32
+  },
+  {
+   "type": "timeline",
+   "label": "✓ registry: BoC is calling",
+   "kind": "ok",
+   "t": 1795805892.985,
+   "rel": 1.32
+  },
+  {
+   "type": "node",
+   "id": "consent",
+   "status": "running",
+   "evidence": "beep + notice sent to both phones",
+   "ms": null,
+   "mock": false,
+   "t": 1795805892.985,
+   "rel": 1.32
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "parakeet-tdt-0.6b-v3-greek int8 (el) + whisper-small int8 (en/ru) · RAM ring 12.0 s per speaker",
+   "ms": null,
+   "mock": false,
+   "t": 1795805892.985,
+   "rel": 1.32
+  },
+  {
+   "type": "node",
+   "id": "cues",
+   "status": "running",
+   "evidence": "(redacted)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805892.985,
+   "rel": 1.32
+  },
+  {
+   "type": "node",
+   "id": "llm",
+   "status": "skip",
+   "evidence": "(redacted)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805892.985,
+   "rel": 1.32
+  },
+  {
+   "type": "node",
+   "id": "device",
+   "status": "pass",
+   "evidence": "no remote access · no screen share · no BoC SMS with link (simulated)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805892.985,
+   "rel": 1.32
+  },
+  {
+   "type": "device",
+   "device": {},
+   "t": 1795805892.985,
+   "rel": 1.32
+  },
+  {
+   "type": "state",
+   "state": {
+    "call_id": "call-9a1c113a",
+    "scenario": "A",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "connected",
+    "t0": 1795805891.6638093,
+    "registry": {
+     "customer": "CUST-0001",
+     "boc_calling": true,
+     "agent": "Maria K. (Retail Banking)",
+     "token": "boc-cti-1a21e5f4a9d",
+     "since": "2026-11-27T18:58:11.229470+00:00"
+    },
+    "telco": {
+     "msisdn": "22128000",
+     "presented_cc": "+357",
+     "ingress": "BoC contact-centre SIP trunk",
+     "spoofed": false,
+     "risk": 0.02,
+     "is_bank_number": true,
+     "reason": "Domestic trunk owned by the number holder"
+    },
+    "consent": [],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "caller",
+     "customer"
+    ]
+   },
+   "t": 1795805892.985,
+   "rel": 1.32
+  },
+  {
+   "type": "risk",
+   "score": 0.0474,
+   "tier": "T0",
+   "z": -3,
+   "score_without_content": 0.0474,
+   "tier_from_score": "T0",
+   "contributions": [],
+   "hard_rules": [],
+   "content_logodds": 0,
+   "content_applied": 0,
+   "content_capped": false,
+   "why": "call connected",
+   "fusion_ms": 0.037,
+   "t": 1795805892.985,
+   "rel": 1.32
+  },
+  {
+   "type": "node",
+   "id": "fusion",
+   "status": "pass",
+   "evidence": "σ(-3.0 +0.00) = 0.05 · prior only",
+   "ms": 0,
+   "mock": false,
+   "t": 1795805892.985,
+   "rel": 1.32
+  },
+  {
+   "type": "node",
+   "id": "tier",
+   "status": "pass",
+   "evidence": "T0 (score band T0)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805892.985,
+   "rel": 1.32
+  },
+  {
+   "type": "node",
+   "id": "consent",
+   "status": "running",
+   "evidence": "beep + \"analysed by Fylax\" notice shown · acknowledged by: caller",
+   "ms": null,
+   "mock": false,
+   "t": 1795805892.991,
+   "rel": 1.33
+  },
+  {
+   "type": "state",
+   "state": {
+    "call_id": "call-9a1c113a",
+    "scenario": "A",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "connected",
+    "t0": 1795805891.6638093,
+    "registry": {
+     "customer": "CUST-0001",
+     "boc_calling": true,
+     "agent": "Maria K. (Retail Banking)",
+     "token": "boc-cti-1a21e5f4a9d",
+     "since": "2026-11-27T18:58:11.229470+00:00"
+    },
+    "telco": {
+     "msisdn": "22128000",
+     "presented_cc": "+357",
+     "ingress": "BoC contact-centre SIP trunk",
+     "spoofed": false,
+     "risk": 0.02,
+     "is_bank_number": true,
+     "reason": "Domestic trunk owned by the number holder"
+    },
+    "consent": [
+     "caller"
+    ],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "caller",
+     "customer"
+    ]
+   },
+   "t": 1795805892.991,
+   "rel": 1.33
+  },
+  {
+   "type": "node",
+   "id": "consent",
+   "status": "pass",
+   "evidence": "beep + \"analysed by Fylax\" notice shown · acknowledged by: caller, customer",
+   "ms": null,
+   "mock": false,
+   "t": 1795805892.992,
+   "rel": 1.33
+  },
+  {
+   "type": "timeline",
+   "label": "consent notice played on both phones",
+   "kind": "ok",
+   "t": 1795805892.992,
+   "rel": 1.33
+  },
+  {
+   "type": "state",
+   "state": {
+    "call_id": "call-9a1c113a",
+    "scenario": "A",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "connected",
+    "t0": 1795805891.6638093,
+    "registry": {
+     "customer": "CUST-0001",
+     "boc_calling": true,
+     "agent": "Maria K. (Retail Banking)",
+     "token": "boc-cti-1a21e5f4a9d",
+     "since": "2026-11-27T18:58:11.229470+00:00"
+    },
+    "telco": {
+     "msisdn": "22128000",
+     "presented_cc": "+357",
+     "ingress": "BoC contact-centre SIP trunk",
+     "spoofed": false,
+     "risk": 0.02,
+     "is_bank_number": true,
+     "reason": "Domestic trunk owned by the number holder"
+    },
+    "consent": [
+     "caller",
+     "customer"
+    ],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "caller",
+     "customer"
+    ]
+   },
+   "t": 1795805892.992,
+   "rel": 1.33
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 1,
+   "final": false,
+   "text": {
+    "len": 14,
+    "sha": "cd00dceb346f"
+   },
+   "asr_ms": 496,
+   "delay_ms": 496,
+   "since_speech_ms": null,
+   "audio_s": 1.59,
+   "t": 1795805897.456,
+   "rel": 5.79
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "partial · ASR 496 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805897.456,
+   "rel": 5.79
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 1,
+   "final": false,
+   "text": {
+    "len": 53,
+    "sha": "753a7349d362"
+   },
+   "asr_ms": 668,
+   "delay_ms": 669,
+   "since_speech_ms": null,
+   "audio_s": 3.99,
+   "t": 1795805900.029,
+   "rel": 8.37
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "partial · ASR 668 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805900.029,
+   "rel": 8.37
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 1,
+   "final": true,
+   "text": {
+    "len": 53,
+    "sha": "753a7349d362"
+   },
+   "asr_ms": 592,
+   "delay_ms": 592,
+   "since_speech_ms": 1740,
+   "audio_s": 3.6,
+   "t": 1795805900.63,
+   "rel": 8.97
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "1 final segments · ASR 592 ms · delay median 592 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805900.63,
+   "rel": 8.97
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 1,
+   "final": false,
+   "text": {
+    "len": 2,
+    "sha": "30f3d50e5918"
+   },
+   "asr_ms": 431,
+   "delay_ms": 431,
+   "since_speech_ms": null,
+   "audio_s": 1.59,
+   "t": 1795805902.922,
+   "rel": 11.26
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "1 final segments · ASR 431 ms · delay median 592 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805902.922,
+   "rel": 11.26
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 2,
+   "final": false,
+   "text": {
+    "len": 24,
+    "sha": "308f3452aaa9"
+   },
+   "asr_ms": 532,
+   "delay_ms": 533,
+   "since_speech_ms": null,
+   "audio_s": 1.59,
+   "t": 1795805909.904,
+   "rel": 18.24
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "1 final segments · ASR 532 ms · delay median 592 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805909.904,
+   "rel": 18.24
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 1,
+   "final": false,
+   "text": {
+    "len": 37,
+    "sha": "c5cdf7189a28"
+   },
+   "asr_ms": 1462,
+   "delay_ms": 1463,
+   "since_speech_ms": null,
+   "audio_s": 7.59,
+   "t": 1795805909.944,
+   "rel": 18.28
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "1 final segments · ASR 1462 ms · delay median 592 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805909.945,
+   "rel": 18.28
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 1,
+   "final": true,
+   "text": {
+    "len": 37,
+    "sha": "92f81aff9c5d"
+   },
+   "asr_ms": 1448,
+   "delay_ms": 1449,
+   "since_speech_ms": 3092,
+   "audio_s": 7.5,
+   "t": 1795805911.394,
+   "rel": 19.73
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "2 final segments · ASR 1448 ms · delay median 1449 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805911.394,
+   "rel": 19.73
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 2,
+   "final": false,
+   "text": {
+    "len": 56,
+    "sha": "647e7ff05806"
+   },
+   "asr_ms": 683,
+   "delay_ms": 684,
+   "since_speech_ms": null,
+   "audio_s": 3.99,
+   "t": 1795805912.454,
+   "rel": 20.79
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "2 final segments · ASR 683 ms · delay median 1449 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805912.454,
+   "rel": 20.79
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 2,
+   "final": true,
+   "text": {
+    "len": 55,
+    "sha": "06d3918515b4"
+   },
+   "asr_ms": 911,
+   "delay_ms": 912,
+   "since_speech_ms": 2007,
+   "audio_s": 3.69,
+   "t": 1795805913.379,
+   "rel": 21.72
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "3 final segments · ASR 911 ms · delay median 912 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805913.379,
+   "rel": 21.72
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 2,
+   "final": false,
+   "text": {
+    "len": 12,
+    "sha": "050db916074a"
+   },
+   "asr_ms": 515,
+   "delay_ms": 515,
+   "since_speech_ms": null,
+   "audio_s": 1.59,
+   "t": 1795805915.548,
+   "rel": 23.88
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "3 final segments · ASR 515 ms · delay median 912 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805915.548,
+   "rel": 23.88
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 2,
+   "final": false,
+   "text": {
+    "len": 31,
+    "sha": "3940ef5d33da"
+   },
+   "asr_ms": 840,
+   "delay_ms": 841,
+   "since_speech_ms": null,
+   "audio_s": 3.99,
+   "t": 1795805918.262,
+   "rel": 26.6
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "3 final segments · ASR 840 ms · delay median 912 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805918.262,
+   "rel": 26.6
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 3,
+   "final": false,
+   "text": {
+    "len": 8,
+    "sha": "32cc1145ec3c"
+   },
+   "asr_ms": 734,
+   "delay_ms": 735,
+   "since_speech_ms": null,
+   "audio_s": 1.59,
+   "t": 1795805919.426,
+   "rel": 27.76
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "3 final segments · ASR 734 ms · delay median 912 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805919.426,
+   "rel": 27.76
+  },
+  {
+   "type": "transcript",
+   "role": "customer",
+   "utt": 2,
+   "final": true,
+   "text": {
+    "len": 52,
+    "sha": "20df4d25865b"
+   },
+   "asr_ms": 1175,
+   "delay_ms": 1176,
+   "since_speech_ms": 1988,
+   "audio_s": 4.11,
+   "t": 1795805919.437,
+   "rel": 27.77
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "4 final segments · ASR 1175 ms · delay median 1176 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805919.437,
+   "rel": 27.77
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 3,
+   "final": false,
+   "text": {
+    "len": 6,
+    "sha": "72a49b6d4b46"
+   },
+   "asr_ms": 681,
+   "delay_ms": 681,
+   "since_speech_ms": null,
+   "audio_s": 2.79,
+   "t": 1795805920.572,
+   "rel": 28.91
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "4 final segments · ASR 681 ms · delay median 1176 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805920.572,
+   "rel": 28.91
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 3,
+   "final": false,
+   "text": {
+    "len": 4,
+    "sha": "34b8e809d402"
+   },
+   "asr_ms": 892,
+   "delay_ms": 892,
+   "since_speech_ms": null,
+   "audio_s": 3.99,
+   "t": 1795805921.983,
+   "rel": 30.32
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "4 final segments · ASR 892 ms · delay median 1176 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805921.983,
+   "rel": 30.32
+  },
+  {
+   "type": "timeline",
+   "label": "banking app opened mid-call",
+   "kind": "warn",
+   "t": 1795805922.127,
+   "rel": 30.46
+  },
+  {
+   "type": "node",
+   "id": "device",
+   "status": "warn",
+   "evidence": "simulated: app opened mid call",
+   "ms": null,
+   "mock": false,
+   "t": 1795805922.127,
+   "rel": 30.46
+  },
+  {
+   "type": "device",
+   "device": {
+    "app_opened_mid_call": true
+   },
+   "t": 1795805922.127,
+   "rel": 30.46
+  },
+  {
+   "type": "risk",
+   "score": 0.0832,
+   "tier": "T0",
+   "z": -2.4,
+   "score_without_content": 0.0832,
+   "tier_from_score": "T0",
+   "contributions": [
+    {
+     "code": "app_opened_mid_call",
+     "group": "device",
+     "w": 0.6,
+     "s": 1,
+     "logodds": 0.6,
+     "el": "Η τραπεζική εφαρμογή άνοιξε κατά τη διάρκεια κλήσης",
+     "en": "Banking app opened mid-call"
+    }
+   ],
+   "hard_rules": [],
+   "content_logodds": 0,
+   "content_applied": 0,
+   "content_capped": false,
+   "why": "app opened mid-call",
+   "fusion_ms": 0.07,
+   "t": 1795805922.127,
+   "rel": 30.46
+  },
+  {
+   "type": "node",
+   "id": "fusion",
+   "status": "pass",
+   "evidence": "σ(-3.0 +0.60) = 0.08 · app_opened_mid_call",
+   "ms": 0.1,
+   "mock": false,
+   "t": 1795805922.127,
+   "rel": 30.46
+  },
+  {
+   "type": "node",
+   "id": "tier",
+   "status": "pass",
+   "evidence": "T0 (score band T0)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805922.127,
+   "rel": 30.46
+  },
+  {
+   "type": "node",
+   "id": "action",
+   "status": "pass",
+   "evidence": "T0: silent · reason codes logged",
+   "ms": null,
+   "mock": false,
+   "t": 1795805922.127,
+   "rel": 30.46
+  },
+  {
+   "type": "timeline",
+   "label": "payment attempt €86.40 → CY26 0050…",
+   "kind": "pay",
+   "t": 1795805922.257,
+   "rel": 30.59
+  },
+  {
+   "type": "node",
+   "id": "payment",
+   "status": "running",
+   "evidence": "€86.40 to Electricity Authority of Cyprus · CY26 0050 0001 0000 0012 3400 991 · DURING A CALL",
+   "ms": null,
+   "mock": false,
+   "t": 1795805922.257,
+   "rel": 30.59
+  },
+  {
+   "type": "node",
+   "id": "boc",
+   "status": "running",
+   "evidence": "MOCK · balance + statement",
+   "ms": null,
+   "mock": false,
+   "t": 1795805922.257,
+   "rel": 30.59
+  },
+  {
+   "type": "api",
+   "method": "GET",
+   "path": "/v1/accounts/{id}/balance",
+   "status": 200,
+   "ms": 168.1,
+   "mock": true,
+   "note": "",
+   "t": 1795805922.427,
+   "rel": 30.76
+  },
+  {
+   "type": "api",
+   "method": "GET",
+   "path": "/v1/accounts/{id}/statement",
+   "status": 200,
+   "ms": 92.4,
+   "mock": true,
+   "note": "",
+   "t": 1795805922.521,
+   "rel": 30.86
+  },
+  {
+   "type": "node",
+   "id": "boc",
+   "status": "pass",
+   "evidence": "MOCK (same shapes) · available €4,820.55 · 44 statement rows · ledger p95 €750, median €90",
+   "ms": 264.5,
+   "mock": true,
+   "t": 1795805922.521,
+   "rel": 30.86
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/mock/vop",
+   "status": 200,
+   "ms": 42.03615398728289,
+   "mock": true,
+   "note": "MATCH",
+   "t": 1795805922.563,
+   "rel": 30.9
+  },
+  {
+   "type": "node",
+   "id": "vop",
+   "status": "pass",
+   "evidence": "MATCH: Name matches the account holder",
+   "ms": 42,
+   "mock": true,
+   "t": 1795805922.564,
+   "rel": 30.9
+  },
+  {
+   "type": "api",
+   "method": "GET",
+   "path": "/mock/consortium/iban-risk?h=213995b4dd…",
+   "status": 200,
+   "ms": 30.688539991388097,
+   "mock": true,
+   "t": 1795805922.594,
+   "rel": 30.93
+  },
+  {
+   "type": "node",
+   "id": "mule",
+   "status": "pass",
+   "evidence": "not on the shared list (hashed IBAN only)",
+   "ms": 30.7,
+   "mock": true,
+   "t": 1795805922.594,
+   "rel": 30.93
+  },
+  {
+   "type": "node",
+   "id": "payment",
+   "status": "warn",
+   "evidence": "€86.40 to Electricity Authority of Cyprus · known payee · 1.0× median · 2% of balance · hour 20:xx (18% of history)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805922.594,
+   "rel": 30.93
+  },
+  {
+   "type": "risk",
+   "score": 0.0832,
+   "tier": "T0",
+   "z": -2.4,
+   "score_without_content": 0.0832,
+   "tier_from_score": "T0",
+   "contributions": [
+    {
+     "code": "app_opened_mid_call",
+     "group": "device",
+     "w": 0.6,
+     "s": 1,
+     "logodds": 0.6,
+     "el": "Η τραπεζική εφαρμογή άνοιξε κατά τη διάρκεια κλήσης",
+     "en": "Banking app opened mid-call"
+    }
+   ],
+   "hard_rules": [],
+   "content_logodds": 0,
+   "content_applied": 0,
+   "content_capped": false,
+   "why": "payment attempt",
+   "fusion_ms": 0.051,
+   "t": 1795805922.594,
+   "rel": 30.93
+  },
+  {
+   "type": "node",
+   "id": "fusion",
+   "status": "pass",
+   "evidence": "σ(-3.0 +0.60) = 0.08 · app_opened_mid_call",
+   "ms": 0.1,
+   "mock": false,
+   "t": 1795805922.594,
+   "rel": 30.93
+  },
+  {
+   "type": "node",
+   "id": "tier",
+   "status": "pass",
+   "evidence": "T0 (score band T0)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805922.594,
+   "rel": 30.93
+  },
+  {
+   "type": "node",
+   "id": "action",
+   "status": "pass",
+   "evidence": "T0: silent · reason codes logged · continue to SCA",
+   "ms": null,
+   "mock": false,
+   "t": 1795805922.597,
+   "rel": 30.93
+  },
+  {
+   "type": "payment",
+   "payment": {
+    "id": "pay-68343c35",
+    "iban": "CY26 0050 0001 0000 0012 3400 991",
+    "name": "Electricity Authority of Cyprus",
+    "amount": 86.4,
+    "tier": "T0",
+    "score": 0.083,
+    "status": "warn",
+    "boc_payment_id": null,
+    "vop": {
+     "result": "MATCH",
+     "description": "Name matches the account holder"
+    },
+    "ref": null,
+    "cooling_left": 0
+   },
+   "t": 1795805922.598,
+   "rel": 30.93
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/jwssignverifyapi/sign",
+   "status": 200,
+   "ms": 47.3,
+   "mock": true,
+   "note": "",
+   "t": 1795805923.242,
+   "rel": 31.58
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/v1/payments/initiate",
+   "status": 200,
+   "ms": 115.3,
+   "mock": true,
+   "note": "",
+   "t": 1795805923.359,
+   "rel": 31.7
+  },
+  {
+   "type": "timeline",
+   "label": "BoC /payments/initiate → 840ce7f6…",
+   "kind": "pay",
+   "t": 1795805923.359,
+   "rel": 31.7
+  },
+  {
+   "type": "node",
+   "id": "action",
+   "status": "pass",
+   "evidence": "T0: released to SCA redirect (mock SCA)",
+   "ms": null,
+   "mock": false,
+   "t": 1795805923.359,
+   "rel": 31.7
+  },
+  {
+   "type": "timeline",
+   "label": "→ SCA redirect",
+   "kind": "pay",
+   "t": 1795805923.359,
+   "rel": 31.7
+  },
+  {
+   "type": "payment",
+   "payment": {
+    "id": "pay-68343c35",
+    "iban": "CY26 0050 0001 0000 0012 3400 991",
+    "name": "Electricity Authority of Cyprus",
+    "amount": 86.4,
+    "tier": "T0",
+    "score": 0.083,
+    "status": "sca",
+    "boc_payment_id": "840ce7f6-0d71-4d8e-91a3-e6535226f455",
+    "vop": {
+     "result": "MATCH",
+     "description": "Name matches the account holder"
+    },
+    "ref": null,
+    "cooling_left": 0
+   },
+   "t": 1795805923.359,
+   "rel": 31.7
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 3,
+   "final": false,
+   "text": {
+    "len": 16,
+    "sha": "b88703c89c27"
+   },
+   "asr_ms": 1107,
+   "delay_ms": 1108,
+   "since_speech_ms": null,
+   "audio_s": 5.19,
+   "t": 1795805923.398,
+   "rel": 31.73
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "4 final segments · ASR 1107 ms · delay median 1176 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805923.398,
+   "rel": 31.73
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/oauth2/token (authorization_code)",
+   "status": 200,
+   "ms": 65.9,
+   "mock": true,
+   "note": "",
+   "t": 1795805924.452,
+   "rel": 32.79
+  },
+  {
+   "type": "api",
+   "method": "POST",
+   "path": "/v1/payments/{id}/execute",
+   "status": 200,
+   "ms": 172.8,
+   "mock": true,
+   "note": "",
+   "t": 1795805924.625,
+   "rel": 32.96
+  },
+  {
+   "type": "timeline",
+   "label": "/execute → CPLT ref 35474941",
+   "kind": "ok",
+   "t": 1795805924.63,
+   "rel": 32.97
+  },
+  {
+   "type": "node",
+   "id": "boc",
+   "status": "pass",
+   "evidence": "/payments/{id}/execute → CPLT · ref 35474941",
+   "ms": null,
+   "mock": false,
+   "t": 1795805924.63,
+   "rel": 32.97
+  },
+  {
+   "type": "payment",
+   "payment": {
+    "id": "pay-68343c35",
+    "iban": "CY26 0050 0001 0000 0012 3400 991",
+    "name": "Electricity Authority of Cyprus",
+    "amount": 86.4,
+    "tier": "T0",
+    "score": 0.083,
+    "status": "completed",
+    "boc_payment_id": "840ce7f6-0d71-4d8e-91a3-e6535226f455",
+    "vop": {
+     "result": "MATCH",
+     "description": "Name matches the account holder"
+    },
+    "ref": "35474941",
+    "cooling_left": 0
+   },
+   "t": 1795805924.632,
+   "rel": 32.97
+  },
+  {
+   "type": "transcript",
+   "role": "caller",
+   "utt": 3,
+   "final": false,
+   "text": {
+    "len": 51,
+    "sha": "770daff398ea"
+   },
+   "asr_ms": 1416,
+   "delay_ms": 1419,
+   "since_speech_ms": null,
+   "audio_s": 7.59,
+   "t": 1795805926.11,
+   "rel": 34.45
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "running",
+   "evidence": "4 final segments · ASR 1416 ms · delay median 1176 ms",
+   "ms": null,
+   "mock": false,
+   "t": 1795805926.11,
+   "rel": 34.45
+  },
+  {
+   "type": "timeline",
+   "label": "call ended by dashboard",
+   "kind": "call",
+   "t": 1795805926.675,
+   "rel": 35.01
+  },
+  {
+   "type": "node",
+   "id": "call",
+   "status": "pass",
+   "evidence": "ended by dashboard after 34 s",
+   "ms": null,
+   "mock": false,
+   "t": 1795805926.675,
+   "rel": 35.01
+  },
+  {
+   "type": "node",
+   "id": "transcript",
+   "status": "pass",
+   "evidence": "stopped · 4 segments · median delay 1176 ms · wiped",
+   "ms": null,
+   "mock": false,
+   "t": 1795805926.725,
+   "rel": 35.06
+  },
+  {
+   "type": "node",
+   "id": "wipe",
+   "status": "pass",
+   "evidence": "Audio buffers and transcript wiped from memory. Nothing written to disk. 768,450 bytes cleared (audio ring 768,000 B zeroed · transcript 450 B · 4 segments)",
+   "ms": 0.4,
+   "mock": false,
+   "wipe": {
+    "ring_bytes": 768000,
+    "audio_processed_bytes": 2161280,
+    "relay_bytes": 2161280,
+    "transcript_bytes": 450,
+    "segments": 4,
+    "cue_evidence_bytes": 0,
+    "llm_bytes": 0,
+    "total_cleared_bytes": 768450,
+    "history_events_purged": 17
+   },
+   "t": 1795805926.725,
+   "rel": 35.06
+  },
+  {
+   "type": "wipe",
+   "ring_bytes": 768000,
+   "audio_processed_bytes": 2161280,
+   "relay_bytes": 2161280,
+   "transcript_bytes": 450,
+   "segments": 4,
+   "cue_evidence_bytes": 0,
+   "llm_bytes": 0,
+   "total_cleared_bytes": 768450,
+   "history_events_purged": 17,
+   "t": 1795805926.725,
+   "rel": 35.06
+  },
+  {
+   "type": "timeline",
+   "label": "memory wipe: 768,450 B cleared, nothing on disk",
+   "kind": "ok",
+   "t": 1795805926.725,
+   "rel": 35.06
+  },
+  {
+   "type": "state",
+   "state": {
+    "call_id": "call-9a1c113a",
+    "scenario": "A",
+    "caller_id": "22128000",
+    "lang": "el",
+    "state": "ended",
+    "t0": 1795805891.6638093,
+    "registry": {
+     "customer": "CUST-0001",
+     "boc_calling": true,
+     "agent": "Maria K. (Retail Banking)",
+     "token": "boc-cti-1a21e5f4a9d",
+     "since": "2026-11-27T18:58:11.229470+00:00"
+    },
+    "telco": {
+     "msisdn": "22128000",
+     "presented_cc": "+357",
+     "ingress": "BoC contact-centre SIP trunk",
+     "spoofed": false,
+     "risk": 0.02,
+     "is_bank_number": true,
+     "reason": "Domestic trunk owned by the number holder"
+    },
+    "consent": [
+     "caller",
+     "customer"
+    ],
+    "customer": {
+     "name": "Andreas Michael",
+     "trusted": {
+      "name": "Eleni Michael",
+      "relation": "daughter / κόρη"
+     }
+    },
+    "phones": [
+     "caller",
+     "customer"
+    ]
+   },
+   "t": 1795805926.725,
+   "rel": 35.06
+  }
+ ]
+}

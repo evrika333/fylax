@@ -1,0 +1,390 @@
+"""Fylax hackathon MVP: call centre + live check dashboard.
+
+Run: .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 3300
+"""
+from __future__ import annotations
+
+import asyncio
+import hmac
+import logging
+import os
+import re
+import secrets
+import threading
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+
+ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT / ".env")
+
+from . import mocks  # noqa: E402
+from .fusion import load_config  # noqa: E402
+from .ledger import CUSTOMER, DEMO_MULE, DEMO_SAFE_ACCOUNT, fmt_iban  # noqa: E402
+from .session import Client, Hub  # noqa: E402
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+for noisy in ("httpx", "httpx2", "faster_whisper", "huggingface_hub", "onnx_asr"):
+    logging.getLogger(noisy).setLevel(logging.WARNING)
+log = logging.getLogger("fylax")
+WEB = ROOT / "web"
+PUBLIC = os.environ.get("FYLAX_PUBLIC_URL", "http://127.0.0.1:3300")
+
+
+def _key() -> str:
+    k = os.environ.get("FYLAX_KEY")
+    if k:
+        return k
+    p = ROOT / "data" / "access_key"
+    p.parent.mkdir(exist_ok=True)
+    if not p.exists():
+        p.write_text(secrets.token_urlsafe(9))
+        os.chmod(p, 0o600)
+    return p.read_text().strip()
+
+
+KEY = _key()
+cfg = load_config()
+hub: Hub | None = None
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    global hub
+    hub = Hub(cfg, PUBLIC)
+    threading.Thread(target=hub.engine.load, daemon=True, name="stt-load").start()
+    st = await hub.boc.probe()
+    log.info("BoC mode: %s (%s)", st["mode"], st["reason"])
+    yield
+    await hub.boc.http.aclose()
+
+
+app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+OPEN = ("/healthz", "/static/", "/favicon")
+
+
+def authed(req_or_ws) -> bool:
+    c = req_or_ws.cookies.get("fylax_k", "")
+    return bool(c) and hmac.compare_digest(c, KEY)
+
+
+@app.middleware("http")
+async def guard(request: Request, call_next):
+    path = request.url.path
+    if path.startswith(OPEN):
+        resp = await call_next(request)
+        # Cloudflare caches .js/.css at the edge by default: always revalidate, so edits go live at once
+        resp.headers["Cache-Control"] = "no-cache"
+        return resp
+    k = request.query_params.get("k")
+    if k and hmac.compare_digest(k, KEY):
+        q = [(a, b) for a, b in request.query_params.multi_items() if a != "k"]
+        url = path + ("?" + "&".join(f"{a}={b}" for a, b in q) if q else "")
+        r = RedirectResponse(url, 303)
+        https = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
+        r.set_cookie("fylax_k", KEY, httponly=True, samesite="lax", secure=https, max_age=7 * 86400)
+        return r
+    if not authed(request):
+        if path.startswith(("/api/", "/mock/")):
+            return JSONResponse({"error": "unauthorised"}, 401)
+        return HTMLResponse(LOCKED, 401)
+    resp = await call_next(request)
+    resp.headers["Cache-Control"] = "no-store"
+    resp.headers["Referrer-Policy"] = "no-referrer"
+    return resp
+
+
+LOCKED = """<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>fylax</title><body style="background:#000;color:#8a9a9f;font:16px ui-monospace,monospace;padding:24px">
+fylax <span style="color:#ff5f5f">· locked</span><br><br>open the link with <b style="color:#7fd3e0">?k=&lt;access key&gt;</b> once.
+<br>(the key is in ~/fylax/data/access_key on the server)</body>"""
+
+app.mount("/static", StaticFiles(directory=WEB), name="static")
+
+
+def page(name: str) -> HTMLResponse:
+    """HTML with /static/ links stamped with the file's mtime (busts stale edge/browser caches)."""
+    html = (WEB / name).read_text()
+
+    def stamp(m: re.Match) -> str:
+        f = WEB / m.group(2)
+        return f'{m.group(1)}/static/{m.group(2)}?v={int(f.stat().st_mtime) if f.exists() else 0}"'
+    return HTMLResponse(re.sub(r'((?:src|href)=")/static/([\w.-]+\.(?:js|css))"', stamp, html), headers={"Cache-Control": "no-store"})
+
+
+@app.get("/healthz")
+async def healthz():
+    return {"ok": True, "stt": hub.engine.ready if hub else False}
+
+
+@app.get("/")
+async def root():
+    return RedirectResponse("/dashboard")
+
+
+@app.get("/dashboard")
+async def dashboard():
+    return page("dashboard.html")
+
+
+@app.get("/call/{role}")
+async def call_page(role: str):
+    if role not in ("caller", "customer"):
+        return JSONResponse({"error": "role"}, 404)
+    return page("call.html")
+
+
+@app.get("/favicon.svg")
+async def favicon():
+    return FileResponse(WEB / "favicon.svg")
+
+
+# ---- websockets ----------------------------------------------------------------------
+@app.websocket("/ws/dashboard")
+async def ws_dashboard(ws: WebSocket):
+    if not authed(ws):
+        await ws.close(4401)
+        return
+    await ws.accept()
+    c = Client(ws, "dashboard")
+    hub.dashboards.add(c)
+    c.send(hub.snapshot())
+    try:
+        while True:
+            msg = await ws.receive_json()
+            await dashboard_cmd(msg)
+    except (WebSocketDisconnect, RuntimeError):
+        pass
+    finally:
+        hub.dashboards.discard(c)
+        c.close()
+
+
+async def dashboard_cmd(m: dict):
+    op = m.get("op")
+    if op == "arm":
+        await hub.arm(m.get("scenario", "B") if m.get("scenario") in ("A", "B") else "B",
+                      str(m.get("caller_id", "22128000"))[:20], m.get("lang", "el") if m.get("lang") in ("el", "en", "auto") else "el")
+    elif op == "device":
+        hub.set_device(str(m.get("key")), bool(m.get("on")))
+    elif op == "clock":
+        h = m.get("hour")
+        hub.clock_override = int(h) % 24 if h is not None and str(h) != "" else None
+        hub.logline(f"demo clock: {'real time' if hub.clock_override is None else f'{hub.clock_override:02d}:40'}")
+        hub.emit({"type": "clock", "hour": hub.clock_override})
+    elif op == "end":
+        await hub.end_call("dashboard")
+    elif op == "release":
+        await hub.release(str(m.get("id")))
+    elif op == "cancel":
+        await hub.cancel(str(m.get("id")), "bank agent")
+    elif op == "sme":
+        await sme_cmd(m)
+    elif op == "boc_probe":
+        st = await hub.boc.probe()
+        hub.emit({"type": "boc", **st})
+        hub.logline(f"BoC sandbox: {st['mode']} · {st['reason']}", "info" if st["mode"] == "real" else "warn")
+
+
+async def sme_cmd(m: dict):
+    sme, act = hub.sme, m.get("act")
+    if act == "load":
+        await sme.load()
+    elif act == "review":
+        await sme.review()
+    elif act == "toggle":
+        sme.toggle(str(m.get("key")), bool(m.get("on")))
+    elif act == "select":
+        sme.select(str(m.get("line")))
+    elif act == "verify":
+        await sme.verify(str(m.get("line")), str(m.get("outcome")))
+    elif act == "request_second":
+        sme.request_second()
+    elif act == "second_approves":
+        sme.second_approves()
+    elif act == "submit":
+        await sme.submit()
+    elif act == "reset":
+        sme.reset()
+        hub.logline("SME batch reset")
+
+
+@app.websocket("/ws/call/{role}")
+async def ws_call(ws: WebSocket, role: str):
+    if role not in ("caller", "customer") or not authed(ws):
+        await ws.close(4401)
+        return
+    await ws.accept()
+    old = hub.phones.get(role)
+    if old:
+        old.close()
+    c = Client(ws, role)
+    hub.phones[role] = c
+    hub.push_state()
+    if role == "customer" and hub.s.banner and hub.s.state == "connected":
+        c.send({"type": "banner", "banner": hub.s.banner})
+    hub.logline(f"{role} phone connected")
+    try:
+        while True:
+            m = await ws.receive()
+            if m.get("type") == "websocket.disconnect":
+                break
+            if m.get("bytes") is not None:
+                hub.audio(role, m["bytes"])
+            elif m.get("text"):
+                await phone_cmd(role, m["text"])
+    except (WebSocketDisconnect, RuntimeError):
+        pass
+    finally:
+        if hub.phones.get(role) is c:
+            hub.phones.pop(role, None)
+            hub.logline(f"{role} phone disconnected", "warn")
+            hub.push_state()
+            if hub.s.state == "connected":
+                asyncio.get_running_loop().create_task(grace_end(role, hub.s.id))
+        c.close()
+
+
+async def grace_end(role: str, call_id: str):
+    """A phone that drops (network blip, tab switch) gets 8 s to reconnect before the call ends."""
+    await asyncio.sleep(8)
+    if hub.s.id == call_id and hub.s.state == "connected" and role not in hub.phones:
+        await hub.end_call(f"{role} (disconnected)")
+
+
+async def phone_cmd(role: str, text: str):
+    import json
+    try:
+        m = json.loads(text)
+    except ValueError:
+        return
+    op = m.get("op")
+    if op == "dial" and role == "caller":
+        await hub.dial()
+    elif op == "answer" and role == "customer":
+        await hub.answer()
+    elif op == "hangup":
+        if hub.s.state == "ringing" and role == "customer":
+            hub.timeline("customer declined the call", "call")
+        await hub.end_call(role)
+    elif op == "consent_ack":
+        hub.consent_ack(role)
+    elif op == "opened_app" and role == "customer":
+        hub.opened_app()
+    elif op == "callback" and role == "customer":
+        hub.timeline("customer requested an authenticated in-app call-back", "ok")
+        hub.logline("in-app call-back requested → BoC agent queue (mock)")
+
+
+# ---- payments (customer phone) ------------------------------------------------------------
+def client_ip(req: Request) -> str:
+    return (req.headers.get("cf-connecting-ip") or (req.client.host if req.client else "0.0.0.0"))[:45]
+
+
+@app.get("/api/payees")
+async def payees():
+    return {"payees": hub.payees(), "customer": {"name": CUSTOMER["name"], "iban": fmt_iban(CUSTOMER["iban"])},
+            "demo": {"safe_account": {"name": DEMO_SAFE_ACCOUNT["name"], "iban": fmt_iban(DEMO_SAFE_ACCOUNT["iban"])},
+                     "mule": {"name": DEMO_MULE["name"], "iban": fmt_iban(DEMO_MULE["iban"])}}}
+
+
+@app.post("/api/pay/check")
+async def pay_check(req: Request):
+    b = await req.json()
+    try:
+        amount = float(str(b.get("amount", "0")).replace(",", "."))
+    except ValueError:
+        amount = 0
+    return await hub.check_payment(str(b.get("iban", "")), str(b.get("name", "")), amount, str(b.get("details", "")),
+                                   req.headers.get("user-agent", "")[:60], client_ip(req))
+
+
+@app.post("/api/pay/{pid}/confirm")
+async def pay_confirm(pid: str, req: Request):
+    b = await req.json()
+    return await hub.confirm(pid, b.get("answers"), req.headers.get("user-agent", "")[:60], client_ip(req))
+
+
+@app.post("/api/pay/{pid}/cancel")
+async def pay_cancel(pid: str):
+    return await hub.cancel(pid, "customer")
+
+
+@app.post("/api/card/freeze")
+async def card_freeze():
+    return hub.freeze()
+
+
+# ---- BoC: one-time subscription consent + SCA callback -----------------------------------
+@app.get("/boc/connect")
+async def boc_connect():
+    try:
+        url = await hub.boc.start_subscription()
+    except Exception as e:  # noqa: BLE001
+        return HTMLResponse(f"<pre>BoC sandbox: {type(e).__name__}: {e}</pre>", 502)
+    return RedirectResponse(url, 302)
+
+
+@app.get("/boc/callback")
+async def boc_callback(code: str = "", state: str = "", error: str = ""):
+    if error or not code:
+        return HTMLResponse("<!doctype html><meta charset=utf-8><body style='background:#000;color:#ff5f5f;font:16px monospace;padding:20px'>authorisation cancelled")
+    if state == "sub":
+        try:
+            await hub.boc.finish_subscription(code)
+        except Exception as e:  # noqa: BLE001
+            return HTMLResponse(f"<pre>subscription failed: {e}</pre>", 502)
+        return RedirectResponse("/dashboard", 303)
+    res = await hub.sca_done(state, code)
+    ok = "error" not in res
+    msg = ("✓ authorised · εγκρίθηκε<br><span class=dim>payment executed (CPLT). Return to the Fylax tab.</span>" if ok
+           else f"<span class=bad>authorisation failed</span>")
+    return HTMLResponse(f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<link rel=stylesheet href="/static/style.css"><body class=sca><div class=sca-box>{msg}</div>
+<script>setTimeout(()=>window.close(),1500)</script></body>""")
+
+
+# ---- mocks (also callable directly; clearly labelled MOCK) ---------------------------------
+@app.get("/mock/boc/authorize")
+async def mock_authorize(paymentid: str, state: str):
+    p = hub.s.payments.get(state)
+    amount = f"€{p.amount:,.2f} → {p.name} ({fmt_iban(p.iban)})" if p else "payment"
+    code = hub.boc.mock_issue_code(paymentid)
+    return HTMLResponse(MOCK_SCA.format(amount=amount, url=f"/boc/callback?code={code}&state={state}"))
+
+
+MOCK_SCA = """<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>SCA (mock)</title><link rel=stylesheet href="/static/style.css"><body class=sca>
+<div class=sca-box><div class=tag-mock>MOCK · sandbox SCA stand-in</div>
+<h1>Strong customer authentication</h1><p class=dim>In real mode this is the BoC sandbox login (999999 / 112233).</p>
+<p>{amount}</p><a class="btn ok" href="{url}">Approve payment</a> <a class="btn" href="/boc/callback?error=rejected">Reject</a></div></body></html>"""
+
+
+@app.get("/mock/boc-call-registry")
+async def mock_registry(customer: str = CUSTOMER["id"]):
+    return hub.registry.lookup(customer)
+
+
+@app.get("/mock/telco/cli-risk")
+async def mock_cli(msisdn: str, route: str = "intl_gateway"):
+    return mocks.telco_cli_risk(msisdn, route)
+
+
+@app.post("/mock/vop")
+async def mock_vop(req: Request):
+    b = await req.json()
+    return mocks.vop(str(b.get("iban", "")), str(b.get("name", "")))
+
+
+@app.get("/mock/consortium/iban-risk")
+async def mock_mule(iban: str):
+    return mocks.consortium_iban_risk(iban)
+
+
+@app.post("/mock/cards/{card_id}/freeze")
+async def mock_freeze(card_id: str):
+    return mocks.freeze_card(card_id)
