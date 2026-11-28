@@ -19,6 +19,8 @@ const dash = await b.newPage({ viewport: { width: 1600, height: 1000 } });
 const ph = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
 for (const [n, p] of [['laptop', lap], ['dashboard', dash], ['phone', ph]]) p.on('pageerror', (e) => errs.push(`${n}: ${e.message}`));
 await lap.goto(BASE + '/'); await sleep(2500);
+await lap.click('[data-mode="2d"]'); await sleep(300);   // the network map (the 3D chart is the default)
+await lap.click('#ctlToggle');   // expand the demo controls
 await dash.goto(BASE + '/dashboard'); await sleep(1500);
 await ph.goto(BASE + '/snatch'); await sleep(800);
 const mir = (page, fn, arg) => until(page, ([src, arg]) => { const box = document.querySelector('.mir-in:not([hidden])'); if (!box) return false; const f = box.querySelector('iframe'); const root = f ? f.contentDocument : box; if (!root) return false; const d = { getElementById: (id) => root.querySelector('#' + id), querySelector: (q) => root.querySelector(q), querySelectorAll: (q) => root.querySelectorAll(q) }; return eval(src)(d, arg); }, 8000, [fn.toString(), arg]);
@@ -80,7 +82,7 @@ await feed(1000, (t) => (t < 150 ? { a: 21, r: 420, b: 30, g: 10 } : { a: (t % 4
 check('laptop: "Phone snatched" lit from the real jolt + spin', await lit('snatch') && await until(lap, () => /jolt of 21\.0 m\/s²/.test(document.getElementById('scnBar').textContent)));
 check('phone: full-screen LOCKDOWN asking for the passcode', await until(ph, () => !!document.getElementById('block') && /passcode/.test(document.getElementById('blMsg').textContent)));
 check('phone: apps are blocked (the lockdown covers the screen)', await ph.evaluate(() => { const r = document.getElementById('aBank').getBoundingClientRect(); const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!el.closest('#block'); }));
-check('guardian asked right at the snatch', await until(lap, () => /waiting for/.test(document.getElementById('prevent')?.textContent || '')));
+check('guardian asked right at the snatch', await until(ph, () => /asked to approve or block/.test(document.getElementById('blG')?.textContent || '')));
 check('laptop: owner meter says NOT Andreas', await until(lap, () => /NOT Andreas/.test(document.body.textContent)));
 check('laptop mirror: the lockdown screen', await mir(lap, (d) => !!d.getElementById('block')));
 check('/dashboard: floating mirror shows the lockdown too', await mir(dash, (d) => !!d.getElementById('block')));

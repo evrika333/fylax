@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronUp, Copy, Phone, PhoneOff, Play, RotateCcw, ShieldAlert, Smartphone, HeartHandshake } from 'lucide-react';
+import { ChevronUp, Copy, Phone, PhoneOff, Play, RotateCcw, Settings2, ShieldAlert, Smartphone, HeartHandshake } from 'lucide-react';
 import { SCENARIOS } from '@/data/levels';
 import type { DeviceKey } from '@/core/protocol';
 import { eur } from '@/core/format';
@@ -17,6 +17,7 @@ const DEVICE: Array<[DeviceKey, string]> = [
 
 /** The demo controls along the bottom: links for the other devices, call controls, scenarios, reset, more. */
 export function ControlBar({ session, player }: { session: SessionModel; player: ScenarioPlayer }) {
+  const [open, setOpen] = useState(false);   // the bar is one button until it is expanded
   const [panel, setPanel] = useState<'' | 'scenarios' | 'more'>('');
   const [callerId, setCallerId] = useState('22128000');
   const [lang, setLang] = useState<'el' | 'en' | 'auto'>('el');
@@ -41,7 +42,12 @@ export function ControlBar({ session, player }: { session: SessionModel; player:
   const scenarioToggle = (s: 'A' | 'B') => { session.scenario = s; session.emit('change', undefined); };
 
   return (
-    <section id="ctl" className="relative">
+    <section id="ctl" className="relative flex justify-end">
+      <Button id="ctlToggle" size="sm" variant={open ? 'outline' : 'solid'} aria-expanded={open} onClick={() => { setOpen(!open); setPanel(''); }}
+        className={cn('shadow-card', open && 'absolute -top-12 right-0 z-30')}>
+        <Settings2 className="h-4 w-4" />{open ? 'hide controls' : 'demo controls'}<ChevronUp className={cn('h-4 w-4 transition-transform', open && 'rotate-180')} />
+      </Button>
+      <div hidden={!open} className="w-full animate-[app-in_.25s_var(--ease-out)]">
       {/* both panels stay mounted (hidden) so their state survives and other screens' tests can read them */}
       <div hidden={!panel} key={panel} className="absolute bottom-[calc(100%+10px)] left-0 right-0 z-30 rounded-card border border-line bg-surface p-5 shadow-float animate-[app-in_.28s_var(--ease-out)]">
               <div id="scnPop" hidden={panel !== 'scenarios'}>
@@ -89,12 +95,14 @@ export function ControlBar({ session, player }: { session: SessionModel; player:
                 <div className="flex flex-col gap-1 text-muted">
                   <h4 className="font-bold text-ink">System</h4>
                   <div id="sttStat">{session.stt.label.includes('parakeet') ? "speech-to-text: Parakeet (Greek) + Whisper, on this server's CPU" : 'speech-to-text: ' + session.stt.label}{session.stt.ready ? '' : ' (loading…)'}</div>
+                  <div id="bocStat" className="flex items-center gap-1.5">Bank of Cyprus API {session.boc.mode === 'real' ? <Badge tone="real">real sandbox</Badge> : <Badge tone="mock">mock data</Badge>}
+                    {session.boc.mode === 'real-pending' && <a href="/boc/connect" target="_blank" rel="noopener" className="font-semibold text-ink underline">connect</a>}</div>
                   <div id="llmStat">{session.llm.enabled ? `AI judge: ${session.llm.model}` : 'AI judge: off'}</div>
                 </div>
               </div>
       </div>
 
-      <div className="flex items-center gap-x-5 overflow-hidden rounded-card border border-line bg-surface px-4 py-2.5 shadow-card compact:gap-x-3 compact:py-2">
+      <div className="relative flex items-center gap-x-5 overflow-hidden rounded-card border border-line bg-surface px-4 py-2.5 shadow-card compact:gap-x-3 compact:py-2">
         <span className="flex items-center gap-1.5 whitespace-nowrap text-sm text-muted" title={`${location.origin}/call`}><Phone className="h-4 w-4" /> <span className="compact:hidden">call this phone</span> <b id="callUrl" className="text-ink">/call</b>
           <Button id="copyUrl" size="xs" variant="ghost" onClick={copy} aria-label="copy the call link"><Copy className="h-3.5 w-3.5" /><span className="compact:hidden">{copied || 'copy'}</span></Button></span>
         <span className="flex items-center gap-1.5 whitespace-nowrap text-sm text-muted" title={`open ${host}/guardian on a second phone: it plays the guardian Lemon asks at level 7`}><HeartHandshake className="h-4 w-4" /> <span className="compact:hidden">guardian</span> <a id="gdUrl" href="/guardian" target="_blank" rel="noopener" className="font-semibold text-ink underline-offset-2 hover:underline">/guardian</a>
@@ -110,8 +118,9 @@ export function ControlBar({ session, player }: { session: SessionModel; player:
           <Button id="end" size="sm" onClick={() => session.send({ op: 'end' })}><PhoneOff className="h-4 w-4" />end</Button>
           <Button id="scnBtn" size="sm" variant="primary" aria-expanded={panel === 'scenarios'} onClick={() => setPanel(panel === 'scenarios' ? '' : 'scenarios')}><Play className="h-4 w-4" fill="currentColor" />scenarios</Button>
           <Button id="reset" size="sm" onClick={reset} title="end any call and start again from level 1 (also unfreezes the demo card)"><RotateCcw className="h-4 w-4" />reset</Button>
-          <Button id="more" size="sm" variant="ghost" aria-expanded={panel === 'more'} onClick={() => setPanel(panel === 'more' ? '' : 'more')}><span className="compact:hidden">demo </span>controls<ChevronUp className={cn('h-4 w-4 transition-transform', panel === 'more' && 'rotate-180')} /></Button>
+          <Button id="more" size="sm" variant="ghost" aria-expanded={panel === 'more'} onClick={() => setPanel(panel === 'more' ? '' : 'more')}>settings<ChevronUp className={cn('h-4 w-4 transition-transform', panel === 'more' && 'rotate-180')} /></Button>
         </span>
+      </div>
       </div>
     </section>
   );

@@ -2,11 +2,12 @@
  * SessionModel: what Lemon knows about the current session, fed by the /ws/dashboard stream.
  *
  * Live signals (risk-model codes, call/device/payment state, registry result) switch behaviour
- * patterns on; the highest level with a pattern seen is the session's level (raised to 6 on a
- * held payment, 7 on a blocked one). The owner match is 97 minus the `own` of every pattern seen.
+ * patterns on. Each level collects the weight of its patterns seen; the session's level is the highest
+ * level whose evidence passes its threshold (LEVEL_THRESHOLD), raised to 6 on a held payment, 7 on a
+ * blocked one. The owner match is 97 minus the `own` of every pattern seen.
  * No DOM here: the UI subscribes to `change`, and the phone's prevention ladder to `level`.
  */
-import { LEVELS, OWNER_LOCK, PATTERNS } from '@/data/levels';
+import { LEVEL_THRESHOLD, LEVELS, OWNER_LOCK, PATTERNS } from '@/data/levels';
 import type { Pattern } from '@/data/types';
 import { Emitter } from './emitter';
 import { tierN } from './format';
@@ -66,6 +67,8 @@ export class SessionModel extends Emitter<SessionEvents> {
 
   // ---- what Lemon concluded
   level = 1;
+  /** summed weight of the patterns seen, per level (what the threshold chart shows) */
+  evidence: Record<number, number> = {};
   owner = 97;
   readonly seen = new Map<string, Seen>();
   readonly riskCodes = new Set<string>();
@@ -137,8 +140,11 @@ export class SessionModel extends Emitter<SessionEvents> {
         st.live = on;
       }
     }
+    const evidence: Record<number, number> = {};
+    for (const id of this.seen.keys()) { const p = PATTERN[id]; evidence[p.level] = (evidence[p.level] || 0) + p.w; }
+    this.evidence = evidence;
     let lv = 1;
-    for (const id of this.seen.keys()) lv = Math.max(lv, PATTERN[id].level);
+    for (const l of LEVELS) if (l.n > 1 && (evidence[l.n] || 0) >= LEVEL_THRESHOLD[l.n] - 1e-9) lv = Math.max(lv, l.n);
     if (tierN(this.maxTier) >= 3) lv = Math.max(lv, 6);
     if (tierN(this.maxTier) >= 4) lv = 7;
     if (lv > this.level && !replay) this.addFeed({ rel: this.relNow(ev), lv, text: `level ${lv} · ${LEVEL[lv].name}`, up: true });

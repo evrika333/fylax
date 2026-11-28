@@ -12,7 +12,7 @@ import { cn } from '@/ui/cn';
 import { curve, layoutMap, limitsFor, visibleSet, type Placed } from './layout';
 import { SOURCE_ICON } from './sourceIcon';
 
-const Heatmap3D = lazy(() => import('./Heatmap3D'));
+const Threshold3D = lazy(() => import('./Threshold3D'));
 
 const spring = { type: 'spring', stiffness: 170, damping: 24, mass: 0.9 } as const;
 
@@ -30,6 +30,9 @@ export function BehaviourMap({ session, mode }: { session: SessionModel; mode: '
   const [pos, setPos] = useState<Record<string, Placed>>({});
   const [pop, setPop] = useState(0);
   const reduce = useReducedMotion();
+  // load the 3D chart after the page has settled (the phone and the sockets connect first)
+  const [late, setLate] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setLate(true), 1500); return () => clearTimeout(t); }, []);
 
   const visible = visibleSet(seen, level, limitsFor(size.W, size.H));
   const hubOn = (n: number) => PATTERNS.some((p) => p.level === n && seen.has(p.id));
@@ -92,11 +95,15 @@ export function BehaviourMap({ session, mode }: { session: SessionModel; mode: '
 
   return (
     <div id="map" ref={box} data-size={size.H && (size.H < 340 || size.W < 640) ? 'sm' : 'md'} className="group/map relative min-h-[220px] flex-1 overflow-hidden">
-      {mode === '3d' ? (
-        <Suspense fallback={<div className="grid h-full place-items-center text-sm text-muted">loading the 3D heatmap…</div>}>
-          <Heatmap3D session={session} onPick={setPop} />
-        </Suspense>
-      ) : (
+      {/* the 3D chart stays mounted (hidden + paused in network view): unmounting its HTML labels throws */}
+      {!reduce && late && (
+        <div hidden={mode !== '3d'} className="absolute inset-0">
+          <Suspense fallback={<div className="grid h-full place-items-center text-sm text-muted">loading the 3D chart…</div>}>
+            <Threshold3D session={session} onPick={setPop} active={mode === '3d'} />
+          </Suspense>
+        </div>
+      )}
+      {mode !== '3d' && (
         <>
           <svg id="mapEdges" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
             {edges.map((e) => (

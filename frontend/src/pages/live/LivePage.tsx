@@ -24,7 +24,7 @@ export function LivePage() {
   useModel(session);
   const [landing, setLanding] = useState(isPhone);
   const reduce = useReducedMotion();
-  const [mode, setMode] = useState<'2d' | '3d'>('3d');   // the 3D heatmap by default; the network map on request
+  const [mode, setMode] = useState<'2d' | '3d'>('3d');   // the 3D threshold chart by default; the network map on request
 
   // the whole page darkens as the threat level rises (tokens in styles/app.css)
   useEffect(() => { document.documentElement.dataset.level = String(session.level); }, [session.level]);
@@ -43,13 +43,13 @@ export function LivePage() {
             <Card id="mapBox" className="flex min-h-0 flex-col">
               <CardHeader
                 title="Behaviour map"
-                note={mode === '3d' && !reduce ? 'levels across, sources in depth · columns grow and heat up as patterns fire · click a column for its level' : 'grows as things happen · dashed = likely next · click a level for all its patterns'}
+                note={mode === '3d' && !reduce ? 'each behaviour adds its weight to its level · a level is reached when its stack passes the ring · tiles = all 135 variables' : 'grows as things happen · dashed = likely next · click a level for all its patterns'}
                 right={!reduce && (
                   <span className="flex rounded-full bg-surface-2 p-0.5" role="group" aria-label="map view">
                     {(['3d', '2d'] as const).map((m) => (
                       <button key={m} type="button" data-mode={m} onClick={() => setMode(m)} aria-pressed={mode === m}
                         className={cn('flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold uppercase', mode === m ? 'bg-surface text-ink shadow-sm' : 'text-muted')}>
-                        {m === '2d' ? <Network className="h-3.5 w-3.5" /> : <Box className="h-3.5 w-3.5" />}{m === '3d' ? '3D heatmap' : 'network'}
+                        {m === '2d' ? <Network className="h-3.5 w-3.5" /> : <Box className="h-3.5 w-3.5" />}{m === '3d' ? '3D chart' : 'network'}
                       </button>
                     ))}
                   </span>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
-import { Landmark, Lock, MessageCircle, Phone as PhoneIcon } from 'lucide-react';
+import { Lock, MessageCircle, Phone as PhoneIcon } from 'lucide-react';
+import bocIcon from '@/assets/boc-app-icon.png';
 import { hhmm } from '@/core/format';
 import { LEVEL } from '@/core/session';
 import type { PhoneModel, Tone } from '@/core/phone/phoneModel';
@@ -24,7 +25,7 @@ import { RecentsScreen } from './screens/RecentsScreen';
 
 const NOTE_ICON = {
   lemon: <span className="grid h-full w-full place-items-center bg-white"><LemonMark className="h-8 w-8" /></span>,
-  bank: <span className="grid h-full w-full place-items-center bg-[#123a9c]"><Landmark className="h-5 w-5 text-white" /></span>,
+  bank: <img src={bocIcon} alt="" className="h-full w-full" />,
   call: <span className="grid h-full w-full place-items-center bg-[#34c759]"><PhoneIcon className="h-5 w-5 text-white" fill="white" strokeWidth={0} /></span>,
   msg: <span className="grid h-full w-full place-items-center bg-[#34c759]"><MessageCircle className="h-5 w-5 text-white" fill="white" strokeWidth={0} /></span>,
 };

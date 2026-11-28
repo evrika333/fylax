@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Image, Landmark, MessageCircle, Phone, MonitorSmartphone } from 'lucide-react';
+import { Image, MessageCircle, Phone, MonitorSmartphone } from 'lucide-react';
+import bocIcon from '@/assets/boc-app-icon.png';
 import { LemonMark } from '../Logo';
 import { cn } from '../cn';
 
@@ -8,7 +9,7 @@ export type AppKind = 'phone' | 'messages' | 'bank' | 'lemon' | 'photos' | 'remo
 const STYLE: Record<AppKind, { bg: string; icon: ReactNode }> = {
   phone: { bg: 'bg-[linear-gradient(180deg,#5cf777,#0abf32)]', icon: <Phone className="h-8 w-8 text-white" fill="white" strokeWidth={0} /> },
   messages: { bg: 'bg-[linear-gradient(180deg,#5cf777,#0abf32)]', icon: <MessageCircle className="h-8 w-8 text-white" fill="white" strokeWidth={0} /> },
-  bank: { bg: 'bg-[linear-gradient(160deg,#2b5bd7,#123a9c)]', icon: <Landmark className="h-8 w-8 text-white" strokeWidth={2.2} /> },
+  bank: { bg: 'bg-[#00677f] overflow-hidden', icon: <img src={bocIcon} alt="" className="h-full w-full" draggable={false} /> },
   lemon: { bg: 'bg-white', icon: <LemonMark className="h-11 w-11" /> },
   photos: { bg: 'bg-white', icon: <Image className="h-8 w-8 text-[#ff9f0a]" strokeWidth={2.2} /> },
   remote: { bg: 'bg-[linear-gradient(160deg,#ef4444,#991b1b)]', icon: <MonitorSmartphone className="h-8 w-8 text-white" strokeWidth={2.2} /> },

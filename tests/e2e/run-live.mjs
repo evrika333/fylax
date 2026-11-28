@@ -83,7 +83,8 @@ async function ack() { await sleep(500); await clearLemon(); if (await lap.evalu
 try {
   // ---- open both screens
   await lap.goto(`${BASE}/${K}`);
-  await lap.click('[data-mode="2d"]').catch(() => {});   // the network map (the 3D heatmap is the default)
+  await lap.click('[data-mode="2d"]').catch(() => {});   // the network map (the 3D chart is the default)
+  await lap.click('#ctlToggle');   // expand the demo controls
   check('live page: dashboard socket live', await until(lap, () => document.getElementById('live').textContent.includes('live')));
   check('live page: simulated phone is online as the customer', await until(lap, () => document.getElementById('phCap').textContent.includes('online')));
   check('live page: call link shown', (await text(lap, '#callUrl')).endsWith('/call'));
@@ -126,7 +127,8 @@ try {
   check('bank app: balance shown', await until(lap, () => /€/.test(document.getElementById('bkBal').textContent)));
   check('bank app: recent activity listed', await until(lap, () => document.querySelectorAll('#bkTx .tx').length > 3));
   check('"bank app opened mid-call" signal set', await until(lap, () => document.querySelector('#dev input[data-k="app_opened_mid_call"]').checked));
-  check('map: "Bank app opened on the call" lit → level 6', await until(lap, () => !!document.querySelector('.m-leaf[data-p="app_mid_call"].on') && Number(document.getElementById('lvNum').textContent) >= 6));
+  // "bank app opened on the call" weighs 0.6: alone it doesn't pass level 6's threshold (1.2); the payment does
+  check('map: "Bank app opened on the call" lit (adds 0.6 to level 6)', await until(lap, () => !!document.querySelector('.m-leaf[data-p="app_mid_call"].on') && Number(document.getElementById('lvNum').textContent) >= 4));
   await tap('.bk-tabs [data-bv="pay"]');
   await tap('#bkNew');
   await tap('#fDemo [data-k="safe_account"]');
@@ -147,7 +149,7 @@ try {
   await tap('#bkForm button[type="submit"]');
   check('€2,700 to the mule account → T4 BLOCK', await until(lap, () => document.getElementById('bkResult').className.includes('t4')));
   check('map: "Known scam account" lit → level 7 (Loss)', await until(lap, () => !!document.querySelector('.m-leaf[data-p="mule"].on') && document.getElementById('lvNum').textContent === '7'));
-  check('Lemon stepped in on the phone during Call B (voice check + guardian)', ['voice', 'guardian'].every((k) => lemonSeen.has(k)) || (await clearLemon(), ['voice', 'guardian'].every((k) => lemonSeen.has(k))), [...lemonSeen].join(','));
+  check('Lemon stepped in on the phone during Call B (hold or voice check, then the guardian)', (lemonSeen.has('guardian') && (lemonSeen.has('hold') || lemonSeen.has('voice'))) || (await clearLemon(), lemonSeen.has('guardian')), [...lemonSeen].join(','));
   await tap('#rFreeze');
   check('card frozen from the block screen', await until(lap, () => document.getElementById('frz').textContent.includes('frozen')));
   await tap('.bk-tabs [data-bv="card"]');

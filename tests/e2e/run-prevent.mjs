@@ -34,6 +34,7 @@ const pbtn = (txt) => lap.locator('#phLemon .pl-btns button', { hasText: txt });
 
 try {
   await lap.goto(`${BASE}/`);
+  await lap.click('#ctlToggle');   // expand the demo controls
   check('laptop: phone online', await until(lap, () => document.getElementById('phCap').textContent.includes('online')));
   lap.on('dialog', (d) => d.accept());
   await lap.click('#reset'); await sleep(1200);   // start from a blank state (a previous run may have left one)
