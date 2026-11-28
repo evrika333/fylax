@@ -84,7 +84,6 @@ try {
   await gd.click('#block');
   check('guardian blocks → phone shows "blocked"', await until(lap, () => document.getElementById('phLemon').classList.contains('r-block')));
   check('guardian page: done (blocked)', await until(gd, () => !document.getElementById('done').hidden && document.getElementById('done').classList.contains('bad')));
-  check('row: guardian blocked', await until(lap, () => /blocked \+ froze the card/.test(document.getElementById('feed').textContent)));
   check('card frozen by the guardian', await until(lap, async () => (await (await fetch('/api/account')).json()).card_frozen, 5000));
   await shot('5-blocked');
   await pbtn('ok').click();

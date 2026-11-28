@@ -106,7 +106,6 @@ try {
   check('map: "Bank is NOT calling" lit (registry)', await until(lap, lit, 8000, 'not_bank'));
   check('level 3 (Impersonation) or higher once the bank says it is not calling', await until(lap, () => Number(document.getElementById('lvNum').textContent) >= 3));
   check('ladder marks the current level', await lap.evaluate(() => document.querySelectorAll('#ladder li.current').length === 1));
-  check('what-to-do list offers "hang up"', await until(lap, () => !!document.querySelector('#actions [data-do="hangup"]')));
   const stt = await (await fetch(`${BASE}/healthz`)).json().catch(() => ({}));
   if (stt.stt) check('caller line shown under the map (speech models on)', await until(lap, () => !document.getElementById('said').hidden && document.getElementById('said').textContent.length > 8, 25000));
   if (stt.stt) check('a caller-content pattern lit from speech (code / safe account / urgency / story)', await until(lap, () => ['otp', 'safe_account', 'urgency', 'pretext', 'bank_claim', 'secrecy'].some((id) => document.querySelector(`.m-leaf[data-p="${id}"].on`)), 25000));
@@ -147,7 +146,6 @@ try {
   await tap('#bkForm button[type="submit"]');
   check('€2,700 to the mule account → T4 BLOCK', await until(lap, () => document.getElementById('bkResult').className.includes('t4')));
   check('map: "Known scam account" lit → level 7 (Loss)', await until(lap, () => !!document.querySelector('.m-leaf[data-p="mule"].on') && document.getElementById('lvNum').textContent === '7'));
-  check('level 7 actions: freeze card first', await until(lap, () => document.querySelector('#actions .act.top [data-do]')?.dataset.do === 'freeze'));
   check('Lemon stepped in on the phone during Call B (voice check + guardian)', ['voice', 'guardian'].every((k) => lemonSeen.has(k)) || (await clearLemon(), ['voice', 'guardian'].every((k) => lemonSeen.has(k))), [...lemonSeen].join(','));
   await tap('#rFreeze');
   check('card frozen from the block screen', await until(lap, () => document.getElementById('frz').textContent.includes('frozen')));
@@ -188,11 +186,11 @@ try {
   check('uninstall from the phone turns the signal off', await until(lap, () => !document.querySelector('#dev input[data-k="remote_app"]').checked));
   check('map: "Remote control active" seen, now resolved', await until(lap, resolved, 8000, 'remote_on'));
 
-  // ---- hang up with the "what to do now" button on the Lemon side → the phone hangs up → wipe
+  // ---- hang up on the phone → wipe
   await shot('7b-level7');
-  await lap.click('#actions [data-do="hangup"]');
+  if (await lap.evaluate(isVisible, '#phPill')) await tap('#phPill');
+  await tap('#clHang');
   check('caller device sees the call end', await until(dev, () => document.getElementById('callerHint').textContent.includes('ended')));
-  check('the action is marked done', await until(lap, () => !!document.querySelector('#actions .act.done [data-do="hangup"]')));
   check('wipe notice', await until(lap, isVisible, 8000, '#wipe'));
   check('caller quotes dropped from the map after the wipe', await until(lap, () => [...document.querySelectorAll('.m-leaf .mq')].every((q) => !q.textContent)));
   check('phone back on the home screen', await until(lap, () => document.querySelector('.app.home').classList.contains('on')));

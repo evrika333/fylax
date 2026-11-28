@@ -3,7 +3,6 @@ import { Box, Network } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { session, player, phone } from '@/stores/live';
 import { useModel } from '@/stores/useModel';
-import { ActionsCard } from '@/features/live/ActionsCard';
 import { CallerSaid } from '@/features/live/CallerSaid';
 import { ControlBar } from '@/features/live/ControlBar';
 import { LevelHero } from '@/features/live/LevelHero';
@@ -40,7 +39,7 @@ export function LivePage() {
         <PhoneColumn />
         <section id="dash" className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-3 compact:gap-2">
           <LevelHero session={session} />
-          <div className="grid min-h-0 grid-cols-[minmax(0,1fr)_minmax(300px,30%)] gap-3 compact:gap-2">
+          <div className="grid min-h-0">
             <Card id="mapBox" className="flex min-h-0 flex-col">
               <CardHeader
                 title="Behaviour map"
@@ -61,7 +60,6 @@ export function LivePage() {
               <BehaviourMap session={session} mode={reduce ? '2d' : mode} />
               <CallerSaid session={session} />
             </Card>
-            <ActionsCard session={session} />
           </div>
         </section>
       </main>
