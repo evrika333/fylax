@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { eur, hhmm } from '@/core/format';
 import type { Payment } from '@/core/protocol';
 import type { SessionModel } from '@/core/session';
+import type { SnatchView } from '@/core/snatch/snatchModel';
 import { useModel } from '@/stores/useModel';
 import { Card, CardHeader } from '@/ui/Card';
 import { cn } from '@/ui/cn';
@@ -20,7 +21,14 @@ export function BankView({ session }: { session: SessionModel }) {
   useModel(session);
   const [open, setOpen] = useState<string | null>(null);
   const [seenAt] = useState(() => new Map<string, string>());
-  const pays = Object.values(session.payments);
+  // payments made on a real phone (/snatch) reach the bank too: it sees them as plain transfers, sent
+  const [phonePays, setPhonePays] = useState<Payment[]>([]);
+  useEffect(() => session.on('mirror', (st) => {
+    const ps = (st as SnatchView).payments || [];
+    setPhonePays((cur) => (cur.length === ps.length ? cur : ps.map((p) => ({ ...p, tier: 'T0', status: 'completed', score: 0 }))));
+  }), [session]);
+  useEffect(() => session.on('reset', () => setPhonePays([])), [session]);
+  const pays = [...Object.values(session.payments), ...phonePays];
   for (const p of pays) if (!seenAt.has(p.id)) seenAt.set(p.id, hhmm());
   return (
     <Card id="bankView" className="flex min-h-0 flex-col">

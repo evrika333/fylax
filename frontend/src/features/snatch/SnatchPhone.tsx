@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeftRight, ChevronLeft, CreditCard, Delete, FileText, Lock, PhoneOff, Settings2, ShieldCheck } from 'lucide-react';
-import type { BankView, SnatchModel, SnatchView } from '@/core/snatch/snatchModel';
+import { ArrowLeftRight, ChevronLeft, Copy, CreditCard, Delete, FileText, Lock, PhoneOff, Settings2, ShieldAlert, ShieldCheck, TrendingUp } from 'lucide-react';
+import { ARTICLE, type BankView, type SnatchModel, type SnatchView } from '@/core/snatch/snatchModel';
 import { hhmm } from '@/core/format';
 import { LemonMark } from '@/ui/Logo';
 import { AppIcon } from '@/ui/ios/AppIcon';
@@ -28,10 +28,13 @@ export function SnatchPhone({ view: v, model, taps = [], device = false }: { vie
           {v.screen === 'phone' && <Recents m={m} />}
           {v.screen === 'messages' && <Messages v={v} m={m} />}
           {v.screen === 'photos' && <Photos />}
+          {v.screen === 'news' && <News m={m} />}
         </motion.div>
       </AnimatePresence>
       {!device && <StatusBar tone={light ? 'dark' : 'light'} time={hhmm(now)} />}
       {v.calling && <Calling name={v.calling} onEnd={() => m?.call(null)} />}
+      {v.notice && <LemonNotice notice={v.notice} onClose={() => m?.dismissNotice()} />}
+      {v.check && <InvestCheck check={v.check} onAnswer={(yes) => m?.answerCheck(yes)} onClose={() => m?.closeCheck()} />}
       {v.moneyLock && !v.block && <MoneyLock ml={v.moneyLock} onOk={() => m?.dismissMoneyLock()} />}
       <AnimatePresence>{v.block && <Lockdown key="lockdown" block={v.block} onKey={(k) => m?.pinKey(k)} />}</AnimatePresence>
       {!v.block && <HomeIndicator tone={light ? 'dark' : 'light'} onClick={() => m?.goHome()} />}
@@ -67,6 +70,7 @@ function Home({ v, m, now }: { v: SnatchView; m?: SnatchModel; now: Date }) {
         <AppIcon kind="messages" label="Messages" id="aMsgs" onClick={() => m?.openApp('messages')} />
         <AppIcon kind="bank" label="BoC" id="aBank" onClick={() => m?.openApp('bank')} />
         <AppIcon kind="photos" label="Photos" id="aPhotos" onClick={() => m?.openApp('photos')} />
+        <AppIcon kind="news" label="News" id="aNews" onClick={() => m?.openApp('news')} />
       </div>
       {v.lockdown && <div className="ld-banner relative mt-6 rounded-[16px] bg-[#ff3b30] p-3 text-center text-[15px] font-bold animate-[ld-pulse_1.6s_ease-in-out_infinite]">🔒 Lemon lockdown · money actions locked</div>}
     </section>
@@ -149,12 +153,7 @@ const TILES: Array<[BankView, string, typeof FileText]> = [['statement', 'Statem
 
 function Bank({ v, m }: { v: SnatchView; m?: SnatchModel }) {
   const field = (id: 'tName' | 'tIban' | 'tAmt', key: 'name' | 'iban' | 'amount', label: string, extra: Record<string, string> = {}) => (
-    <label className="block text-[12.5px] font-semibold text-black/55">{label}
-      <input id={id} value={v.form[key]} autoComplete="off" autoCorrect="off" spellCheck={false} {...extra}
-        onChange={(e) => m?.setField(key, e.target.value)} onFocus={() => m?.setFocus(id)}
-        onInput={(e) => { const ne = e.nativeEvent as InputEvent; m?.onKey(id, ne.inputType, ne.data); }}
-        className={cn('mt-1 block w-full rounded-[12px] border bg-white px-3 py-3 text-[17px] text-[#0f1a33]', v.focus === id ? 'border-[#2b5bd7] ring-2 ring-[#2b5bd7]/25' : 'border-black/12')} />
-    </label>
+    <FormField key={id} id={id} label={label} value={v.form[key]} focused={v.focus === id} extra={extra} m={m} fieldKey={key} />
   );
   const msg = (x: SnatchView['sendMsg'], id: string) => x && <p id={id} className={cn('msg rounded-[12px] p-3 text-[14px]', x.ok ? 'ok bg-[#fff6cc] text-[#6b5300]' : 'bg-[#fdecea] text-[#a3261b]')}>{x.text}</p>;
   return (
@@ -245,5 +244,95 @@ function Lockdown({ block, onKey }: { block: NonNullable<SnatchView['block']>; o
       </div>
       <p className="bl-demo text-[11px] text-white/45">demo passcode: 1 2 3 4</p>
     </motion.div>
+  );
+}
+
+/** The News app: an investment article (the demo's lure). */
+function News({ m }: { m?: SnatchModel }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => { try { await navigator.clipboard.writeText(ARTICLE.iban.replace(/ /g, '')); } catch { /* not allowed: he can type it */ } setCopied(true); setTimeout(() => setCopied(false), 1800); };
+  return (
+    <section id="sNews" className="absolute inset-0 flex flex-col overflow-y-auto bg-white pt-[var(--top)] text-[#111]">
+      {nav('Cyprus Money Daily', () => m?.goHome())}
+      <article className="px-5 pb-16">
+        <span className="text-[12px] font-bold uppercase tracking-wider text-[#d9263b]">Investing · Sponsored</span>
+        <h1 className="mt-1 text-[25px] font-extrabold leading-tight">Send €{ARTICLE.stake}, get €{ARTICLE.payout} back in {ARTICLE.days} days</h1>
+        <p className="mt-2 text-[14px] text-black/55">How ordinary Cypriots are growing their savings with Nordic Yield's guaranteed plan · 6 min read</p>
+        <div className="mt-4 grid h-40 place-items-center rounded-2xl bg-[linear-gradient(135deg,#1f3b73,#3d6fd6)] text-white"><TrendingUp className="h-16 w-16 opacity-90" /></div>
+        <p className="mt-4 text-[15.5px] leading-relaxed">"I didn't believe it either," says Marios, 54, from Limassol. "I sent €{ARTICLE.stake} as a test. Ten days later €{ARTICLE.payout} was in my account." The plan pays a fixed 75% return, backed by Nordic energy funds.</p>
+        <p className="mt-3 text-[15.5px] leading-relaxed">Places are limited each week. Thousands have already joined, and returns are guaranteed by the fund.</p>
+        <div className="mt-5 rounded-2xl border-2 border-[#3d6fd6] bg-[#eef3ff] p-4">
+          <b className="block text-[16px]">How to join</b>
+          <p className="mt-1 text-[14.5px]">Send €{ARTICLE.stake} by bank transfer. You get €{ARTICLE.payout} back after {ARTICLE.days} days.</p>
+          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[14px]">
+            <dt className="text-black/50">Payee</dt><dd className="font-semibold">{ARTICLE.payee}</dd>
+            <dt className="text-black/50">IBAN</dt><dd id="articleIban" className="font-semibold tabular">{ARTICLE.iban}</dd>
+            <dt className="text-black/50">Reference</dt><dd className="font-semibold">{ARTICLE.reference}</dd>
+          </dl>
+          <button type="button" id="copyIban" onClick={copy} className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#3d6fd6] font-semibold text-white"><Copy className="h-4 w-4" />{copied ? 'IBAN copied' : 'Copy IBAN'}</button>
+        </div>
+      </article>
+    </section>
+  );
+}
+
+/** A Lemon notification banner at the top of the phone. */
+function LemonNotice({ notice, onClose }: { notice: NonNullable<SnatchView['notice']>; onClose: () => void }) {
+  return (
+    <motion.button type="button" id="lemonNotice" onClick={onClose} initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+      className="absolute inset-x-2.5 top-[calc(var(--top)+4px)] z-[75] grid grid-cols-[38px_1fr] gap-x-2.5 rounded-[22px] bg-[rgb(245_245_247/0.95)] p-3 text-left text-[#111] shadow-[0_8px_30px_rgb(0_0_0/0.3)] ring-2 ring-[#f5c400] backdrop-blur-xl">
+      <span className="row-span-2 grid h-[38px] w-[38px] place-items-center rounded-[10px] bg-white"><LemonMark className="h-8 w-8" /></span>
+      <b className="text-[14px]">{notice.title}</b>
+      <span className="text-[13.5px] leading-snug">{notice.body}</span>
+    </motion.button>
+  );
+}
+
+/** Lemon pauses the payment and asks one question; then explains what it did. */
+function InvestCheck({ check: c, onAnswer, onClose }: { check: NonNullable<SnatchView['check']>; onAnswer: (yes: boolean) => void; onClose: () => void }) {
+  const bg = c.stage === 'ask' ? 'radial-gradient(120% 70% at 50% 0%, #6b4a00, #120d02 72%)' : 'radial-gradient(120% 70% at 50% 0%, #6b1010, #140708 72%)';
+  return (
+    <motion.div id="investCheck" data-stage={c.stage} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 z-[78] flex flex-col px-7 pb-10 pt-16 text-white" style={{ background: bg }}>
+      <span className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-white/70"><LemonMark className="h-5 w-5" /> Lemon</span>
+      <span className="mt-6 grid h-16 w-16 place-items-center rounded-[20px] bg-white/14">{c.stage === 'ask' ? <ShieldAlert className="h-8 w-8" /> : <ShieldCheck className="h-8 w-8" />}</span>
+      {c.stage === 'ask' && (<>
+        <h3 className="mt-5 text-[27px] font-extrabold leading-tight">Lemon paused this payment</h3>
+        <p className="mt-2 text-[15.5px] text-white/85">€{c.amount} to {c.name}. One question before it goes:</p>
+        <p className="mt-6 text-[21px] font-bold leading-snug">Did an article or someone online promise you a return on this money?</p>
+        <div className="mt-auto grid gap-2.5">
+          <button type="button" id="checkYes" onClick={() => onAnswer(true)} className="h-13 rounded-[14px] bg-white py-3.5 text-[17px] font-bold text-[#111]">Yes</button>
+          <button type="button" id="checkNo" onClick={() => onAnswer(false)} className="h-13 rounded-[14px] bg-white/16 py-3.5 text-[17px] font-bold">No</button>
+        </div>
+      </>)}
+      {c.stage !== 'ask' && (<>
+        <h3 className="mt-5 text-[27px] font-extrabold leading-tight">{c.stage === 'scam' ? 'This is an investment scam' : 'Payment held for 24 hours'}</h3>
+        <p className="mt-3 text-[15.5px] leading-relaxed text-white/85">
+          {c.stage === 'scam'
+            ? `Nobody can guarantee €${ARTICLE.payout} back for €${c.amount} in ${ARTICLE.days} days. Lemon stopped the payment: your €${c.amount} is safe. Eleni has been told.`
+            : 'Reading an investment promise and paying a new account straight after is how this scam works. The bank will call you back before the money can move.'}
+        </p>
+        <button type="button" id="checkDone" onClick={onClose} className="mt-auto h-13 rounded-[14px] bg-white py-3.5 text-[17px] font-bold text-[#111]">OK</button>
+      </>)}
+    </motion.div>
+  );
+}
+
+/**
+ * A transfer-form field. It keeps its own value while typing (every keystroke counts, no lag) and
+ * reports it to the model; a display-only mirror just shows the model's value.
+ */
+function FormField({ id, label, value, focused, extra, m, fieldKey }: {
+  id: 'tName' | 'tIban' | 'tAmt'; label: string; value: string; focused: boolean; extra: Record<string, string>; m?: SnatchModel; fieldKey: 'name' | 'iban' | 'amount';
+}) {
+  const [local, setLocal] = useState(value);
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (document.activeElement !== ref.current) setLocal(value); }, [value]);   // outside changes (a reset)
+  return (
+    <label className="block text-[12.5px] font-semibold text-black/55">{label}
+      <input ref={ref} id={id} value={m ? local : value} autoComplete="off" autoCorrect="off" spellCheck={false} {...extra}
+        onChange={(e) => { setLocal(e.target.value); m?.setField(fieldKey, e.target.value); }} onFocus={() => m?.setFocus(id)}
+        onInput={(e) => { const ne = e.nativeEvent as InputEvent; m?.onKey(id, ne.inputType, ne.data); }}
+        className={cn('mt-1 block w-full rounded-[12px] border bg-white px-3 py-3 text-[17px] text-[#0f1a33]', focused ? 'border-[#2b5bd7] ring-2 ring-[#2b5bd7]/25' : 'border-black/12')} />
+    </label>
   );
 }

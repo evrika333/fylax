@@ -139,7 +139,7 @@ export function LemonView({ session, player }: { session: SessionModel; player: 
       <div id="events" className="mx-4 mt-2 mb-3 flex min-h-8 flex-wrap gap-1.5 overflow-hidden" style={{ maxHeight: '4.6rem' }}>
         <AnimatePresence initial={false}>
           {seen.map((p) => (
-            <motion.span key={p.id} data-p={p.id} layout initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
+            <motion.span key={p.id} data-p={p.id} initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
               className="ev inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold text-ink"
               style={{ borderColor: LV_HEX[p.level - 1], background: `color-mix(in srgb, ${LV_HEX[p.level - 1]} 12%, transparent)` }}
               title={`${p.hint} · level ${p.level} · w ${p.w > 0 ? '+' : ''}${p.w.toFixed(1)}`}>

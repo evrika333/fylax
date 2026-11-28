@@ -34,7 +34,7 @@ export class PreventionLadder {
     phone.on('callEnded', () => this.onCallEnded());
   }
 
-  private get acting(): boolean { return this.phone.started && this.phone.online; }
+  private get acting(): boolean { return this.phone.started && this.phone.online && !this.phone.mirroring; }
 
   private report(step: PreventStepId, status: PreventStatus, note: string): void {
     this.status[step] = { status, note };

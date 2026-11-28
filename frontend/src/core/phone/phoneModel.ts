@@ -68,6 +68,8 @@ export class PhoneModel extends Emitter<PhoneEvents> {
   private take = false;
   started = false;
   online = false;
+  /** a real phone (/snatch) is mirrored in the frame: this simulated phone stays quiet meanwhile */
+  mirroring = false;
   /** another screen holds the customer phone */
   busy: string | null = null;
 

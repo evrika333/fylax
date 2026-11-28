@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import { Image, MessageCircle, Phone, MonitorSmartphone } from 'lucide-react';
+import { Image, MessageCircle, Newspaper, Phone, MonitorSmartphone } from 'lucide-react';
 import bocIcon from '@/assets/boc-app-icon.png';
 import { LemonMark } from '../Logo';
 import { cn } from '../cn';
 
-export type AppKind = 'phone' | 'messages' | 'bank' | 'lemon' | 'photos' | 'remote';
+export type AppKind = 'phone' | 'messages' | 'bank' | 'lemon' | 'photos' | 'remote' | 'news';
 
 const STYLE: Record<AppKind, { bg: string; icon: ReactNode }> = {
   phone: { bg: 'bg-[linear-gradient(180deg,#ffe14d,#f0b400)]', icon: <Phone className="h-8 w-8 text-white" fill="white" strokeWidth={0} /> },
@@ -12,6 +12,7 @@ const STYLE: Record<AppKind, { bg: string; icon: ReactNode }> = {
   bank: { bg: 'bg-[#00677f] overflow-hidden', icon: <img src={bocIcon} alt="" className="h-full w-full" draggable={false} /> },
   lemon: { bg: 'bg-white', icon: <LemonMark className="h-11 w-11" /> },
   photos: { bg: 'bg-white', icon: <Image className="h-8 w-8 text-[#ff9f0a]" strokeWidth={2.2} /> },
+  news: { bg: 'bg-[linear-gradient(160deg,#ff5a5f,#d9263b)]', icon: <Newspaper className="h-8 w-8 text-white" strokeWidth={2.2} /> },
   remote: { bg: 'bg-[linear-gradient(160deg,#ef4444,#991b1b)]', icon: <MonitorSmartphone className="h-8 w-8 text-white" strokeWidth={2.2} /> },
 };
 

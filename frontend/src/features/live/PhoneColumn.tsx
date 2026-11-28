@@ -24,6 +24,7 @@ export function PhoneColumn() {
     setTimeout(() => setTaps((t) => t.filter((z) => z.id !== id)), 700);
   }), []);
   useEffect(() => session.on('reset', () => setMirror(null)), []);
+  useEffect(() => { phone.mirroring = !!mirror; }, [mirror]);   // the hidden simulated phone stays quiet while a real phone is shown
   useEffect(() => {
     const t = setInterval(() => { if (last.current && Date.now() - last.current > MIRROR_TIMEOUT_MS) { last.current = 0; setMirror(null); } }, 1000);
     return () => clearInterval(t);
