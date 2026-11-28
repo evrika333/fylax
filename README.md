@@ -107,7 +107,7 @@ Needs Python 3.12+ and Node 22+.
 ```bash
 git clone https://github.com/evrika333/fylax.git && cd fylax
 python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-dev.txt   # dev = pytest + ruff
 cp .env.example .env            # every variable is optional
 (cd frontend && npm ci && npm run build)
 FYLAX_STT=0 BOC_MODE=mock FYLAX_OPEN=1 uvicorn app.main:app --port 3300 --no-access-log
@@ -122,18 +122,21 @@ Then open http://127.0.0.1:3300/ (laptop view) and http://127.0.0.1:3300/snatch 
 ## Tests
 
 ```bash
-python -m pytest -q tests/       # 54 unit tests: fusion and hard rules, scam cues, SME batch
+python -m pytest -q tests/                 # 111 backend unit tests: fusion + hard rules, cues, ledger/IBAN, API guards, SME
+ruff check app tests                       # Python lint
+(cd frontend && npm run check)             # TypeScript typecheck + oxlint + 33 Vitest unit tests (levels, detector, session)
 ```
 
 End-to-end tests drive headless Chromium with Playwright (`tests/e2e/`). They make demo payments, so **run them against a local copy, never the live demo**:
 
 ```bash
+# start a copy on port 3301 first (the run command above with --port 3301)
 cd tests/e2e && npm ci && npx playwright-core install chromium
-FYLAX_URL=http://127.0.0.1:3300 node run-invest.mjs    # the lemon-grove story, level by level
-FYLAX_URL=http://127.0.0.1:3300 node run-snatch.mjs    # stolen phone with synthetic sensor events
-FYLAX_URL=http://127.0.0.1:3300 node run-prevent.mjs   # call ladder: hold, voice check, guardian
-FYLAX_URL=http://127.0.0.1:3300 node chk-patterns.mjs  # scenarios play to level 7
-FYLAX_URL=http://127.0.0.1:3300 node run-sme.mjs       # SME batch on the dashboard
+FYLAX_URL=http://127.0.0.1:3301 node run-invest.mjs    # the lemon-grove story, level by level
+FYLAX_URL=http://127.0.0.1:3301 node run-snatch.mjs    # stolen phone with synthetic sensor events
+FYLAX_URL=http://127.0.0.1:3301 node run-prevent.mjs   # call ladder: hold, voice check, guardian
+FYLAX_URL=http://127.0.0.1:3301 node chk-patterns.mjs  # scenarios play to level 7
+FYLAX_URL=http://127.0.0.1:3301 node run-sme.mjs       # SME batch on the dashboard
 ```
 
 `run-call.mjs` and `run-live.mjs` need the speech models and the synthetic call clips (`bench/make_clips.py`, Piper TTS). What each test checks: **[docs/testing.md](docs/testing.md)**.

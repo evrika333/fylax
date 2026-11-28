@@ -3,7 +3,7 @@
 ## Unit tests (Python)
 
 ```bash
-python -m pytest -q tests/        # 54 tests, a few seconds, no network, no speech models
+python -m pytest -q tests/        # 111 tests, a few seconds, no network, no speech models
 ```
 
 | File | What it checks |
