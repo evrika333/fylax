@@ -5,7 +5,6 @@ import { useModel } from '@/stores/useModel';
 import { PhoneScreen } from '@/features/phone/PhoneSimulator';
 import { SnatchPhone } from '@/features/snatch/SnatchPhone';
 import { FitPhone, PhoneFrame } from '@/ui/PhoneFrame';
-import { Badge } from '@/ui/Badge';
 
 const MIRROR_TIMEOUT_MS = 8000;   // the snatch phone sends a heartbeat every 2 s
 
@@ -37,12 +36,14 @@ export function PhoneColumn() {
 
   return (
     <section id="phoneCol" className="relative flex min-h-0 flex-col items-center gap-3 py-2">
-      <FitPhone className="relative min-h-0 w-full flex-1">
-        <PhoneFrame id="phone" data-tier={phone.frameTier()} level={session.level} shakeKey={shake}>
+      {/* a real phone is mirrored: a red live dot beside the frame, never over the screen */}
+      {mirror && <span className="mir-tag absolute right-2 top-2 z-10 flex items-center gap-2 rounded-full bg-[#c62828] px-3 py-1.5 text-sm font-bold text-white"><i className="h-2.5 w-2.5 animate-pulse rounded-full bg-white" />LIVE</span>}
+      {/* the phone is the hero on the board: as big as the column allows, no tilt */}
+      <FitPhone className="relative min-h-0 w-full flex-1" maxScale={1.35}>
+        <PhoneFrame id="phone" data-tier={phone.frameTier()} level={session.level} shakeKey={shake} tilt={false}>
           {mirror ? (
             <div className="mir-in absolute inset-0">
               <SnatchPhone view={mirror} taps={taps} />
-              <span className="mir-tag absolute left-1/2 top-[54px] z-[70] -translate-x-1/2 animate-pulse"><Badge tone="danger" className="bg-[#c62828] text-white">● live · your real phone</Badge></span>
             </div>
           ) : <PhoneScreen phone={phone} ladder={ladder} />}
         </PhoneFrame>

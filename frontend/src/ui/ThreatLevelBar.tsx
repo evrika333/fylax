@@ -40,7 +40,10 @@ export function ThreatLevelBar({ level, onSelect, size = 'md' }: { level: number
               {state === 'current' && (
                 <motion.span layoutId="level-current" className="absolute inset-0 bg-[var(--c)]" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />
               )}
-              <span className={cn('relative font-extrabold tabular', lg ? 'text-5xl leading-none compact:text-4xl' : 'text-sm', state === 'current' ? 'text-[var(--fg)]' : 'text-ink')}>{l.n}</span>
+              {/* the new level's number pops when it's reached (a cue that reads from far away) */}
+              <motion.span key={state === 'current' ? `cur-${level}` : 'n'} initial={state === 'current' ? { scale: 1.7 } : false} animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 12 }}
+                className={cn('relative font-extrabold tabular', lg ? 'text-6xl leading-none compact:text-5xl' : 'text-sm', state === 'current' ? 'text-[var(--fg)]' : 'text-ink')}>{l.n}</motion.span>
               <span className="sr-only">{l.name}</span>
             </button>
           </li>

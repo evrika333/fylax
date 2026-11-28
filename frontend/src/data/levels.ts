@@ -171,6 +171,15 @@ export const PATTERNS: Pattern[] = [
     "wFrom": "level"
   },
   {
+    "id": "ignores_warning",
+    "level": 7,
+    "src": "payment",
+    "label": "Sends anyway after Lemon's warnings",
+    "hint": "presses Send on a payment Lemon warned about (tip, question, \"please don't send\"): stopped on behaviour alone",
+    "w": 1.2,
+    "wFrom": "level"
+  },
+  {
     "id": "confirms_article",
     "level": 6,
     "src": "app",

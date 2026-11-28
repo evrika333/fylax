@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { UserRound } from 'lucide-react';
 import { OWNER_LOCK } from '@/data/levels';
 import type { SessionModel } from '@/core/session';
 import { useModel } from '@/stores/useModel';
@@ -20,17 +21,18 @@ export function LevelHero({ session }: { session: SessionModel }) {
         <ThreatLevelBar level={session.level} size="lg" />
         <div className="flex flex-col gap-2">
           <div id="owner" className="rounded-2xl bg-surface-2 px-4 py-3 compact:py-2" title="How normal the customer's behaviour looks right now: every suspicious behaviour lowers it by its weight, and so does a phone that isn't in the owner's hands.">
-            <div className="flex items-baseline justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted">normal behaviour</span>
-              <b className="text-2xl font-black tabular" style={{ color: oc }}>{own}%</b>
+            <div className="flex items-center justify-between gap-3">
+              <UserRound className="h-10 w-10 shrink-0 compact:h-8 compact:w-8" strokeWidth={2.4} style={{ color: oc }} />
+              <span className="sr-only">normal behaviour</span>
+              <b className="text-5xl leading-none font-black tabular compact:text-4xl" style={{ color: oc }}>{own}%</b>
             </div>
-            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-line">
+            <div className="mt-2.5 h-3 overflow-hidden rounded-full bg-line">
               <motion.i className="block h-full rounded-full" animate={{ width: `${own}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} style={{ background: oc }} />
             </div>
-            <span className={cn('mt-1 block text-sm font-semibold', own < OWNER_LOCK ? 'text-level-ink' : 'text-muted')}>{own >= 75 ? 'as usual' : own >= OWNER_LOCK ? 'unusual behaviour' : 'not normal behaviour'}</span>
+            <span className={cn('sr-only', own < OWNER_LOCK ? 'text-level-ink' : 'text-muted')}>{own >= 75 ? 'as usual' : own >= OWNER_LOCK ? 'unusual behaviour' : 'not normal behaviour'}</span>
           </div>
           {session.risk && (
-            <div id="bankRisk" className="px-1 text-sm text-muted" title="the bank's own risk model (details in the bank view)">
+            <div id="bankRisk" className="sr-only" title="the bank's own risk model (details in the bank view)">
               <b className="text-ink tabular">bank risk {session.risk.score.toFixed(2)} · {session.risk.tier}</b> · {TIER_NAME[session.risk.tier]}
             </div>
           )}

@@ -470,15 +470,20 @@ export class SnatchModel extends Emitter<SnatchEvents> {
 
   /** "send anyway": Lemon checks the recipient with the banks' shared scam-account API, and blocks */
   private async apiCheck(amount: number, name: string, iban: string): Promise<void> {
-    this.pattern('new_payee', `He sends €${amount} to "${name}" anyway: a new payee he has never paid. The bank alone would let it through.`, INVEST_SCENARIO);
+    const warned = this.sent.has('lure_to_payment') || this.sent.has('iban_from_article');
+    this.pattern('new_payee', `He sends €${amount} to "${name}": a new payee he has never paid. The bank alone would let it through.`, INVEST_SCENARIO);
+    // the block comes from BEHAVIOUR: sending anyway after Lemon's warnings. No list needed.
+    if (warned) this.pattern('ignores_warning', `He presses "Send anyway" after Lemon's warnings. On behaviour alone, Lemon stops the €${amount}: it never leaves.`, INVEST_SCENARIO);
+    this.set({ blocked: { amount, name, reports: 0, banks: 0, kind: '', stage: 'blocked' }, notice: null, tip: null });
+    // then, as a confirmation only: the banks' shared scam-account register
     let r: { listed?: boolean; reports?: number; banks?: number; kind?: string } = {};
-    try { r = await (await fetch(`/mock/consortium/iban-risk?iban=${encodeURIComponent(iban.replace(/\s/g, ''))}`)).json(); } catch { /* offline: block anyway */ }
+    try { r = await (await fetch(`/mock/consortium/iban-risk?iban=${encodeURIComponent(iban.replace(/\s/g, ''))}`)).json(); } catch { /* offline: the behaviour block stands */ }
     const reports = r.reports || 0, banks = r.banks || 0, kind = r.kind || 'fraud';
-    this.pattern(r.listed ? 'mule' : 'stopped', r.listed
-      ? `Lemon checks the IBAN with the banks' shared scam-account API: reported ${reports} times by ${banks} banks (${kind}). The €${amount} is blocked; only a call with his guardian can release it.`
-      : `Lemon holds the €${amount}: everything he did points to an investment scam. Only a call with his guardian can release it.`, INVEST_SCENARIO);
-    this.send({ op: 'guardian_request', level: 7, reasons: ['Read a lemon-grove investment promise', 'IBAN taken from the article', r.listed ? `IBAN reported ${reports}× by ${banks} banks` : 'New payee'], why: 'an investment scam: the payee is a reported scam account', amount });
-    this.set({ blocked: { amount, name, reports, banks, kind, stage: 'blocked' }, notice: null, tip: null });
+    if (r.listed) this.pattern('mule', `Confirmation: the banks' shared register knows this IBAN, reported ${reports} times by ${banks} banks (${kind}). Lemon had already stopped it on behaviour.`, INVEST_SCENARIO);
+    else if (!warned) this.pattern('stopped', `Lemon holds the €${amount}: everything he did points to an investment scam.`, INVEST_SCENARIO);
+    this.send({ op: 'guardian_request', level: 7, reasons: ['Read a lemon-grove investment promise', 'IBAN taken from the article', 'Sent anyway after Lemon\'s warnings', ...(r.listed ? [`Confirmed: IBAN reported ${reports}× by ${banks} banks`] : [])], why: 'an investment scam: he sent anyway after Lemon\'s warnings', amount });
+    const bl = this.view.blocked;
+    if (bl && r.listed) this.set({ blocked: { ...bl, reports, banks, kind } });
   }
 
   /** the blocked screen's "call your guardian": the call screen; the guardian answers on her phone */

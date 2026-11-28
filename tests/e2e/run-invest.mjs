@@ -58,18 +58,21 @@ check('phone: "please don\'t send" (stop) + the button says "Send anyway"', awai
 // 4. sends it anyway: the banks' scam-account API blocks it → level 7, a guardian call is needed
 await ph.tap('#tAmt'); await ph.keyboard.type('200');
 await ph.tap('#bSend');
-check('send anyway → blocked by the scam-account API (reported 12× by 4 banks)', await until(ph, () => /reported 12 times by 4 banks/.test(document.getElementById('blocked')?.textContent || '')));
-check('Lemon view: "Known scam account" → level 7', await chip('mule') && await until(lap, () => document.getElementById('lvNum').textContent === '7'));
+check('send anyway → blocked on behaviour, then confirmed by the register (reported 12× by 4 banks)', await until(ph, () => /reported 12 times by 4 banks/.test(document.getElementById('blocked')?.textContent || '')));
+check('Lemon view: "Sends anyway after warnings" + register confirmation → level 7', await chip('ignores_warning') && await chip('mule') && await until(lap, () => document.getElementById('lvNum').textContent === '7'));
 check('bank view (no Lemon): 0 alerts, every check green, approved · sent', await until(lap, () => { const t = document.getElementById('bankView').textContent; return document.getElementById('bankAlerts').textContent === '0' && /approved · sent/.test(t) && /result: approved · no alert/.test(t) && !/Lemon|scam|level/i.test(t.replace('the bank on its own', '')); }));
 check('behaviour meter: from normal (97%) down to "not normal behaviour"', await lap.evaluate(() => { const t = document.getElementById('owner').textContent; return /not normal behaviour/.test(t) && parseInt(t.match(/(\d+)%/)[1]) < 40; }));
 check('Lemon view counts the behaviours it saw', await lap.evaluate(() => Number(document.querySelector('#lemonCount b').textContent) >= 5));
 await ph.tap('#callGuardian');
 check('call your guardian: the call screen', await until(ph, () => !!document.getElementById('calling')));
 check('Eleni (stand-in, no guardian phone open) blocks it', await until(ph, () => document.getElementById('blocked')?.dataset.stage === 'refused', 10000));
+check('laptop: the ending frame (−€200 bank / €200 Lemon + the behaviours in order)', await until(lap, () => { const e = document.getElementById('ending'); return !!e && /−€200/.test(e.textContent) && e.querySelectorAll('[data-step]').length >= 6; }, 6000));
+await sleep(2500);
 await lap.screenshot({ path: `${OUT}/invest-laptop.png` });
 await ph.screenshot({ path: `${OUT}/invest-phone.png` });
 await ph.tap('#blockedClose');
 await lap.click('#reset'); await sleep(3800);
+check('reset closes the ending frame', await lap.evaluate(() => !document.getElementById('ending')));
 // hesitation on its own also reaches level 6
 await ph.tap('#aNews'); await ph.tap('[aria-label="home"]'); await ph.tap('#aBank'); await ph.tap('[data-go="transfer"]');
 check('after a reset: news → bank → transfer = level 4 again', await lv(4));

@@ -349,12 +349,11 @@ function Blocked({ b, onCall, onClose }: { b: NonNullable<SnatchView['blocked']>
       <span className="mt-6 grid h-16 w-16 place-items-center rounded-[20px] bg-white/14"><ShieldAlert className="h-8 w-8" /></span>
       <h3 className="mt-5 text-[27px] font-extrabold leading-tight">{b.stage === 'approved' ? 'Eleni approved it' : b.stage === 'refused' ? 'Eleni blocked it' : 'Payment blocked'}</h3>
       <p className="mt-3 text-[15.5px] leading-relaxed text-white/85">
-        {b.stage === 'blocked' && (b.reports
-          ? <>Lemon checked <b>{b.name}</b> with the banks' shared scam-account register: this IBAN was reported <b>{b.reports} times by {b.banks} banks</b> ({b.kind}). Your €{b.amount} did not leave.</>
-          : <>Everything about this payment points to an investment scam. Your €{b.amount} did not leave.</>)}
+        {b.stage === 'blocked' && <>Paying an IBAN from a "guaranteed return" article, after Lemon's warnings, is how investment scams work. Lemon stopped it. Your €{b.amount} did not leave.</>}
         {b.stage === 'approved' && <>After talking to you, Eleni approved this payment.</>}
         {b.stage === 'refused' && <>After talking to you, Eleni blocked this payment. Your €{b.amount} is safe.</>}
       </p>
+      {b.stage === 'blocked' && b.reports > 0 && <p id="confirmReg" className="mt-3 text-[13.5px] text-white/65">Confirmed by the banks' shared register: reported {b.reports} times by {b.banks} banks ({b.kind}).</p>}
       {!done && <p className="mt-4 rounded-2xl bg-white/10 p-4 text-[15px]">To release it, <b>call your guardian</b>. She sees what Lemon noticed and decides with you.</p>}
       <div className="mt-auto grid gap-2.5">
         {!done && <button type="button" id="callGuardian" onClick={onCall} className="flex h-13 items-center justify-center gap-2 rounded-[14px] bg-white py-3.5 text-[17px] font-bold text-[#111]"><PhoneCall className="h-5 w-5" /> Call Eleni</button>}

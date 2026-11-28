@@ -42,10 +42,11 @@ export function ControlBar({ session, player }: { session: SessionModel; player:
   const scenarioToggle = (s: 'A' | 'B') => { session.scenario = s; session.emit('change', undefined); };
 
   return (
-    <section id="ctl" className="relative flex justify-end">
-      <Button id="ctlToggle" size="sm" variant={open ? 'outline' : 'solid'} aria-expanded={open} onClick={() => { setOpen(!open); setPanel(''); }}
-        className={cn('shadow-card', open && 'absolute -top-12 right-0 z-30')}>
-        <Settings2 className="h-4 w-4" />{open ? 'hide controls' : 'demo controls'}<ChevronUp className={cn('h-4 w-4 transition-transform', open && 'rotate-180')} />
+    // closed: a faint gear in the corner that takes no room (the board shows the demo, not its controls)
+    <section id="ctl" className={open ? 'relative flex justify-end' : 'absolute bottom-2 right-3 z-30'}>
+      <Button id="ctlToggle" size="sm" variant={open ? 'outline' : 'ghost'} aria-expanded={open} onClick={() => { setOpen(!open); setPanel(''); }}
+        className={cn(open ? 'absolute -top-12 right-0 z-30 shadow-card' : 'opacity-25 transition-opacity hover:opacity-100 focus-visible:opacity-100')}>
+        <Settings2 className="h-4 w-4" /><span className={open ? '' : 'sr-only'}>{open ? 'hide controls' : 'demo controls'}</span><ChevronUp className={cn('h-4 w-4 transition-transform', open && 'rotate-180', !open && 'hidden')} />
       </Button>
       <div hidden={!open} className="w-full animate-[app-in_.25s_var(--ease-out)]">
       {/* both panels stay mounted (hidden) so their state survives and other screens' tests can read them */}

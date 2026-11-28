@@ -11,6 +11,8 @@ import { TopBar } from '@/features/live/TopBar';
 import { WipeToast } from '@/features/live/WipeToast';
 import { AmbientThreatGlow } from '@/ui/AmbientThreatGlow';
 import { LemonBackdrop } from '@/ui/LemonBackdrop';
+import { LevelFlash } from '@/ui/LevelFlash';
+import { StoryEnding } from '@/features/live/StoryEnding';
 
 const isPhone = () => innerWidth <= 820 && matchMedia('(pointer: coarse)').matches;
 
@@ -29,19 +31,21 @@ export function LivePage() {
     <div className="relative isolate grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] gap-3 overflow-hidden px-4 pb-3 compact:gap-2 compact:pb-2">
       <LemonBackdrop />
       <TopBar session={session} />
-      <main id="stage" className="grid min-h-0 grid-cols-[minmax(340px,31%)_minmax(0,1fr)] gap-5">
+      <main id="stage" className="grid min-h-0 grid-cols-[minmax(360px,38%)_minmax(0,1fr)] gap-5 compact:gap-3">
         <PhoneColumn />
-        <section id="dash" className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-3 compact:gap-2">
+        <section id="dash" className="relative grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-3 compact:gap-2">
           <LevelHero session={session} />
           <div className="grid min-h-0 grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] gap-3 compact:gap-2">
             <LemonView session={session} player={player} />
             <BankView session={session} />
           </div>
+          <StoryEnding session={session} />
         </section>
       </main>
       <ControlBar session={session} player={player} />
       <WipeToast session={session} />
       <AmbientThreatGlow />
+      <LevelFlash level={session.level} />
     </div>
   );
 }
