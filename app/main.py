@@ -196,6 +196,12 @@ async def dashboard_cmd(m: dict):
         hub.clock_override = int(h) % 24 if h is not None and str(h) != "" else None
         hub.logline(f"demo clock: {'real time' if hub.clock_override is None else f'{hub.clock_override:02d}:40'}")
         hub.emit({"type": "clock", "hour": hub.clock_override})
+    elif op == "pattern":   # demo: trigger a placeholder behaviour pattern (display only, not scored)
+        pid = str(m.get("id", ""))
+        if re.fullmatch(r"[a-z0-9_]{1,40}", pid):
+            on = bool(m.get("on", True))
+            hub.emit({"type": "pattern", "id": pid, "on": on})
+            hub.logline(f"demo: behaviour pattern {pid} {'simulated' if on else 'cleared'} (display only, not scored)")
     elif op == "end":
         await hub.end_call("dashboard")
     elif op == "release":

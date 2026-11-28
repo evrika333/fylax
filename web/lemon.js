@@ -1,8 +1,8 @@
-// Lemon · the right-hand side of the split view: 7 behavioural levels, a behaviour map and
-// "what to do now". Fed by the same /ws/dashboard stream as the bank view (/dashboard).
-// The levels, patterns and actions are data in levels.js. No browser storage is used; caller
-// quotes live only in this page's memory and are dropped on the wipe event.
-import { LEVELS, PATTERNS, ACTIONS } from './levels.js';
+// Lemon · the right-hand side of the split view: a one-row level bar, a behaviour map that grows
+// as things happen, and "do this now". Fed by the same /ws/dashboard stream as the bank view.
+// Levels, patterns and actions are data in levels.js. No browser storage is used; caller quotes
+// live only in this page's memory and are dropped on the wipe event.
+import { LEVELS, PATTERNS, ACTIONS, SOURCES } from './levels.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -10,21 +10,26 @@ const eur = (n) => '€' + Number(n).toLocaleString('en-GB', { minimumFractionDi
 const emit = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }));
 const TIERNAME = { T0: 'no action', T1: 'gentle nudge', T2: 'questions + cooling-off', T3: 'payment on hold', T4: 'payment blocked' };
 const LV = Object.fromEntries(LEVELS.map((l) => [l.n, l]));
+const P = Object.fromEntries(PATTERNS.map((p) => [p.id, p]));
 const tierN = (t) => Number(String(t || 'T0')[1]) || 0;
+const icon = (p) => SOURCES[p.src]?.icon || '•';
+const MAX_PER_LEVEL = 4;   // map shows at most this many patterns per level, then a "+N" chip
+const MAX_PREVIEW = 3;     // "likely next" patterns shown for the next level
 
 // ------------------------------------------------------------------ state for the current call
 let ws, callState = {}, t0 = 0, scenario = 'B', payments = {}, device = {}, registry = null, risk = null, maxTier = 'T0';
-let level = 1, shownLevel = 0;
+let level = 1, shownLevel = 0, showAllActs = false, actsLevel = 0, popLevel = 0;
 const riskCodes = new Set();      // signal codes in the latest risk update
-const seen = new Map();           // pattern id -> { rel, live }
+const simulated = new Set();      // placeholder patterns switched on by hand (demo)
+const seen = new Map();           // pattern id -> { rel, live, fresh }
 const quotes = {};                // signal code -> latest caller quote (RAM only)
 const done = new Set();           // action keys the user already did
 const feed = [];
 let lastSaid = '';
 function resetCall() {
-  riskCodes.clear(); seen.clear(); done.clear(); feed.length = 0; payments = {}; registry = null; risk = null; maxTier = 'T0'; device = {};   // a new call starts from a blank state on the server too
+  riskCodes.clear(); simulated.clear(); seen.clear(); done.clear(); feed.length = 0; payments = {}; registry = null; risk = null; maxTier = 'T0'; device = {};
   for (const k in quotes) delete quotes[k];
-  lastSaid = ''; $('said').hidden = true; $('wipe').hidden = true;
+  lastSaid = ''; $('said').hidden = true; $('wipe').hidden = true; showAllActs = false;
   renderPayments();
 }
 const relNow = (ev) => (typeof ev?.rel === 'number' ? ev.rel : t0 ? (Date.now() - t0) / 1000 : 0);
@@ -51,210 +56,215 @@ function liveSignals() {
 function evaluate(replay, ev) {
   const live = liveSignals();
   for (const p of PATTERNS) {
-    const cleared = (p.unless || []).some((c) => live.has(c));
-    if (cleared) { seen.delete(p.id); continue; }   // e.g. the "unexpected" call turned out to be the bank
-    const on = p.signals.some((c) => live.has(c));
+    if ((p.unless || []).some((c) => live.has(c))) { seen.delete(p.id); continue; }   // e.g. the "unexpected" call was the bank
+    const on = (p.signals || []).some((c) => live.has(c)) || simulated.has(p.id);
     const st = seen.get(p.id);
     if (on && !st) {
       seen.set(p.id, { rel: relNow(ev), live: true, fresh: !replay });
-      addFeed({ rel: relNow(ev), lv: p.level, text: p.label, ok: p.level === 1 });
+      addFeed({ rel: relNow(ev), lv: p.level, text: p.label + (simulated.has(p.id) ? ' (demo)' : ''), ok: p.level === 1 });
     } else if (st) {
       if (st.live && !on && p.level > 1) addFeed({ rel: relNow(ev), lv: p.level, text: `${p.label}: stopped`, ok: true });
       st.live = on;
     }
   }
   let lv = 1;
-  for (const p of PATTERNS) if (seen.has(p.id) && p.level > lv) lv = p.level;
+  for (const id of seen.keys()) if (P[id].level > lv) lv = P[id].level;
   if (tierN(maxTier) >= 3) lv = Math.max(lv, 6);
   if (tierN(maxTier) >= 4) lv = 7;
-  if (lv !== level && !replay && lv > level) addFeed({ rel: relNow(ev), lv, text: `now at level ${lv} · ${LV[lv].name}`, up: true });
+  if (lv > level && !replay) addFeed({ rel: relNow(ev), lv, text: `level ${lv} · ${LV[lv].name}`, up: true });
   level = lv;
   render(replay);
 }
 
-// ------------------------------------------------------------------ render: level + ladder
+// ------------------------------------------------------------------ render: level bar
 function renderLevel(replay) {
   const L = LV[level];
   document.documentElement.style.setProperty('--lc', L.color);
-  $('lvBadge').style.setProperty('--lc', L.color);
   $('lvNum').textContent = level;
   $('lvName').innerHTML = `${esc(L.name)}<span>${esc(L.el)}</span>`;
   $('lvLine').textContent = L.line;
   if (!replay && shownLevel && level !== shownLevel) { const b = $('lvBadge'); b.classList.remove('up'); void b.offsetWidth; b.classList.add('up'); }
   shownLevel = level;
-  $('ladder').innerHTML = LEVELS.map((l) => `<li style="--c:${l.color}" class="${l.n < level ? 'reached' : l.n === level ? 'current' : l.n === level + 1 ? 'next' : ''}">` +
-    `<b>${l.n} · ${esc(l.name)}</b><i>${esc(l.el)}</i></li>`).join('');
-  const r = risk;
-  $('bankRisk').innerHTML = r ? `<b>bank risk ${r.score.toFixed(2)} · ${esc(r.tier)}</b>${esc(TIERNAME[r.tier] || '')}` : '<b>bank risk —</b>waiting for a call';
+  $('ladder').innerHTML = LEVELS.map((l) => `<li style="--c:${l.color}" title="${l.n} · ${esc(l.name)} · ${esc(l.el)}" class="${l.n < level ? 'reached' : l.n === level ? 'current' : l.n === level + 1 ? 'next' : ''}">` +
+    `${l.n}<span>${esc(l.name)}</span></li>`).join('');
+  $('bankRisk').innerHTML = risk ? `<b>bank risk ${risk.score.toFixed(2)} · ${esc(risk.tier)}</b>${esc(TIERNAME[risk.tier] || '')}` : '';
 }
 
-// ------------------------------------------------------------------ render: behaviour map
-const nodes = {};   // id -> element
+// ------------------------------------------------------------------ render: behaviour map (grows)
+const nodes = {};   // id -> element: you, L1..L7, every pattern, more1..more7
 function buildMap() {
   const box = $('mapNodes');
   box.innerHTML = '';
-  const you = document.createElement('div');
-  you.className = 'm-you'; you.id = 'mYou';
-  you.innerHTML = `${$('top').querySelector('.lemon-logo')?.outerHTML || ''}<b>you</b>`;
-  box.appendChild(you); nodes.you = you;
+  const add = (id, cls, html, c) => { const el = document.createElement('div'); el.className = cls; el.innerHTML = html; if (c) el.style.setProperty('--c', c); box.appendChild(el); nodes[id] = el; return el; };
+  add('you', 'm-you', `${$('top').querySelector('.lemon-logo')?.outerHTML || ''}<b>you</b>`);
   for (const l of LEVELS) {
-    const h = document.createElement('div');
-    h.className = 'm-hub'; h.style.setProperty('--c', l.color);
-    h.innerHTML = `<i>${l.n}</i><span>${esc(l.name)}</span>`; h.title = `level ${l.n} · ${l.name}`;
-    box.appendChild(h); nodes['L' + l.n] = h;
+    const h = add('L' + l.n, 'm-hub mini', `<i>${l.n}</i><span>${esc(l.name)}</span><em></em>`, l.color);
+    h.title = `level ${l.n} · ${l.name}: click for all its patterns`;
+    h.onclick = (e) => { e.stopPropagation(); openPop(l.n); };
+    const m = add('more' + l.n, 'm-more gone', '', l.color);
+    m.onclick = (e) => { e.stopPropagation(); openPop(l.n); };
   }
   for (const p of PATTERNS) {
-    const el = document.createElement('div');
-    el.className = 'm-leaf'; el.dataset.p = p.id; el.style.setProperty('--c', LV[p.level].color);
-    el.innerHTML = `<b>${esc(p.label)}</b><span class="mq"></span>`;
-    el.title = `level ${p.level} · ${LV[p.level].name}\n${p.label}: ${p.hint}`;
-    box.appendChild(el); nodes[p.id] = el;
+    const el = add(p.id, 'm-leaf gone', `<span class="si">${icon(p)}</span><b>${esc(p.label)}</b><span class="mq"></span>`, LV[p.level].color);
+    el.dataset.p = p.id;
   }
-  layoutMap();
 }
-
-let geo = null;
-function layoutMap() {
+// which nodes are on the map right now
+function visibleSet() {
+  const vis = [], more = {};
+  for (const l of LEVELS) {
+    const s = PATTERNS.filter((p) => p.level === l.n && seen.has(p.id)).sort((a, b) => seen.get(b.id).rel - seen.get(a.id).rel);
+    if (s.length > MAX_PER_LEVEL) { vis.push(...s.slice(0, MAX_PER_LEVEL - 1)); more[l.n] = s.length - (MAX_PER_LEVEL - 1); } else vis.push(...s);
+  }
+  if (level < 7) {   // likely next: the next level's patterns that have a live source first
+    const nx = PATTERNS.filter((p) => p.level === level + 1 && !seen.has(p.id)).sort((a, b) => (b.signals ? 1 : 0) - (a.signals ? 1 : 0));
+    vis.push(...nx.slice(0, MAX_PREVIEW));
+  }
+  return { vis, more };
+}
+let geo = null, lastVisKey = '';
+function layoutMap(force) {
   const map = $('map'), W = map.clientWidth, H = map.clientHeight;
   if (!W || !H) return;
-  const leaves = PATTERNS.map((p) => nodes[p.id]);
-  // sizes: normal, then smaller, then tiny; one empty slot between levels when there's room
-  let slots, gaps = false;
-  for (const [sz, g] of [['m', true], ['m', false], ['s', true], ['s', false], ['xs', true], ['xs', false]]) {
-    map.dataset.sz = sz;
-    const lw = Math.max(...leaves.map((el) => el.offsetWidth)), lh = Math.max(...leaves.map((el) => el.offsetHeight)) + 2;
-    slots = perimeterSlots(W, H, lw, lh, sz === 'm' ? 10 : 6);
-    gaps = g;
-    if (slots.length >= PATTERNS.length + (g ? LEVELS.length : 0)) break;
-  }
-  if (slots.length < PATTERNS.length) {   // still too small: grow the map (the panel scrolls), the ResizeObserver lays it out again
-    const lw = Math.max(...leaves.map((el) => el.offsetWidth)), lh = Math.max(...leaves.map((el) => el.offsetHeight)) + 2;
-    const nt = Math.max(1, Math.floor((W - 8 + 6) / (lw + 6))), ns = Math.ceil((PATTERNS.length + 2 - 2 * nt) / 2);
-    const need = Math.ceil(2 * (lh + 10) + ns * (lh + 6) + 8);
-    map.style.minHeight = need + 'px';
-    if (!document.body.classList.contains('stack') && innerWidth > 1240) $('dash').style.gridTemplateRows = `auto ${need + $('mapBox').offsetHeight - H}px auto`;
-    return;
-  }
-  // items in level order with one empty slot between levels when there's room
-  const items = [];
+  const { vis, more } = visibleSet();
+  const key = vis.map((p) => p.id).join() + '|' + JSON.stringify(more) + '|' + W + 'x' + H + '|' + level;
+  if (!force && key === lastVisKey) return;
+  lastVisKey = key;
+  for (const p of PATTERNS) nodes[p.id].classList.toggle('gone', !vis.includes(p));
+  for (const l of LEVELS) { const m = nodes['more' + l.n]; m.classList.toggle('gone', !more[l.n]); m.textContent = more[l.n] ? `+${more[l.n]} more` : ''; }
+  // hubs: names only for levels that matter now
+  for (const l of LEVELS) nodes['L' + l.n].classList.toggle('mini', !(seen.size && PATTERNS.some((p) => p.level === l.n && seen.has(p.id))) && l.n !== level && l.n !== level + 1);
+
+  const cx = W / 2, cy = H / 2, lw = 134, lh = 40;
+  const rxo = Math.max(60, W / 2 - lw / 2 - 6), ryo = Math.max(40, H / 2 - lh / 2 - 6);
+  const items = [{ id: 'you', x: cx, y: cy, fixed: true }];
+  const ang = (n) => -Math.PI / 2 + ((n - 1) * 2 * Math.PI) / 7;
   for (const l of LEVELS) {
-    PATTERNS.filter((p) => p.level === l.n).forEach((p) => items.push(p));
-    if (gaps) items.push(null);
+    const a = ang(l.n);
+    items.push({ id: 'L' + l.n, x: cx + rxo * 0.56 * Math.cos(a), y: cy + ryo * 0.56 * Math.sin(a), mob: 0.35 });
+    const kids = vis.filter((p) => p.level === l.n).map((p) => p.id);
+    if (more[l.n]) kids.push('more' + l.n);
+    const step = Math.min(0.42, 1.4 / Math.max(1, kids.length));
+    kids.forEach((id, i) => {
+      const t = a + (i - (kids.length - 1) / 2) * step, rf = kids.length > 2 && i % 2 ? 0.8 : 0.97;
+      items.push({ id, x: cx + rxo * rf * Math.cos(t), y: cy + ryo * rf * Math.sin(t), mob: 1 });
+    });
   }
+  for (const it of items) { const el = nodes[it.id]; it.w = el.offsetWidth + 8; it.h = el.offsetHeight + 6; }
+  relax(items, W, H);
   const pos = {};
-  items.forEach((p, j) => { if (p) pos[p.id] = slots[Math.floor((j * slots.length) / items.length)] || slots[slots.length - 1]; });
-  const cx = W / 2, cy = H / 2;
-  pos.you = { x: cx, y: cy };
-  // hubs sit between the centre and their leaves; pull them further in if they still collide
-  let best = null;
-  map.classList.remove('mini');
-  for (const [f, mini] of [[0.5], [0.44], [0.38], [0.56], [0.5, 1], [0.42, 1], [0.6, 1]]) {
-    if (mini) map.classList.add('mini');   // last resort: hubs show only their number (names are on the ladder)
-    const tryPos = { ...pos };
-    for (const l of LEVELS) {
-      const ps = PATTERNS.filter((p) => p.level === l.n).map((p) => pos[p.id]);
-      const mx = ps.reduce((a, b) => a + b.x, 0) / ps.length, my = ps.reduce((a, b) => a + b.y, 0) / ps.length;
-      tryPos['L' + l.n] = { x: cx + (mx - cx) * f, y: cy + (my - cy) * f };
-    }
-    const left = relaxHubs(tryPos, W, H);
-    if (!best || left < best.left) best = { left, tryPos };
-    if (!left) break;
-  }
-  Object.assign(pos, best.tryPos);
-  for (const id in pos) { const el = nodes[id]; if (el) { el.style.left = pos[id].x + 'px'; el.style.top = pos[id].y + 'px'; } }
+  for (const it of items) { pos[it.id] = it; const el = nodes[it.id]; el.style.left = it.x + 'px'; el.style.top = it.y + 'px'; }
   geo = { pos, W, H };
-  drawEdges();
+  animateEdges();
 }
-// push level hubs apart until none overlaps another hub or the centre node (small boxes crowd them)
-function relaxHubs(pos, W, H) {
-  const fixed = new Set(['you', ...PATTERNS.map((p) => p.id)]);
-  const ids = ['you', ...PATTERNS.map((p) => p.id), ...LEVELS.map((l) => 'L' + l.n)];
-  const size = Object.fromEntries(ids.map((id) => [id, { w: nodes[id].offsetWidth + 10, h: nodes[id].offsetHeight + 8 }]));
-  for (let it = 0; it < 120; it++) {
+// push overlapping nodes apart (the centre never moves; hubs move less than leaves), keep inside the box
+function relax(items, W, H) {
+  for (let it = 0; it < 220; it++) {
     let moved = false;
-    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
-      if (fixed.has(ids[i]) && fixed.has(ids[j])) continue;
-      const a = pos[ids[i]], b = pos[ids[j]], sa = size[ids[i]], sb = size[ids[j]];
-      const ox = (sa.w + sb.w) / 2 - Math.abs(a.x - b.x), oy = (sa.h + sb.h) / 2 - Math.abs(a.y - b.y);
+    for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+      const a = items[i], b = items[j];
+      const ox = (a.w + b.w) / 2 - Math.abs(a.x - b.x), oy = (a.h + b.h) / 2 - Math.abs(a.y - b.y);
       if (ox <= 0 || oy <= 0) continue;
       moved = true;
-      if (fixed.has(ids[i]) && ids[i] !== 'you') {   // a hub on a leaf slides toward the centre
-        const vx = W / 2 - b.x, vy = H / 2 - b.y, d = Math.hypot(vx, vy) || 1;
-        b.x += (vx / d) * 6; b.y += (vy / d) * 6; continue;
-      }
-      // move along the axis that needs less; the centre node never moves
-      const horiz = (it < 40 ? ox < oy * 1.5 : ox < oy), dx = Math.sign(b.x - a.x || 1), dy = Math.sign(b.y - a.y || 1);
-      const k = fixed.has(ids[i]) ? [0, 1] : [0.5, 0.5];
-      if (horiz) { a.x -= dx * ox * k[0]; b.x += dx * ox * k[1]; } else { a.y -= dy * oy * k[0]; b.y += dy * oy * k[1]; }
+      const ma = a.fixed ? 0 : a.mob, mb = b.fixed ? 0 : b.mob, sum = ma + mb || 1;
+      if (ox < oy) { const d = Math.sign(b.x - a.x || 1) * (ox + 0.5); a.x -= d * ma / sum; b.x += d * mb / sum; }
+      else { const d = Math.sign(b.y - a.y || 1) * (oy + 0.5); a.y -= d * ma / sum; b.y += d * mb / sum; }
     }
-    for (const id of ids.filter((x) => !fixed.has(x))) { const p = pos[id], z = size[id]; p.x = Math.min(W - z.w / 2, Math.max(z.w / 2, p.x)); p.y = Math.min(H - z.h / 2, Math.max(z.h / 2, p.y)); }
-    if (!moved) return 0;
+    for (const n of items) if (!n.fixed) { n.x = Math.min(W - n.w / 2 + 4, Math.max(n.w / 2 - 4, n.x)); n.y = Math.min(H - n.h / 2 + 3, Math.max(n.h / 2 - 3, n.y)); }
+    if (!moved) break;
   }
-  let left = 0;
-  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
-    if (fixed.has(ids[i]) && fixed.has(ids[j])) continue;
-    const a = pos[ids[i]], b = pos[ids[j]], sa = size[ids[i]], sb = size[ids[j]];
-    if ((sa.w + sb.w) / 2 - 10 > Math.abs(a.x - b.x) && (sa.h + sb.h) / 2 - 8 > Math.abs(a.y - b.y)) left++;
-  }
-  return left;
 }
-// slots around a rounded rectangle, clockwise from the top centre: rows of leaves on top and
-// bottom, columns on the sides, so labels never overlap
-function perimeterSlots(W, H, lw, lh, gap) {
-  const mx = lw / 2 + 4, my = lh / 2 + 4;
-  const nt = Math.max(1, Math.floor((W - 8 + gap) / (lw + gap)));
-  const y0 = lh + 4 + gap, span = H - 2 * y0;   // the sides, between the top and bottom rows
-  const ns = Math.max(0, Math.floor((span + gap) / (lh + gap)));
-  const row = (y, n) => Array.from({ length: n }, (_, i) => ({ x: n === 1 ? W / 2 : mx + (i * (W - 2 * mx)) / (n - 1), y }));
-  const col = (x, n) => Array.from({ length: n }, (_, i) => ({ x, y: y0 + ((i + 0.5) * span) / n }));
-  const top = row(my, nt), bottom = row(H - my, nt).reverse(), right = col(W - mx, ns), left = col(mx, ns).reverse();
-  const ring = [...top, ...right, ...bottom, ...left];
-  const start = Math.floor(nt / 2);
-  return [...ring.slice(start), ...ring.slice(0, start)];
+// edges follow the nodes while they glide to their new places
+let edgeRaf = 0;
+function animateEdges() {
+  cancelAnimationFrame(edgeRaf);
+  const t = performance.now();
+  const step = () => { drawEdges(true); if (performance.now() - t < 650) edgeRaf = requestAnimationFrame(step); else drawEdges(false); };
+  step();
 }
-function drawEdges() {
+function drawEdges(animating) {
   if (!geo) return;
-  const { pos } = geo, cur = level, svg = $('mapEdges');
-  const curve = (a, b, k = 0.18) => {
+  const at = (id) => {
+    const el = nodes[id];
+    if (!animating) return geo.pos[id];
+    const cs = getComputedStyle(el);
+    return { x: parseFloat(cs.left), y: parseFloat(cs.top) };
+  };
+  const curve = (a, b, k) => {
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y;
     return `M${a.x.toFixed(1)},${a.y.toFixed(1)} Q${(mx - dy * k).toFixed(1)},${(my + dx * k).toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}`;
   };
+  const you = at('you');
   let out = '';
   for (const l of LEVELS) {
+    const hub = at('L' + l.n);
     const hubOn = PATTERNS.some((p) => p.level === l.n && seen.has(p.id));
-    const cls = hubOn ? 'on' + (l.n === cur ? ' flow' : '') : l.n === cur + 1 ? 'next' : '';
-    out += `<path d="${curve(pos.you, pos['L' + l.n], 0.08)}" class="${cls}" style="--c:${l.color}"/>`;
-    for (const p of PATTERNS.filter((x) => x.level === l.n)) {
-      const st = seen.get(p.id);
-      const c2 = st ? 'on' + (st.live && l.n === cur ? ' flow' : '') : l.n === cur + 1 ? 'next' : '';
-      out += `<path d="${curve(pos['L' + l.n], pos[p.id], 0.12)}" class="${c2}" style="--c:${l.color}"/>`;
+    out += `<path d="${curve(you, hub, 0.06)}" class="${hubOn ? 'on' + (l.n === level ? ' flow' : '') : l.n === level + 1 ? 'next' : ''}" style="--c:${l.color}"/>`;
+    for (const id of [...PATTERNS.filter((p) => p.level === l.n).map((p) => p.id), 'more' + l.n]) {
+      if (nodes[id].classList.contains('gone')) continue;
+      const st = seen.get(id);
+      const cls = id.startsWith('more') ? 'on' : st ? 'on' + (st.live && l.n === level ? ' flow' : '') : 'next';
+      out += `<path d="${curve(hub, at(id), 0.1)}" class="${cls}" style="--c:${l.color}"/>`;
     }
   }
-  svg.innerHTML = out;
+  $('mapEdges').innerHTML = out;
 }
-function renderMap(replay) {
+function renderMap() {
   nodes.you?.classList.toggle('alert', level > 1);
   for (const l of LEVELS) {
     const h = nodes['L' + l.n]; if (!h) continue;
-    const on = PATTERNS.some((p) => p.level === l.n && seen.has(p.id));
-    h.className = 'm-hub' + (l.n === level && level > 1 ? ' current' : on ? ' reached' : l.n === level + 1 ? ' next' : '');
-    if (l.n === 1 && level === 1) h.className = 'm-hub current';
+    const n = PATTERNS.filter((p) => p.level === l.n && seen.has(p.id)).length;
+    h.classList.toggle('current', l.n === level);
+    h.classList.toggle('reached', n > 0 && l.n !== level);
+    h.classList.toggle('next', l.n === level + 1);
+    h.querySelector('em').textContent = n || '';
   }
   for (const p of PATTERNS) {
     const el = nodes[p.id], st = seen.get(p.id); if (!el) continue;
-    const q = p.signals.map((c) => quotes[c]).find(Boolean);
+    const q = (p.signals || []).map((c) => quotes[c]).find(Boolean);
     el.querySelector('.mq').textContent = q ? `“${q}”` : '';
-    let cls = 'm-leaf';
-    if (st) cls += ' on' + (st.live || p.level === 1 ? '' : ' resolved');
-    else if (p.level === level + 1) cls += ' next';
-    if (st?.fresh) { cls += ' pop'; st.fresh = false; setTimeout(() => el.classList.remove('pop'), 1300); }
-    el.className = cls;
-    el.title = `level ${p.level} · ${LV[p.level].name}\n${p.label}: ${p.hint}` + (st ? `\nseen at ${fmtRel(st.rel)}${st.live ? '' : ' · no longer active'}` : '') + (q ? `\ncaller: “${q}”` : '');
+    el.classList.toggle('on', !!st);
+    el.classList.toggle('resolved', !!st && !st.live && p.level > 1);
+    el.classList.toggle('sim', simulated.has(p.id));
+    el.classList.toggle('next', !st && p.level === level + 1);
+    if (st?.fresh) { st.fresh = false; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 1300); }
+    el.title = `level ${p.level} · ${LV[p.level].name} · ${SOURCES[p.src]?.name || p.src}\n${p.label}: ${p.hint}` +
+      (st ? `\nseen at ${fmtRel(st.rel)}${st.live ? '' : ' · no longer active'}` : !p.signals ? '\n(placeholder: not wired to a live source yet)' : '') + (q ? `\ncaller: “${q}”` : '');
   }
-  drawEdges();
+  layoutMap();
+  drawEdges(false);
+  if (popLevel) renderPop();
 }
 
-// ------------------------------------------------------------------ render: what to do now + feed
+// ------------------------------------------------------------------ level pop-up: every pattern of one level
+function openPop(n) { popLevel = popLevel === n ? 0 : n; renderPop(); }
+function renderPop() {
+  const pop = $('lvPop');
+  if (!popLevel) { pop.hidden = true; return; }
+  const l = LV[popLevel], ps = PATTERNS.filter((p) => p.level === popLevel);
+  pop.style.setProperty('--c', l.color);
+  pop.innerHTML = `<h4><i>${l.n}</i>${esc(l.name)} <span class="dim">${esc(l.el)}</span><button type="button" data-x title="close">✕</button></h4><div class="pl">${esc(l.line)}</div>` +
+    ps.map((p) => {
+      const st = seen.get(p.id), live = !!p.signals;
+      const right = st && !simulated.has(p.id) ? `<span class="tag on">${st.live ? '● now' : '✓ seen'}</span>`
+        : live ? '<span class="tag">live signal</span>'
+        : `<button type="button" class="pbtn xs" data-sim="${p.id}">${simulated.has(p.id) ? 'clear' : 'simulate'}</button>`;
+      return `<div class="pr${st ? ' on' : ''}"><span class="si">${icon(p)}</span><span><b>${esc(p.label)}</b><small>${esc(p.hint)}</small></span>${right}</div>`;
+    }).join('') +
+    `<div class="srcs">${Object.values(SOURCES).map((s) => `${s.icon} ${esc(s.name)}`).join(' · ')}<br>"simulate" = demo of a pattern that isn't wired to a live source yet (shown, not scored).</div>`;
+  pop.querySelector('[data-x]').onclick = () => { popLevel = 0; renderPop(); };
+  pop.querySelectorAll('[data-sim]').forEach((b) => b.onclick = () => send({ op: 'pattern', id: b.dataset.sim, on: !simulated.has(b.dataset.sim) }));
+  // place it next to the level's bubble, inside the map
+  const hub = geo?.pos['L' + popLevel], W = $('map').clientWidth, H = $('map').clientHeight;
+  pop.hidden = false;
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  const hw = hub ? hub.w / 2 + 10 : 0, x = hub ? (hub.x < W / 2 ? hub.x + hw : hub.x - pw - hw) : 8, y = hub ? hub.y - ph / 2 : 8;
+  pop.style.left = Math.max(6, Math.min(W - pw - 6, x)) + 'px';
+  pop.style.top = Math.max(6, Math.min(H - ph - 6, y)) + 'px';
+}
+document.addEventListener('click', (e) => { if (popLevel && !e.target.closest('#lvPop')) { popLevel = 0; renderPop(); } });
+
+// ------------------------------------------------------------------ render: do this now + what happened
 const PHONE = {
   open(appName) { document.querySelector(`#phone [data-open="${appName}"]`)?.click(); },
   ask() { PHONE.open('fylax'); setTimeout(() => $('fyAsk')?.click(), 250); },
@@ -268,19 +278,23 @@ const PHONE = {
 let lastActions = '', lastFeed = -1;
 function renderActions() {
   const live = liveSignals(), L = LV[level];
-  $('actFor').innerHTML = `level ${level} · ${esc(L.name)}`;
+  if (actsLevel !== level) { showAllActs = false; actsLevel = level; }
+  $('actFor').textContent = `level ${level} · ${L.name}`;
   const list = (ACTIONS[level] || []).filter((a) => !a.when || live.has(a.when) || done.has(a.do));
-  let html = list.map((a, i) => {
+  const shown = showAllActs ? list : list.slice(0, 2);
+  let html = shown.map((a, i) => {
     const isDone = a.do && done.has(a.do);
     return `<div class="act${i === 0 ? ' top' : ''}${isDone ? ' done' : ''}"><span class="n">${isDone ? '✓' : i + 1}</span><b>${esc(a.t)}</b>` +
-      (a.do ? `<button type="button" class="pbtn sm ${i === 0 ? 'go' : ''}" data-do="${a.do}"${isDone ? ' disabled' : ''}>${isDone ? 'done' : esc(a.btn)} ${isDone ? '✓' : '▸'}</button>` : '<span></span>') +
+      (a.do ? `<button type="button" class="pbtn sm ${i === 0 ? 'go' : ''}" data-do="${a.do}"${isDone ? ' disabled' : ''}>${isDone ? 'done ✓' : esc(a.btn) + ' ▸'}</button>` : '<span></span>') +
       (a.s ? `<span class="s">${esc(a.s)}</span>` : '') + '</div>';
   }).join('');
+  if (list.length > 2) html += `<button type="button" class="act-more" data-more>${showAllActs ? '▴ fewer steps' : `▾ ${list.length - 2} more step${list.length - 2 > 1 ? 's' : ''}`}</button>`;
   const nx = LV[level + 1], na = nx && (ACTIONS[level + 1] || [])[0];
-  if (na) html += `<div class="act later"><span class="n">${nx.n}</span><b>If it gets to “${esc(nx.name)}”</b><span></span><span class="s">${esc(na.t)}. ${esc(na.s)}</span></div>`;
-  if (html === lastActions) return;   // unchanged: don't restart the fade-in on every event
+  if (na) html += `<div class="act-next">if it reaches <b>${nx.n} · ${esc(nx.name)}</b>: ${esc(na.t.toLowerCase())}</div>`;
+  if (html === lastActions) return;   // unchanged: don't restart animations on every event
   lastActions = html;
   $('actions').innerHTML = html;
+  $('actions').querySelector('[data-more]')?.addEventListener('click', () => { showAllActs = !showAllActs; renderActions(); });
   $('actions').querySelectorAll('[data-do]').forEach((b) => b.onclick = () => {
     const k = b.dataset.do; PHONE[k]?.(); done.add(k);
     addFeed({ rel: relNow(), lv: level, text: `you: ${b.textContent.replace(/[▸✓]/g, '').trim()}`, ok: true });
@@ -292,11 +306,12 @@ function renderFeed() {
   const key = feed.length ? feed.length + '|' + feed.at(-1).text : 0;
   if (key === lastFeed) return;
   lastFeed = key;
+  $('feedN').textContent = feed.length ? `${feed.length} event${feed.length > 1 ? 's' : ''}` : '';
   $('feed').innerHTML = feed.length ? feed.slice().reverse().map((f) => `<div class="f${f.ok ? ' ok' : ''}" style="--c:${LV[f.lv]?.color}"><span class="t">${fmtRel(f.rel)}</span>` +
     `<span class="l">${f.ok ? '✓' : f.lv}</span><span>${f.up ? '<b>' + esc(f.text) + '</b>' : esc(f.text)}</span></div>`).join('')
-    : '<div class="fempty">Nothing yet. Call the phone and watch the map light up.</div>';
+    : '<div class="fempty">Quiet so far. Call the phone and watch the map grow.</div>';
 }
-function render(replay) { renderLevel(replay); renderMap(replay); renderActions(); renderFeed(); }
+function render(replay) { renderLevel(replay); renderMap(); renderActions(); renderFeed(); }
 
 // ------------------------------------------------------------------ what the caller just said
 function onTranscript(m) {
@@ -304,7 +319,8 @@ function onTranscript(m) {
   lastSaid = m.text; showSaid();
 }
 function showSaid() {
-  if (!lastSaid) { $('said').hidden = true; return; }
+  const was = $('said').hidden;
+  if (!lastSaid) { $('said').hidden = true; if (!was) layoutMap(true); return; }
   let h = esc(lastSaid);
   for (const q of Object.values(quotes)) {
     const words = q.split(/\s+/).filter((w) => w.length > 2).map((w) => esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -330,6 +346,11 @@ function onRisk(r, replay) {
 function onNode(n, replay) {
   if (n.id === 'registry' && n.status !== 'pending' && n.status !== 'running') { registry = n.status; evaluate(replay, n); }
 }
+function onPattern(m, replay) {
+  if (!P[m.id]) return;
+  if (m.on) simulated.add(m.id); else { simulated.delete(m.id); seen.delete(m.id); }
+  evaluate(replay, m);
+}
 function onState(s, replay) {
   const prev = callState.state;
   callState = s; scenario = s.scenario || scenario;
@@ -345,7 +366,7 @@ function onState(s, replay) {
   if (s.caller_id && document.activeElement !== $('cid')) $('cid').value = s.caller_id;
   if (!replay && prev && prev !== s.state) {
     if (s.state === 'connected') addFeed({ rel: 0, lv: 2, text: `call connected · ${s.caller_id || 'unknown number'}` });
-    if (s.state === 'ended' || (s.state === 'idle' && prev === 'connected')) addFeed({ rel: relNow(), lv: 1, text: 'call ended', ok: true });
+    if (s.state === 'ended') addFeed({ rel: relNow(), lv: 1, text: 'call ended', ok: true });
   }
   evaluate(replay, s);
 }
@@ -370,7 +391,7 @@ function onDevice(d, replay) {
 }
 function onWipe(w) {
   for (const k in quotes) delete quotes[k];
-  lastSaid = ''; showSaid(); renderMap(true);
+  lastSaid = ''; showSaid(); renderMap();
   const kb = (b) => b.toLocaleString('en-GB') + ' B';
   $('wipe').innerHTML = `<button class="x" type="button">✕</button><h3>✓ Call audio and transcript wiped from memory</h3>
     <div class="kv"><span>audio buffers zeroed</span><b>${kb(w.ring_bytes)}</b><span>transcript dropped (${w.segments} lines)</span><b>${kb(w.transcript_bytes)}</b>
@@ -408,6 +429,7 @@ function dispatch(ev, replay) {
     case 'risk': return onRisk(ev, replay);
     case 'transcript': return onTranscript(ev);
     case 'cue': return onCue(ev, replay);
+    case 'pattern': return onPattern(ev, replay);
     case 'state':
       if (!replay && ev.state.state === 'armed' && callState.state !== 'armed') resetCall();
       return onState(ev.state, replay);
@@ -431,7 +453,7 @@ window.addEventListener('fylax:dash', (e) => send(e.detail));   // the phone ask
 document.querySelectorAll('#scen .pbtn').forEach((b) => b.onclick = () => { scenario = b.dataset.s; document.querySelectorAll('#scen .pbtn').forEach((x) => x.classList.toggle('sel', x === b)); });
 $('arm').onclick = () => send({ op: 'arm', scenario, caller_id: $('cid').value, lang: $('lang').value });
 $('end').onclick = () => send({ op: 'end' });
-$('more').onclick = () => { const m = $('ctlMore'); m.hidden = !m.hidden; $('more').setAttribute('aria-expanded', String(!m.hidden)); $('more').textContent = m.hidden ? 'demo controls ▴' : 'demo controls ▾'; requestAnimationFrame(layoutMap); };
+$('more').onclick = () => { const m = $('ctlMore'); m.hidden = !m.hidden; $('more').setAttribute('aria-expanded', String(!m.hidden)); $('more').textContent = m.hidden ? 'demo controls ▴' : 'demo controls ▾'; };
 document.querySelectorAll('#dev input').forEach((i) => i.onchange = () => send({ op: 'device', key: i.dataset.k, on: i.checked }));
 document.querySelectorAll('#clk .pbtn').forEach((b) => b.onclick = () => send({ op: 'clock', hour: b.dataset.h === '' ? null : Number(b.dataset.h) }));
 $('bocStat').addEventListener('click', (e) => { if (e.target.tagName !== 'A') send({ op: 'boc_probe' }); });
@@ -455,14 +477,14 @@ function fitPhone() {
   document.documentElement.style.setProperty('--ps', s.toFixed(3));
 }
 let rz;
-addEventListener('resize', () => { fitPhone(); $('map').style.minHeight = ''; $('dash').style.gridTemplateRows = ''; clearTimeout(rz); rz = setTimeout(layoutMap, 80); });
+addEventListener('resize', () => { fitPhone(); clearTimeout(rz); rz = setTimeout(() => layoutMap(true), 80); });
 if (innerWidth <= 820) {
   document.body.classList.add('stack');
   if (coarse) $('mobile').hidden = false;   // a phone opened the site: offer to be the caller
 }
-$('mbAnyway').onclick = () => { $('mobile').hidden = true; fitPhone(); layoutMap(); window.FylaxPhone?.start(); };
-new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(layoutMap, 60); }).observe($('map'));
+$('mbAnyway').onclick = () => { $('mobile').hidden = true; fitPhone(); layoutMap(true); window.FylaxPhone?.start(); };
+new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => layoutMap(true), 60); }).observe($('map'));
 
 buildMap(); fitPhone(); render(true); connect();
 if ($('mobile').hidden) window.FylaxPhone?.start();
-requestAnimationFrame(() => { fitPhone(); layoutMap(); });
+requestAnimationFrame(() => { fitPhone(); layoutMap(true); });

@@ -218,6 +218,18 @@ try {
   await tap('#clHang');
   check('hang-up from the simulated phone ends the call', await until(dev, () => document.getElementById('callerHint').textContent.includes('ended')));
 
+  // ---- level pop-up: every pattern of a level, placeholders can be simulated (display only)
+  await lap.click('#mapNodes .m-hub:nth-of-type(12)').catch(() => {});   // fallback below if the order changes
+  if (!(await lap.evaluate(isVisible, '#lvPop'))) await lap.evaluate(() => [...document.querySelectorAll('.m-hub')].find((h) => h.textContent.includes('Money move'))?.click());
+  check('level pop-up opens with the level\'s patterns', await until(lap, () => !document.getElementById('lvPop').hidden && document.querySelectorAll('#lvPop .pr').length >= 5));
+  await lap.evaluate(() => { if (!document.querySelector('#lvPop [data-sim="slow_typing"]')) [...document.querySelectorAll('.m-hub')].find((h) => h.textContent.includes('Money move'))?.click(); });
+  await lap.click('#lvPop [data-sim="slow_typing"]');
+  check('simulate: placeholder "slow typing" lights up (demo) and raises the level to 6', await until(lap, () => !!document.querySelector('.m-leaf[data-p="slow_typing"].on.sim') && Number(document.getElementById('lvNum').textContent) >= 6));
+  await sleep(700); await shot('9b-level-popup');
+  await lap.click('#lvPop [data-sim="slow_typing"]');
+  check('clear: the placeholder goes away again', await until(lap, () => !document.querySelector('.m-leaf[data-p="slow_typing"].on')));
+  await lap.mouse.click(5, 300);
+
   // ---- layouts
   await lap.setViewportSize({ width: 1440, height: 900 });
   await sleep(500); await shot('10-1440x900');

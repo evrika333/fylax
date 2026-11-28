@@ -216,29 +216,25 @@
 
   <!-- ================================================================ Lemon: 7 levels + mind map -->
   <section id="dash">
-    <section id="ladderBox" class="card">
+    <section id="ladderBox" class="card lv-card">
       <div class="lv-now">
-        <div id="lvBadge" class="lv-badge" style="--lc:#2f9e5c"><small>level</small><b id="lvNum">1</b><small>of 7</small></div>
-        <div class="lv-txt">
-          <div class="lv-k">where you are right now</div>
-          <div id="lvName" class="lv-name">Calm</div>
-          <div id="lvLine" class="lv-line"></div>
-        </div>
+        <div id="lvBadge" class="lv-badge"><b id="lvNum">1</b><small>of 7</small></div>
+        <div class="lv-txt"><div id="lvName" class="lv-name">Calm</div><div id="lvLine" class="lv-line"></div></div>
+        <ol id="ladder" class="ladder" aria-label="the 7 levels"></ol>
         <div id="bankRisk" class="bank-risk" title="the bank's own risk model (details in the bank view)"></div>
       </div>
-      <ol id="ladder" class="ladder"></ol>
     </section>
 
     <section id="mapBox" class="card">
-      <div class="card-h"><b>behaviour map</b><span>every pattern a scam call goes through · lights up the moment it happens · <i class="key next"></i> what usually comes next</span></div>
-      <div id="map" class="map"><svg id="mapEdges" class="map-edges"></svg><div id="mapNodes"></div></div>
+      <div class="card-h"><b>behaviour map</b><span>grows as things happen · <i class="key"></i> likely next · click a level to see all its patterns</span></div>
+      <div id="map" class="map"><svg id="mapEdges" class="map-edges"></svg><div id="mapNodes"></div><div id="lvPop" class="lv-pop" hidden></div></div>
       <div id="said" class="said" hidden></div>
     </section>
 
     <section id="actBox" class="card">
-      <div class="card-h"><b>what to do now</b><span id="actFor"></span></div>
+      <div class="card-h"><b>do this now</b><span id="actFor"></span></div>
       <div id="actions" class="actions"></div>
-      <div class="card-h sub"><b>what Lemon saw</b><span>this call</span></div>
+      <div class="card-h sub"><b>what happened</b><span id="feedN"></span></div>
       <div id="feed" class="feed"></div>
     </section>
 
