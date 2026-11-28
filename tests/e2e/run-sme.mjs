@@ -9,7 +9,7 @@ import path from 'node:path';
 
 const here = path.dirname(new URL(import.meta.url).pathname);
 const ROOT = path.resolve(here, '../..');
-const BASE = process.env.FYLAX_URL || 'http://127.0.0.1:3300';
+const BASE = process.env.FYLAX_URL || 'http://127.0.0.1:3301';
 const KEY = readFileSync(path.join(ROOT, 'data/access_key'), 'utf8').trim();
 const SHOTS = process.env.SHOTS || path.join(here, 'out');
 mkdirSync(SHOTS, { recursive: true });

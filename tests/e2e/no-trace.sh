@@ -6,7 +6,7 @@
 # for each string, and lists audio-like files written during the call.
 set -u
 MIN="${1:-15}"
-ROOT="$HOME/fylax"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"   # the repo root
 fail=0
 mapfile -t PROBES
 echo "--- no-trace: ${#PROBES[@]} transcript strings, files changed in the last ${MIN} min"
