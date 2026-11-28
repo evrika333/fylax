@@ -228,6 +228,7 @@
 
     <section id="mapBox" class="card">
       <div class="card-h"><b>behaviour map</b><span>grows as things happen · <i class="key"></i> likely next · click a level to see all its patterns</span></div>
+      <div id="scnBar" class="scn-bar" hidden></div>
       <div id="map" class="map"><svg id="mapEdges" class="map-edges"></svg><div id="mapNodes"></div><div id="lvPop" class="lv-pop" hidden></div></div>
       <div id="said" class="said" hidden></div>
     </section>
@@ -247,8 +248,11 @@
         <span class="seg" id="scen"><button type="button" data-s="A" class="pbtn sm">A · real bank agent</button><button type="button" data-s="B" class="pbtn sm">B · scammer</button></span>
         <button type="button" id="arm" class="pbtn sm pri">arm call ▸</button>
         <button type="button" id="end" class="pbtn sm">end call</button>
+        <button type="button" id="scnBtn" class="pbtn sm" aria-expanded="false">▶ scenarios</button>
+        <button type="button" id="reset" class="pbtn sm" title="end any call and start again from level 1 (also unfreezes the demo card)">↺ reset</button>
         <button type="button" id="more" class="pbtn sm ghost" aria-expanded="false">demo controls ▴</button>
       </div>
+      <div id="scnPop" class="ctl-more scn-pop" hidden></div>
       <div id="ctlMore" class="ctl-more" hidden>
         <div>
           <h4>call</h4>

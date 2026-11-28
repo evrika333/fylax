@@ -700,6 +700,21 @@ class Hub:
         self.timeline("card unfrozen by customer", "info")
         return res
 
+    async def reset(self):
+        """Demo reset: end any call, start again from a blank state (level 1), unfreeze the demo
+        card and refresh every open screen."""
+        await self.end_call("reset")
+        mocks.unfreeze_card(CUSTOMER["card_id"])
+        self.s = CallState.blank()
+        self.history.clear()
+        self.registry.clear()
+        self.clock_override = None
+        self.logline("demo reset: blank state, card unfrozen")
+        snap = self.snapshot()
+        for d in list(self.dashboards):
+            d.send(snap)
+        self.phones_all({"type": "state", "state": self.phone_state()})
+
     async def registry_check(self):
         """The customer asks the Lemon app "is BoC calling me right now?": the same registry lookup as on answer."""
         t = time.perf_counter()

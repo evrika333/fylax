@@ -200,8 +200,14 @@ async def dashboard_cmd(m: dict):
         pid = str(m.get("id", ""))
         if re.fullmatch(r"[a-z0-9_]{1,40}", pid):
             on = bool(m.get("on", True))
-            hub.emit({"type": "pattern", "id": pid, "on": on})
+            ev = {"type": "pattern", "id": pid, "on": on}
+            for k, n in (("note", 200), ("scenario", 60), ("step", 4), ("of", 4)):   # scenario player: narration for every screen
+                if m.get(k) not in (None, ""):
+                    ev[k] = str(m[k])[:n]
+            hub.emit(ev)
             hub.logline(f"demo: behaviour pattern {pid} {'simulated' if on else 'cleared'} (display only, not scored)")
+    elif op == "reset":
+        await hub.reset()
     elif op == "end":
         await hub.end_call("dashboard")
     elif op == "release":

@@ -181,6 +181,24 @@ body.live #dash { position: relative; min-width: 0; min-height: 0; padding: 12px
 .payments .pay .ok { color: var(--leaf); } .payments .pay .bad { color: #c0392b; } .payments .pay .warn { color: #a46f00; }
 .payments .pay .pbtn { margin: 5px 6px 0 0; }
 
+/* scenario player */
+.scn-bar { position: relative; flex: none; display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding: 7px 10px 9px; border-radius: 11px; overflow: hidden;
+  background: color-mix(in srgb, var(--c) 9%, #fff); border: 1px solid color-mix(in srgb, var(--c) 40%, #fff); font-size: 13px; animation: paneIn .25s; }
+.scn-bar .sb-k { font-weight: 750; color: color-mix(in srgb, var(--c) 80%, #000); white-space: nowrap; }
+.scn-bar .sb-s { font-size: 11.5px; color: var(--ink3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scn-bar .sb-n { flex: 1; min-width: 0; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scn-bar .sb-c { display: flex; gap: 4px; flex: none; }
+.scn-bar .sb-bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--c); transition: width .5s; }
+.scn-pop { grid-template-columns: 1fr; gap: 8px; }
+.scn-h b { font-size: 14px; color: var(--ink); margin-right: 8px; } .scn-h span { font-size: 12px; color: var(--ink3); }
+.scn-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.scn-item { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; text-align: left; padding: 9px 11px; border-radius: 12px; cursor: pointer;
+  background: #fff; border: 1.5px solid var(--line); font: 13px var(--sans); color: var(--ink2); }
+.scn-item:hover { border-color: var(--c); background: color-mix(in srgb, var(--c) 6%, #fff); }
+.scn-item b { display: block; color: var(--ink); font-size: 13.5px; } .scn-item small { display: block; color: var(--ink3); font-size: 12px; line-height: 1.35; margin-top: 1px; }
+.scn-lv { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--c); color: #fff; font-weight: 750; }
+.scn-n { font-size: 12px; font-weight: 650; color: color-mix(in srgb, var(--c) 75%, #000); white-space: nowrap; }
+
 /* memory-wipe notice */
 body.live #wipe { left: auto; right: 16px; top: auto; bottom: 60px; transform: none; width: min(400px, 90%); background: #fff; color: var(--ink2); text-shadow: none;
   border: 1px solid #a8d5b0; border-radius: 14px; box-shadow: 0 16px 40px rgba(40, 36, 20, .16); padding: 12px 14px; z-index: 8; }

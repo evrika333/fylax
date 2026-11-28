@@ -2,7 +2,7 @@
 // as things happen, and "do this now". Fed by the same /ws/dashboard stream as the bank view.
 // Levels, patterns and actions are data in levels.js. No browser storage is used; caller quotes
 // live only in this page's memory and are dropped on the wipe event.
-const { LEVELS, PATTERNS, ACTIONS, SOURCES } = window.LemonLevels;   // levels.js, a plain <script> stamped with ?v= by the server
+const { LEVELS, PATTERNS, ACTIONS, SOURCES, SCENARIOS = [] } = window.LemonLevels;   // levels.js, a plain <script> stamped with ?v= by the server
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -21,18 +21,21 @@ let ws, callState = {}, t0 = 0, scenario = 'B', payments = {}, device = {}, regi
 let level = 1, shownLevel = 0, showAllActs = false, actsLevel = 0, popLevel = 0;
 const riskCodes = new Set();      // signal codes in the latest risk update
 const simulated = new Set();      // placeholder patterns switched on by hand (demo)
+const fromScenario = new Set();   // ...or by the scenario player (its bar already says it's a simulation)
 const seen = new Map();           // pattern id -> { rel, live, fresh }
 const quotes = {};                // signal code -> latest caller quote (RAM only)
 const done = new Set();           // action keys the user already did
 const feed = [];
-let lastSaid = '';
+let lastSaid = '', narr = null;   // narr = the scenario line shown on every screen
 function resetCall() {
-  riskCodes.clear(); simulated.clear(); seen.clear(); done.clear(); feed.length = 0; payments = {}; registry = null; risk = null; maxTier = 'T0'; device = {};
+  if (!play) { narr = null; renderScnBar(); }   // a scenario that's starting keeps its line
+  riskCodes.clear(); simulated.clear(); fromScenario.clear(); scnT0 = 0; seen.clear(); done.clear(); feed.length = 0; payments = {}; registry = null; risk = null; maxTier = 'T0'; device = {};
   for (const k in quotes) delete quotes[k];
   lastSaid = ''; $('said').hidden = true; $('wipe').hidden = true; showAllActs = false;
   renderPayments();
 }
-const relNow = (ev) => (typeof ev?.rel === 'number' ? ev.rel : t0 ? (Date.now() - t0) / 1000 : 0);
+let scnT0 = 0;   // scenario clock (no call clock while a scenario plays)
+const relNow = (ev) => (typeof ev?.rel === 'number' && ev.rel > 0 ? ev.rel : t0 ? (Date.now() - t0) / 1000 : scnT0 ? (Date.now() - scnT0) / 1000 : 0);
 const fmtRel = (r) => { r = Math.max(0, r || 0); return `${String(Math.floor(r / 60)).padStart(2, '0')}:${String(Math.floor(r % 60)).padStart(2, '0')}`; };
 
 // signals present right now: the risk model's + the ones read straight from call/device/payment state
@@ -49,6 +52,8 @@ function liveSignals() {
   if (pays.some((p) => p.status === 'completed' && tierN(p.tier) === 0)) s.add('payment_ok');
   if (pays.some((p) => p.status === 'held' || p.status === 'blocked') || tierN(maxTier) >= 3) s.add('payment_held');
   if (risk?.hard_rules?.length) s.add('rule_hit');
+  if (narr && !narr.done && [...fromScenario].some((id) => P[id].src === 'call')) s.add('call_live');   // a scenario's call counts as a call
+  if (fromScenario.has('verified')) s.add('call_verified');
   return s;
 }
 
@@ -61,7 +66,7 @@ function evaluate(replay, ev) {
     const st = seen.get(p.id);
     if (on && !st) {
       seen.set(p.id, { rel: relNow(ev), live: true, fresh: !replay });
-      addFeed({ rel: relNow(ev), lv: p.level, text: p.label + (simulated.has(p.id) ? ' (demo)' : ''), ok: p.level === 1 });
+      addFeed({ rel: relNow(ev), lv: p.level, text: p.label + (simulated.has(p.id) && !fromScenario.has(p.id) ? ' (demo)' : ''), ok: p.level === 1 });
     } else if (st) {
       if (st.live && !on && p.level > 1) addFeed({ rel: relNow(ev), lv: p.level, text: `${p.label}: stopped`, ok: true });
       st.live = on;
@@ -225,7 +230,7 @@ function renderMap() {
     el.querySelector('.mq').textContent = q ? `“${q}”` : '';
     el.classList.toggle('on', !!st);
     el.classList.toggle('resolved', !!st && !st.live && p.level > 1);
-    el.classList.toggle('sim', simulated.has(p.id));
+    el.classList.toggle('sim', simulated.has(p.id) && !fromScenario.has(p.id));
     el.classList.toggle('next', !st && p.level === level + 1);
     if (st?.fresh) { st.fresh = false; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 1300); }
     el.title = `level ${p.level} · ${LV[p.level].name} · ${SOURCES[p.src]?.name || p.src}\n${p.label}: ${p.hint}` +
@@ -263,6 +268,61 @@ function renderPop() {
   pop.style.top = Math.max(6, Math.min(H - ph - 6, y)) + 'px';
 }
 document.addEventListener('click', (e) => { if (popLevel && !e.target.closest('#lvPop')) { popLevel = 0; renderPop(); } });
+
+// ------------------------------------------------------------------ scenario player (display only)
+// Plays one of SCENARIOS step by step: reset, then every STEP_MS it lights the next pattern
+// through the server (op "pattern" with a line of narration), so every open screen follows.
+const STEP_MS = 2600;
+let play = null;   // { s, i, timer, paused } on the page that plays it
+function renderScnPop() {
+  $('scnPop').innerHTML = `<div class="scn-h"><b>Play a scenario</b><span>resets to level 1, then lights one behaviour every ${STEP_MS / 1000} s (display only, not scored)</span></div>` +
+    `<div class="scn-list">${SCENARIOS.map((x) => {
+      const top = Math.max(...x.steps.map(([id]) => P[id]?.level || 1));
+      return `<button type="button" class="scn-item" data-scn="${x.id}" style="--c:${LV[top].color}"><span class="scn-lv">${top}</span><span><b>${esc(x.name)}</b><small>${esc(x.blurb)}</small></span><span class="scn-n">${x.steps.length} steps ▸</span></button>`;
+    }).join('')}</div>`;
+  $('scnPop').querySelectorAll('[data-scn]').forEach((b) => b.onclick = () => startScenario(b.dataset.scn));
+}
+function startScenario(id) {
+  const sc = SCENARIOS.find((x) => x.id === id); if (!sc) return;
+  if (['ringing', 'connected'].includes(callState.state) && !confirm('A call is running. The scenario ends it and starts from level 1. Go ahead?')) return;
+  stopScenario();
+  $('scnPop').hidden = true;
+  send({ op: 'reset' });
+  play = { s: sc, i: 0, timer: 0, paused: false };
+  play.timer = setTimeout(stepScenario, 900);   // give the reset snapshot time to arrive
+  narrate({ scenario: sc.name, step: 0, of: sc.steps.length, note: sc.blurb, lv: 1 });
+}
+function stepScenario() {
+  if (!play) return;
+  clearTimeout(play.timer);
+  const { s: sc } = play;
+  if (play.i >= sc.steps.length) { finishScenario(); return; }
+  const [id, note] = sc.steps[play.i++];
+  send({ op: 'pattern', id, on: true, note, scenario: sc.name, step: play.i, of: sc.steps.length });
+  if (!play.paused) play.timer = setTimeout(stepScenario, STEP_MS);
+}
+function finishScenario() {
+  const sc = play.s; play = null;
+  narrate({ scenario: sc.name, step: sc.steps.length, of: sc.steps.length, note: `Finished at level ${level} · ${LV[level].name}. "Do this now" shows how Lemon would protect the customer.`, lv: level, done: true });
+}
+function stopScenario() { if (play) { clearTimeout(play.timer); play = null; } renderScnBar(); }
+function narrate(n) { narr = n; renderScnBar(); }
+function renderScnBar() {
+  const bar = $('scnBar');
+  if (!narr) { bar.hidden = true; return; }
+  const mine = !!play, pct = narr.of ? Math.round((narr.step / narr.of) * 100) : 0;
+  bar.style.setProperty('--c', LV[narr.lv]?.color || 'var(--lc)');
+  bar.innerHTML = `<span class="sb-k">${narr.done ? '✓' : '▶'} ${esc(narr.scenario)}</span><span class="sb-s">${narr.step ? `step ${narr.step}/${narr.of}` : 'starting'}</span>` +
+    `<span class="sb-n">${esc(narr.note || '')}</span>` +
+    (mine ? `<span class="sb-c"><button type="button" class="pbtn xs" data-p>${play.paused ? '▶ play' : '❚❚ pause'}</button><button type="button" class="pbtn xs" data-n>next ▸</button><button type="button" class="pbtn xs" data-s>■ stop</button></span>`
+      : `<span class="sb-c"><button type="button" class="pbtn xs" data-x title="hide">✕</button></span>`) +
+    `<i class="sb-bar" style="width:${pct}%"></i>`;
+  bar.hidden = false;
+  bar.querySelector('[data-p]')?.addEventListener('click', () => { play.paused = !play.paused; clearTimeout(play.timer); if (!play.paused) play.timer = setTimeout(stepScenario, 400); renderScnBar(); });
+  bar.querySelector('[data-n]')?.addEventListener('click', () => stepScenario());
+  bar.querySelector('[data-s]')?.addEventListener('click', () => { stopScenario(); narr = null; renderScnBar(); });
+  bar.querySelector('[data-x]')?.addEventListener('click', () => { narr = null; renderScnBar(); });
+}
 
 // ------------------------------------------------------------------ render: do this now + what happened
 const PHONE = {
@@ -349,6 +409,8 @@ function onNode(n, replay) {
 function onPattern(m, replay) {
   if (!P[m.id]) return;
   if (m.on) simulated.add(m.id); else { simulated.delete(m.id); seen.delete(m.id); }
+  if (m.scenario) { fromScenario.add(m.id); if (Number(m.step) === 1 || !scnT0) scnT0 = Date.now(); }
+  if (m.scenario) narrate({ scenario: m.scenario, step: Number(m.step), of: Number(m.of), note: m.note, lv: P[m.id].level });
   evaluate(replay, m);
 }
 function onState(s, replay) {
@@ -451,9 +513,14 @@ function connect() {
 const send = (o) => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
 window.addEventListener('fylax:dash', (e) => send(e.detail));   // the phone asks (e.g. "uninstall RemoteDesk")
 document.querySelectorAll('#scen .pbtn').forEach((b) => b.onclick = () => { scenario = b.dataset.s; document.querySelectorAll('#scen .pbtn').forEach((x) => x.classList.toggle('sel', x === b)); });
-$('arm').onclick = () => send({ op: 'arm', scenario, caller_id: $('cid').value, lang: $('lang').value });
+$('arm').onclick = () => { stopScenario(); send({ op: 'arm', scenario, caller_id: $('cid').value, lang: $('lang').value }); };
+$('reset').onclick = () => {
+  if (['ringing', 'connected'].includes(callState.state) && !confirm('A call is running. Reset ends it and starts again from level 1. Go ahead?')) return;
+  stopScenario(); send({ op: 'reset' });
+};
 $('end').onclick = () => send({ op: 'end' });
-$('more').onclick = () => { const m = $('ctlMore'); m.hidden = !m.hidden; $('more').setAttribute('aria-expanded', String(!m.hidden)); $('more').textContent = m.hidden ? 'demo controls ▴' : 'demo controls ▾'; };
+$('scnBtn').onclick = () => { const m = $('scnPop'); m.hidden = !m.hidden; $('ctlMore').hidden = true; $('scnBtn').setAttribute('aria-expanded', String(!m.hidden)); if (!m.hidden) renderScnPop(); };
+$('more').onclick = () => { $('scnPop').hidden = true; const m = $('ctlMore'); m.hidden = !m.hidden; $('more').setAttribute('aria-expanded', String(!m.hidden)); $('more').textContent = m.hidden ? 'demo controls ▴' : 'demo controls ▾'; };
 document.querySelectorAll('#dev input').forEach((i) => i.onchange = () => send({ op: 'device', key: i.dataset.k, on: i.checked }));
 document.querySelectorAll('#clk .pbtn').forEach((b) => b.onclick = () => send({ op: 'clock', hour: b.dataset.h === '' ? null : Number(b.dataset.h) }));
 $('bocStat').addEventListener('click', (e) => { if (e.target.tagName !== 'A') send({ op: 'boc_probe' }); });
