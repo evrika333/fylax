@@ -29,9 +29,9 @@ export function CallScreen({ phone }: { phone: PhoneModel }) {
         <div id="clTimer" className="cl-timer text-[17px] text-white/80 tabular">{inCall ? timer : '00:00'}</div>
       </div>
       <div id="clFy" className={cn('cl-fy mt-5 flex w-full items-start gap-3 rounded-[20px] p-3.5 text-[14px] leading-snug', b ? b.kind : 'checking',
-        !b ? 'bg-white/10' : verified ? 'bg-[#34c759]/22 ring-1 ring-[#34c759]/60' : 'bg-[#ff3b30]/26 ring-1 ring-[#ff3b30]/70')}>
+        !b ? 'bg-white/10' : verified ? 'bg-[#f5c400]/22 ring-1 ring-[#f5c400]/60' : 'bg-[#ff3b30]/26 ring-1 ring-[#ff3b30]/70')}>
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-white">
-          {b ? (verified ? <ShieldCheck className="h-5 w-5 text-[#1f8f46]" /> : <ShieldAlert className="h-5 w-5 text-[#d70015]" />) : <LemonMark className="h-7 w-7 animate-pulse" />}
+          {b ? (verified ? <ShieldCheck className="h-5 w-5 text-[#8a6d00]" /> : <ShieldAlert className="h-5 w-5 text-[#d70015]" />) : <LemonMark className="h-7 w-7 animate-pulse" />}
         </span>
         {b ? (
           <span><b className="block font-semibold">{b.el}</b><span className="block text-white/85">{b.en}</span>
@@ -41,7 +41,7 @@ export function CallScreen({ phone }: { phone: PhoneModel }) {
       <div id="clNudge" hidden={!phone.nudge} className="cl-nudge mt-2.5 w-full rounded-[16px] bg-[#ff9f0a]/22 p-3 text-[14px] ring-1 ring-[#ff9f0a]/60">
         {phone.nudge && <>{phone.nudge.el}<span className="block text-white/75">{phone.nudge.en}</span></>}
       </div>
-      <div className="cl-meter mt-4 h-1.5 w-40 overflow-hidden rounded-full bg-white/12"><motion.i id="clLvl" className="block h-full rounded-full bg-[#34c759]" animate={{ width: `${Math.round(phone.micLevel * 100)}%` }} transition={{ duration: 0.1 }} /></div>
+      <div className="cl-meter mt-4 h-1.5 w-40 overflow-hidden rounded-full bg-white/12"><motion.i id="clLvl" className="block h-full rounded-full bg-[#f5c400]" animate={{ width: `${Math.round(phone.micLevel * 100)}%` }} transition={{ duration: 0.1 }} /></div>
       <div id="clAudio" className="cl-audio mt-2 h-6 text-center text-[13px] text-white/60">
         {phone.needsAudioTap ? <button type="button" id="clResume" onClick={() => void phone.resumeAudio()} className="inline-flex items-center gap-1.5 rounded-full bg-white/16 px-3 py-1 text-white"><Volume2 className="h-4 w-4" /> tap for call audio</button> : phone.audioStatus}
       </div>

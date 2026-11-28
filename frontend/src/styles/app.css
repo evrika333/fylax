@@ -21,20 +21,20 @@
 @property --ink { syntax: '<color>'; inherits: true; initial-value: #121417; }
 @property --muted { syntax: '<color>'; inherits: true; initial-value: #565c66; }
 @property --line { syntax: '<color>'; inherits: true; initial-value: #e4e1d7; }
-@property --lv { syntax: '<color>'; inherits: true; initial-value: #2f9e5c; }
-@property --lv-ink { syntax: '<color>'; inherits: true; initial-value: #1d6b3d; }
+@property --lv { syntax: '<color>'; inherits: true; initial-value: #f5d000; }
+@property --lv-ink { syntax: '<color>'; inherits: true; initial-value: #6b5a00; }
 @property --glow-alpha { syntax: '<number>'; inherits: true; initial-value: 0; }
 @property --glow-size { syntax: '<length>'; inherits: true; initial-value: 0px; }
 
 :root {
   /* the 7 threat-level colours: fill, text on a light background, text on a dark background */
-  --lv1: #2f9e5c; --lv1-on-light: #1d6b3d; --lv1-on-dark: #6fd69a;
-  --lv2: #7aa83a; --lv2-on-light: #4b6d1d; --lv2-on-dark: #a9d76d;
-  --lv3: #c9ad00; --lv3-on-light: #6e5f00; --lv3-on-dark: #f0d84a;
-  --lv4: #e59a00; --lv4-on-light: #8a5600; --lv4-on-dark: #ffc04d;
-  --lv5: #ec7a1f; --lv5-on-light: #9a4708; --lv5-on-dark: #ffa463;
-  --lv6: #e04a2a; --lv6-on-light: #a52a12; --lv6-on-dark: #ff8a70;
-  --lv7: #c62828; --lv7-on-light: #9b1515; --lv7-on-dark: #ff7a7a;
+  --lv1: #f5d000; --lv1-on-light: #6b5a00; --lv1-on-dark: #ffe45c; --lv1-fg: #1c1800;
+  --lv2: #f2b705; --lv2-on-light: #6e5200; --lv2-on-dark: #ffd25e; --lv2-fg: #1c1800;
+  --lv3: #ee9f0a; --lv3-on-light: #7a4a00; --lv3-on-dark: #ffc15a; --lv3-fg: #1c1400;
+  --lv4: #e8820f; --lv4-on-light: #8a4a00; --lv4-on-dark: #ffb05c; --lv4-fg: #ffffff;
+  --lv5: #ec6a1f; --lv5-on-light: #9a4008; --lv5-on-dark: #ffa070; --lv5-fg: #ffffff;
+  --lv6: #e04a2a; --lv6-on-light: #a52a12; --lv6-on-dark: #ff8a70; --lv6-fg: #ffffff;
+  --lv7: #c62828; --lv7-on-light: #9b1515; --lv7-on-dark: #ff7a7a; --lv7-fg: #ffffff;
   --lemon: #f5d000; --lemon-ink: #1c1800;
 
   /* motion */
@@ -45,13 +45,13 @@
 }
 
 /* ---------------------------------------------------------------- one token set per level */
-:root, [data-level='1'] { --bg: #f7f6f1; --surface: #ffffff; --surface-2: #f2f0e9; --ink: #121417; --muted: #565c66; --line: #e4e1d7; --lv: var(--lv1); --lv-ink: var(--lv1-on-light); --glow-alpha: 0; --glow-size: 0px; --pulse: 6s; }
-[data-level='2'] { --bg: #f1f0e8; --surface: #ffffff; --surface-2: #ebe9e0; --ink: #121417; --muted: #555b64; --line: #dedad0; --lv: var(--lv2); --lv-ink: var(--lv2-on-light); --glow-alpha: 0.16; --glow-size: 70px; --pulse: 6s; }
-[data-level='3'] { --bg: #e7e5da; --surface: #fbfaf5; --surface-2: #e2dfd4; --ink: #111316; --muted: #50565f; --line: #d3cfc2; --lv: var(--lv3); --lv-ink: var(--lv3-on-light); --glow-alpha: 0.24; --glow-size: 100px; --pulse: 4.8s; }
-[data-level='4'] { --bg: #d6d2c4; --surface: #f3f1e8; --surface-2: #d0ccbd; --ink: #0f1114; --muted: #474c54; --line: #c2bdae; --lv: var(--lv4); --lv-ink: var(--lv4-on-light); --glow-alpha: 0.32; --glow-size: 130px; --pulse: 3.8s; }
-[data-level='5'] { --bg: #2a2c32; --surface: #34373e; --surface-2: #2e3036; --ink: #f5f3ee; --muted: #c0c4cc; --line: #474b54; --lv: var(--lv5); --lv-ink: var(--lv5-on-dark); --glow-alpha: 0.42; --glow-size: 160px; --pulse: 2.8s; }
-[data-level='6'] { --bg: #18191e; --surface: #24262c; --surface-2: #1e2025; --ink: #f6f4ef; --muted: #b9bdc6; --line: #383b43; --lv: var(--lv6); --lv-ink: var(--lv6-on-dark); --glow-alpha: 0.56; --glow-size: 190px; --pulse: 1.9s; }
-[data-level='7'] { --bg: #0b0b0e; --surface: #18181c; --surface-2: #121216; --ink: #f8f6f2; --muted: #b6b9c1; --line: #2e2f36; --lv: var(--lv7); --lv-ink: var(--lv7-on-dark); --glow-alpha: 0.78; --glow-size: 230px; --pulse: 1.05s; }
+:root, [data-level='1'] { --bg: #fbf8ea; --surface: #ffffff; --surface-2: #f2f0e9; --ink: #121417; --muted: #565c66; --line: #e4e1d7; --lv: var(--lv1); --lv-fg: var(--lv1-fg); --lv-ink: var(--lv1-on-light); --glow-alpha: 0; --glow-size: 0px; --pulse: 6s; }
+[data-level='2'] { --bg: #f1f0e8; --surface: #ffffff; --surface-2: #ebe9e0; --ink: #121417; --muted: #555b64; --line: #dedad0; --lv: var(--lv2); --lv-fg: var(--lv2-fg); --lv-ink: var(--lv2-on-light); --glow-alpha: 0.16; --glow-size: 70px; --pulse: 6s; }
+[data-level='3'] { --bg: #e7e5da; --surface: #fbfaf5; --surface-2: #e2dfd4; --ink: #111316; --muted: #50565f; --line: #d3cfc2; --lv: var(--lv3); --lv-fg: var(--lv3-fg); --lv-ink: var(--lv3-on-light); --glow-alpha: 0.24; --glow-size: 100px; --pulse: 4.8s; }
+[data-level='4'] { --bg: #d6d2c4; --surface: #f3f1e8; --surface-2: #d0ccbd; --ink: #0f1114; --muted: #474c54; --line: #c2bdae; --lv: var(--lv4); --lv-fg: var(--lv4-fg); --lv-ink: var(--lv4-on-light); --glow-alpha: 0.32; --glow-size: 130px; --pulse: 3.8s; }
+[data-level='5'] { --bg: #2a2c32; --surface: #34373e; --surface-2: #2e3036; --ink: #f5f3ee; --muted: #c0c4cc; --line: #474b54; --lv: var(--lv5); --lv-fg: var(--lv5-fg); --lv-ink: var(--lv5-on-dark); --glow-alpha: 0.42; --glow-size: 160px; --pulse: 2.8s; }
+[data-level='6'] { --bg: #18191e; --surface: #24262c; --surface-2: #1e2025; --ink: #f6f4ef; --muted: #b9bdc6; --line: #383b43; --lv: var(--lv6); --lv-fg: var(--lv6-fg); --lv-ink: var(--lv6-on-dark); --glow-alpha: 0.56; --glow-size: 190px; --pulse: 1.9s; }
+[data-level='7'] { --bg: #0b0b0e; --surface: #18181c; --surface-2: #121216; --ink: #f8f6f2; --muted: #b6b9c1; --line: #2e2f36; --lv: var(--lv7); --lv-fg: var(--lv7-fg); --lv-ink: var(--lv7-on-dark); --glow-alpha: 0.78; --glow-size: 230px; --pulse: 1.05s; }
 
 /* ---------------------------------------------------------------- Tailwind theme (utilities read the live tokens) */
 @theme inline {
@@ -68,7 +68,8 @@
   --color-lemon-ink: var(--lemon-ink);
   --color-lv1: var(--lv1); --color-lv2: var(--lv2); --color-lv3: var(--lv3); --color-lv4: var(--lv4);
   --color-lv5: var(--lv5); --color-lv6: var(--lv6); --color-lv7: var(--lv7);
-  --color-ok: #2f9e5c;
+  --color-level-fg: var(--lv-fg);
+  --color-ok: #b89400;
   --color-danger: #d33a2c;
   --text-display: 5.5rem;
   --text-display--line-height: 1;
@@ -136,7 +137,7 @@ html, :where(.bg-canvas, .bg-surface, .bg-surface-2, .bg-level, .border-line, .t
 @keyframes ring-wave { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(1.7); opacity: 0; } }
 @keyframes ring-shake { 0%, 60%, 100% { transform: rotate(0); } 10%, 30%, 50% { transform: rotate(-12deg); } 20%, 40% { transform: rotate(12deg); } }
 @keyframes ping-ring { from { opacity: 1; } to { opacity: 0; } }
-.ping-ok { box-shadow: inset 0 0 0 4px #34c759, inset 0 0 40px #34c75988; }
+.ping-ok { box-shadow: inset 0 0 0 4px #f5c400, inset 0 0 40px #f5c40088; }
 .ping-warn { box-shadow: inset 0 0 0 4px #ff9f0a, inset 0 0 40px #ff9f0a88; }
 .ping-bad { box-shadow: inset 0 0 0 4px #ff3b30, inset 0 0 50px #ff3b3099; }
 @keyframes vc-bar { 0%, 100% { height: 10px; } 50% { height: 52px; } }

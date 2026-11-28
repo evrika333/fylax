@@ -11,9 +11,9 @@ export function ScenarioCard({ id, name, blurb, steps, topLevel, onPlay }: {
       data-scn={id}
       onClick={onPlay}
       className="scn-item group grid grid-cols-[3rem_1fr_auto] items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-card"
-      style={{ ['--c' as string]: `var(--lv${topLevel})` }}
+      style={{ ['--c' as string]: `var(--lv${topLevel})`, ['--fg' as string]: `var(--lv${topLevel}-fg)` }}
     >
-      <span className="flex h-12 w-12 flex-col items-center justify-center rounded-xl bg-[var(--c)] text-white">
+      <span className="flex h-12 w-12 flex-col items-center justify-center rounded-xl bg-[var(--c)] text-[var(--fg)]">
         <span className="text-[0.6rem] font-bold uppercase leading-none opacity-85">to</span>
         <span className="text-xl font-extrabold leading-none tabular">{topLevel}</span>
       </span>

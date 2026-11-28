@@ -7,8 +7,8 @@ import { cn } from '../cn';
 export type AppKind = 'phone' | 'messages' | 'bank' | 'lemon' | 'photos' | 'remote';
 
 const STYLE: Record<AppKind, { bg: string; icon: ReactNode }> = {
-  phone: { bg: 'bg-[linear-gradient(180deg,#5cf777,#0abf32)]', icon: <Phone className="h-8 w-8 text-white" fill="white" strokeWidth={0} /> },
-  messages: { bg: 'bg-[linear-gradient(180deg,#5cf777,#0abf32)]', icon: <MessageCircle className="h-8 w-8 text-white" fill="white" strokeWidth={0} /> },
+  phone: { bg: 'bg-[linear-gradient(180deg,#ffe14d,#f0b400)]', icon: <Phone className="h-8 w-8 text-white" fill="white" strokeWidth={0} /> },
+  messages: { bg: 'bg-[linear-gradient(180deg,#ffe14d,#f0b400)]', icon: <MessageCircle className="h-8 w-8 text-white" fill="white" strokeWidth={0} /> },
   bank: { bg: 'bg-[#00677f] overflow-hidden', icon: <img src={bocIcon} alt="" className="h-full w-full" draggable={false} /> },
   lemon: { bg: 'bg-white', icon: <LemonMark className="h-11 w-11" /> },
   photos: { bg: 'bg-white', icon: <Image className="h-8 w-8 text-[#ff9f0a]" strokeWidth={2.2} /> },

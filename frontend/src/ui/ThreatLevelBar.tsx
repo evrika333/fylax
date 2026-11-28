@@ -21,7 +21,7 @@ export function ThreatLevelBar({ level, onSelect, size = 'md' }: { level: number
         const state = l.n < level ? 'reached' : l.n === level ? 'current' : l.n === level + 1 ? 'next' : '';
         return (
           // arrows overlap by TIP - 4 px, so a thin gap shows the chevron between them
-          <li key={l.n} className={cn('relative min-w-0 flex-1', state)} style={{ ['--c' as string]: `var(--lv${l.n})`, marginLeft: first ? 0 : -(TIP - 4) }}>
+          <li key={l.n} className={cn('relative min-w-0 flex-1', state)} style={{ ['--c' as string]: `var(--lv${l.n})`, ['--fg' as string]: `var(--lv${l.n}-fg)`, marginLeft: first ? 0 : -(TIP - 4) }}>
             <button
               type="button"
               onClick={() => onSelect?.(l.n)}
@@ -40,8 +40,8 @@ export function ThreatLevelBar({ level, onSelect, size = 'md' }: { level: number
               {state === 'current' && (
                 <motion.span layoutId="level-current" className="absolute inset-0 bg-[var(--c)]" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />
               )}
-              <span className={cn('relative font-extrabold tabular', lg ? 'text-4xl leading-none compact:text-3xl' : 'text-sm', state === 'current' ? 'text-white' : 'text-ink')}>{l.n}</span>
-              <span className={cn('relative w-full truncate font-semibold', lg ? 'mt-1 text-[0.85rem] compact:text-xs' : 'text-xs', state === 'current' ? 'text-white/95' : 'text-muted')}>{l.name}</span>
+              <span className={cn('relative font-extrabold tabular', lg ? 'text-4xl leading-none compact:text-3xl' : 'text-sm', state === 'current' ? 'text-[var(--fg)]' : 'text-ink')}>{l.n}</span>
+              <span className={cn('relative w-full truncate font-semibold', lg ? 'mt-1 text-[0.85rem] compact:text-xs' : 'text-xs', state === 'current' ? 'text-[var(--fg)] opacity-90' : 'text-muted')}>{l.name}</span>
             </button>
           </li>
         );

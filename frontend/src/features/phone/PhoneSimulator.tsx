@@ -26,8 +26,8 @@ import { RecentsScreen } from './screens/RecentsScreen';
 const NOTE_ICON = {
   lemon: <span className="grid h-full w-full place-items-center bg-white"><LemonMark className="h-8 w-8" /></span>,
   bank: <img src={bocIcon} alt="" className="h-full w-full" />,
-  call: <span className="grid h-full w-full place-items-center bg-[#34c759]"><PhoneIcon className="h-5 w-5 text-white" fill="white" strokeWidth={0} /></span>,
-  msg: <span className="grid h-full w-full place-items-center bg-[#34c759]"><MessageCircle className="h-5 w-5 text-white" fill="white" strokeWidth={0} /></span>,
+  call: <span className="grid h-full w-full place-items-center bg-[#f5c400]"><PhoneIcon className="h-5 w-5 text-white" fill="white" strokeWidth={0} /></span>,
+  msg: <span className="grid h-full w-full place-items-center bg-[#f5c400]"><MessageCircle className="h-5 w-5 text-white" fill="white" strokeWidth={0} /></span>,
 };
 
 /** The content of the simulated customer phone (goes inside a PhoneFrame). */
@@ -58,11 +58,11 @@ export function PhoneScreen({ phone, ladder }: { phone: PhoneModel; ladder: Prev
         left={
           <span className="sb-left flex items-center gap-1.5">
             {inCall && phone.app !== 'call'
-              ? <button type="button" id="phPill" onClick={() => phone.open('call')} className="sb-pill flex items-center gap-1 rounded-full bg-[#34c759] px-2.5 py-0.5 text-[14px] text-white"><PhoneIcon className="h-3.5 w-3.5" fill="white" strokeWidth={0} /><span id="phPillT" className="tabular">{timer}</span></button>
+              ? <button type="button" id="phPill" onClick={() => phone.open('call')} className="sb-pill flex items-center gap-1 rounded-full bg-[#f5c400] px-2.5 py-0.5 text-[14px] text-white"><PhoneIcon className="h-3.5 w-3.5" fill="white" strokeWidth={0} /><span id="phPillT" className="tabular">{timer}</span></button>
               : <span id="sbTime" className="tabular">{hhmm(clock)}</span>}
             <button type="button" id="lemBadge" onClick={() => phone.open('lemon')} title={`Lemon · level ${phone.level} of 7 · ${L.name}${phone.locked ? ' · money actions locked' : ''}`}
-              className={cn('lem-badge flex items-center gap-1 rounded-full py-0.5 pl-0.5 pr-1.5 text-[12px] font-bold text-white transition-colors', (phone.level >= 4 || phone.locked) && 'hot')}
-              style={{ background: phone.locked ? 'var(--lv7)' : `var(--lv${phone.level})` }}>
+              className={cn('lem-badge flex items-center gap-1 rounded-full py-0.5 pl-0.5 pr-1.5 text-[12px] font-bold transition-colors', (phone.level >= 4 || phone.locked) && 'hot')}
+              style={{ background: phone.locked ? 'var(--lv7)' : `var(--lv${phone.level})`, color: phone.locked ? '#fff' : `var(--lv${phone.level}-fg)` }}>
               <span className="grid h-5 w-5 place-items-center rounded-full bg-white"><LemonMark className="h-4 w-4" /></span>
               <b className="tabular">{phone.locked ? <Lock className="h-3 w-3" strokeWidth={3} /> : phone.level}</b>
               <span className="sr-only">{phone.locked ? 'locked' : phone.level === 1 ? 'watching' : L.name}</span>

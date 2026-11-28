@@ -32,10 +32,10 @@ export function HomeScreen({ phone }: { phone: PhoneModel }) {
         <div id="hmTime" className="text-[88px] font-semibold leading-none tracking-[-0.04em] tabular">{hhmm(d)}</div>
       </div>
       <button type="button" data-open="lemon" onClick={() => phone.open('lemon')}
-        className={cn('hm-widget relative mt-7 flex items-center gap-3 rounded-[24px] bg-white/14 p-3.5 text-left text-white backdrop-blur-xl transition-colors', tone === 'bad' && 'bg-[#ff3b30]/30 ring-2 ring-[#ff3b30]/70', tone === 'ok' && 'ring-2 ring-[#34c759]/60')}>
+        className={cn('hm-widget relative mt-7 flex items-center gap-3 rounded-[24px] bg-white/14 p-3.5 text-left text-white backdrop-blur-xl transition-colors', tone === 'bad' && 'bg-[#ff3b30]/30 ring-2 ring-[#ff3b30]/70', tone === 'ok' && 'ring-2 ring-[#f5c400]/60')}>
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] bg-white"><LemonMark className="h-9 w-9" /></span>
         <span className="min-w-0 text-[14px] leading-snug">
-          <b className="font-semibold">Lemon</b> <span className="text-[#5ee089]"><ShieldCheck className="inline h-3.5 w-3.5 align-[-2px]" /> protection on</span><br />
+          <b className="font-semibold">Lemon</b> <span className="text-[#ffe066]"><ShieldCheck className="inline h-3.5 w-3.5 align-[-2px]" /> protection on</span><br />
           <span id="hmFy" className="opacity-90">{txt}</span>
         </span>
       </button>

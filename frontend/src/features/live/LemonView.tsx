@@ -9,7 +9,9 @@ import { CallerSaid } from './CallerSaid';
 import { MotionStrip } from './MotionStrip';
 import { ScenarioBar } from './ScenarioBar';
 
-const LV_HEX = ['#2f9e5c', '#7aa83a', '#c9ad00', '#e59a00', '#ec7a1f', '#e04a2a', '#c62828'];
+const LV_HEX = ['#f5d000', '#f2b705', '#ee9f0a', '#e8820f', '#ec6a1f', '#e04a2a', '#c62828'];
+/** label colours: the yellow levels need a darker shade to read on a light background */
+const LV_LABEL = ['#9a7d00', '#8f6a00', '#8a5200', '#e8820f', '#ec6a1f', '#e04a2a', '#c62828'];
 const PX_PER_S = 110;   // trace speed
 
 /**
@@ -97,7 +99,7 @@ export function LemonView({ session, player }: { session: SessionModel; player: 
           ctx.beginPath(); ctx.moveTo(0, bottom); ctx.lineTo(W, bottom); ctx.stroke();
           ctx.setLineDash([]);
         }
-        ctx.fillStyle = k + 1 === st.level ? LV_HEX[k] : muted;
+        ctx.fillStyle = k + 1 === st.level ? LV_LABEL[k] : muted;
         ctx.font = `${k + 1 === st.level ? 800 : 600} ${15 * dpr}px Inter Variable, sans-serif`;
         ctx.textAlign = 'right';
         ctx.fillText(String(k + 1), W - 12 * dpr, top + (bottom - top) / 2 + 4 * dpr);

@@ -22,14 +22,14 @@ export function LemonApp({ phone, ladder }: { phone: PhoneModel; ladder: Prevent
       <div className="fen mt-1.5 text-[13px] text-black/55">Lemon level now: <b style={{ color: `var(--lv${phone.level}-on-light)` }}>{phone.level} of 7 · {L.name}</b> · {L.el}</div>
     </div>
   );
-  const own = phone.owner, oc = own >= 75 ? '#1f8f46' : own >= OWNER_LOCK ? '#c46a00' : '#d70015';
+  const own = phone.owner, oc = own >= 75 ? '#8a6d00' : own >= OWNER_LOCK ? '#c46a00' : '#d70015';
   const g = phone.guardian?.guardian || (phone.customer.trusted ? { name: phone.customer.trusted.name, relation: phone.customer.trusted.relation } : null);
   const ask = phone.registryAnswer;
   return (
     <AppScreen id="lemon" active={phone.app === 'lemon'} className="bg-[#f6f5ef] text-[#111]">
-      <NavBar title={<span className="inline-flex items-center gap-1.5"><LemonMark className="h-6 w-6" /> Lemon</span>} onBack={() => phone.open('home')} right={<span className="text-[12px] font-semibold text-[#1f8f46]">● on</span>} />
+      <NavBar title={<span className="inline-flex items-center gap-1.5"><LemonMark className="h-6 w-6" /> Lemon</span>} onBack={() => phone.open('home')} right={<span className="text-[12px] font-semibold text-[#8a6d00]">● on</span>} />
       <div className="fy-body flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-8">
-        <div id="fyNow" className={cn('fy-now', card, b?.kind === 'not_calling' && 'ring-2 ring-[#ff3b30]', b?.kind === 'verified' && 'ring-2 ring-[#34c759]')}>
+        <div id="fyNow" className={cn('fy-now', card, b?.kind === 'not_calling' && 'ring-2 ring-[#ff3b30]', b?.kind === 'verified' && 'ring-2 ring-[#f5c400]')}>
           {phone.inCall() ? (<>
             <div className="fk text-[12px] font-semibold uppercase tracking-wider text-black/45">on a call now · σε κλήση</div>
             <div className="fn mt-1 text-[20px] font-bold tabular">{c.caller_id} <span className="text-[14px] font-medium text-black/50">{c.contact || 'unknown'}</span></div>
@@ -53,8 +53,8 @@ export function LemonApp({ phone, ladder }: { phone: PhoneModel; ladder: Prevent
             const st = x.id === 'guardian' && phone.guardian?.req ? { status: phone.guardian.req.status === 'pending' ? 'wait' : 'done', note: '' } : ladder.status[x.id];
             const cur = phone.level >= x.from && phone.level <= x.to;
             return (
-              <div key={x.id} className={cn('fl grid grid-cols-[34px_1fr_auto] items-center gap-2 border-t border-black/6 py-2', cur && 'cur', st && 's-' + st.status)} style={{ ['--c' as string]: `var(--lv${x.to})` }}>
-                <span className={cn('fl-l grid h-7 w-8 place-items-center rounded-lg text-[12px] font-bold tabular', cur || st ? 'bg-[var(--c)] text-white' : 'bg-[#eef0f4] text-black/50')}>{x.from === x.to ? x.from : `${x.from}-${x.to}`}</span>
+              <div key={x.id} className={cn('fl grid grid-cols-[34px_1fr_auto] items-center gap-2 border-t border-black/6 py-2', cur && 'cur', st && 's-' + st.status)} style={{ ['--c' as string]: `var(--lv${x.to})`, ['--fg' as string]: `var(--lv${x.to}-fg)` }}>
+                <span className={cn('fl-l grid h-7 w-8 place-items-center rounded-lg text-[12px] font-bold tabular', cur || st ? 'bg-[var(--c)] text-[var(--fg)]' : 'bg-[#eef0f4] text-black/50')}>{x.from === x.to ? x.from : `${x.from}-${x.to}`}</span>
                 <span className="min-w-0"><b className="block text-[14px] font-semibold">{x.name}</b><small className="block truncate text-[12.5px] text-black/50">{st?.note || x.s}</small></span>
                 <span className="fl-s text-[12px] font-bold text-black/55">{st?.status === 'wait' ? '● now' : st?.status === 'skip' ? 'skipped' : st && x.id !== 'badge' ? '✓' : cur ? '●' : ''}</span>
               </div>
@@ -72,7 +72,7 @@ export function LemonApp({ phone, ladder }: { phone: PhoneModel; ladder: Prevent
           <span className="flex items-center gap-2 text-[16px] font-semibold"><ShieldCheck className="h-5 w-5" /> Is Bank of Cyprus calling me right now?</span>
           <span className="text-[13px] text-white/75">Με καλεί τώρα η Τράπεζα Κύπρου;</span>
         </button>
-        <div id="fyAskRes" hidden={!ask} className={cn('fy-askres rounded-[16px] p-3 text-[14px]', ask && !ask.pending && (ask.yes ? 'yes bg-[#e8f6ec] text-[#1f6b39]' : 'no bg-[#ffe5e3] text-[#9b1c13]'), ask?.pending && 'bg-white')}>
+        <div id="fyAskRes" hidden={!ask} className={cn('fy-askres rounded-[16px] p-3 text-[14px]', ask && !ask.pending && (ask.yes ? 'yes bg-[#fff6cc] text-[#6b5300]' : 'no bg-[#ffe5e3] text-[#9b1c13]'), ask?.pending && 'bg-white')}>
           {ask?.pending ? 'asking the bank…' : ask && (ask.yes
             ? <><b className="block">✓ {ask.text.el}</b><span className="en">{ask.text.en} · agent {ask.agent}</span></>
             : <><b className="block">✗ {ask.text.el}</b><span className="en">{ask.text.en}. If someone says they are the bank, hang up and use the call-back below.</span></>)}
@@ -82,7 +82,7 @@ export function LemonApp({ phone, ladder }: { phone: PhoneModel; ladder: Prevent
         <div id="fyAlerts" className="list overflow-hidden rounded-[18px] bg-white shadow-sm">
           {phone.alerts.length ? phone.alerts.map((a, i) => (
             <button key={i} type="button" onClick={() => setOpenAlert(openAlert === i ? null : i)} className={cn('al grid w-full grid-cols-[10px_1fr_auto] items-center gap-x-2.5 border-b border-black/6 px-4 py-2.5 text-left text-[14px] last:border-0', a.kind)}>
-              <span className={cn('ad h-2.5 w-2.5 rounded-full', a.kind === 'ok' ? 'bg-[#34c759]' : a.kind === 'warn' ? 'bg-[#ff9f0a]' : 'bg-[#ff3b30]')} />
+              <span className={cn('ad h-2.5 w-2.5 rounded-full', a.kind === 'ok' ? 'bg-[#f5c400]' : a.kind === 'warn' ? 'bg-[#ff9f0a]' : 'bg-[#ff3b30]')} />
               <span className="truncate font-medium">{a.title}</span><span className="at text-[12px] text-black/40 tabular">{a.t}</span>
               {openAlert === i && <span className="ax col-start-2 col-span-2 text-[12.5px] text-black/55">{a.sub}</span>}
             </button>
@@ -91,7 +91,7 @@ export function LemonApp({ phone, ladder }: { phone: PhoneModel; ladder: Prevent
 
         <div className={h}>if something feels wrong · αν κάτι δεν πάει καλά</div>
         <div className="fy-actions grid grid-cols-2 gap-2.5">
-          <button type="button" id="fyCb" onClick={() => phone.requestCallback()} className={cn('flex flex-col items-start gap-1 rounded-[18px] bg-white p-3 text-left text-[14px] font-semibold shadow-sm', phone.callbackRequested && 'done text-[#1f8f46]')}>
+          <button type="button" id="fyCb" onClick={() => phone.requestCallback()} className={cn('flex flex-col items-start gap-1 rounded-[18px] bg-white p-3 text-left text-[14px] font-semibold shadow-sm', phone.callbackRequested && 'done text-[#8a6d00]')}>
             <PhoneCall className="h-5 w-5" />{phone.callbackRequested ? '✓ call-back requested' : 'call-back from the bank'}<small className="font-normal text-black/45">{phone.callbackRequested ? 'the bank calls you inside the app' : 'inside the app · μέσα από την εφαρμογή'}</small>
           </button>
           <button type="button" id="fyFreeze" onClick={() => void phone.freezeCard(true)} className="flex flex-col items-start gap-1 rounded-[18px] bg-white p-3 text-left text-[14px] font-semibold text-[#0b5cad] shadow-sm">
@@ -104,7 +104,7 @@ export function LemonApp({ phone, ladder }: { phone: PhoneModel; ladder: Prevent
           {g && <>
             <span className="gd-av grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#fde9ef] text-[17px] font-bold text-[#c2185b]">{firstName(g.name)[0] || '?'}</span>
             <span className="min-w-0 text-[14px]"><b>{g.name}</b> · {g.relation}
-              <small className="block text-[12.5px] text-black/50">At level 7, or if the phone isn't in your hands, Lemon asks {firstName(g.name)} to approve or block. {phone.guardian?.online ? <span className="text-[#1f8f46]">● her phone is connected</span> : null}</small></span>
+              <small className="block text-[12.5px] text-black/50">At level 7, or if the phone isn't in your hands, Lemon asks {firstName(g.name)} to approve or block. {phone.guardian?.online ? <span className="text-[#8a6d00]">● her phone is connected</span> : null}</small></span>
             <button type="button" id="gdEdit" onClick={() => phone.openSheet('guardian')} className="ml-auto rounded-full bg-[#eef1f7] px-3 py-1 text-[13px] font-semibold text-[#123a9c]">change</button>
           </>}
         </div>

@@ -58,7 +58,7 @@ function Home({ v, m, now }: { v: SnatchView; m?: SnatchModel; now: Date }) {
         className={cn('lem-card relative mt-7 flex items-center gap-3 rounded-[24px] bg-white/14 p-3.5 text-left backdrop-blur-xl', v.protection.on ? 'on' : 'off ring-2 ring-lemon/70 animate-[lemon-nudge_2s_ease-in-out_infinite]', v.lockdown && 'bg-[#ff3b30]/30 ring-2 ring-[#ff3b30]')}>
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] bg-white"><LemonMark className="h-9 w-9" /></span>
         <span className="min-w-0 text-[14px] leading-snug">
-          <b id="lemT" className="font-semibold text-lemon">Lemon</b>{v.protection.on && <span className="text-[#5ee089]"> · <ShieldCheck className="inline h-3.5 w-3.5 align-[-2px]" /> protection on</span>}<br />
+          <b id="lemT" className="font-semibold text-lemon">Lemon</b>{v.protection.on && <span className="text-[#ffe066]"> · <ShieldCheck className="inline h-3.5 w-3.5 align-[-2px]" /> protection on</span>}<br />
           <small id="lemS" className="text-[13px] opacity-90">{v.protection.sub}</small>
         </span>
       </button>
@@ -156,7 +156,7 @@ function Bank({ v, m }: { v: SnatchView; m?: SnatchModel }) {
         className={cn('mt-1 block w-full rounded-[12px] border bg-white px-3 py-3 text-[17px] text-[#0f1a33]', v.focus === id ? 'border-[#2b5bd7] ring-2 ring-[#2b5bd7]/25' : 'border-black/12')} />
     </label>
   );
-  const msg = (x: SnatchView['sendMsg'], id: string) => x && <p id={id} className={cn('msg rounded-[12px] p-3 text-[14px]', x.ok ? 'ok bg-[#e7f5ec] text-[#1f6e40]' : 'bg-[#fdecea] text-[#a3261b]')}>{x.text}</p>;
+  const msg = (x: SnatchView['sendMsg'], id: string) => x && <p id={id} className={cn('msg rounded-[12px] p-3 text-[14px]', x.ok ? 'ok bg-[#fff6cc] text-[#6b5300]' : 'bg-[#fdecea] text-[#a3261b]')}>{x.text}</p>;
   return (
     <section id="sBank" className="bank absolute inset-0 flex flex-col bg-[#f3f5fa] pt-[var(--top)] text-[#0f1a33]">
       {v.lockdown && <div className="ld-banner mx-4 mb-2 rounded-[14px] bg-[#ff3b30] p-2.5 text-center text-[14px] font-bold text-white animate-[ld-pulse_1.6s_ease-in-out_infinite]">🔒 Lemon lockdown · payments locked</div>}
@@ -178,7 +178,7 @@ function Bank({ v, m }: { v: SnatchView; m?: SnatchModel }) {
         {v.bankView === 'statement' && (<>
           <h3 className="text-[20px] font-bold">Recent activity</h3>
           <ul className="overflow-hidden rounded-[16px] bg-white">{[['EAC electricity', '−€84.20'], ['Alphamega', '−€61.35'], ['Salary', '+€2,150.00'], ['Cyta', '−€39.00']].map(([a, b]) => (
-            <li key={a} className="flex justify-between border-b border-black/6 px-4 py-3 last:border-0"><span>{a}</span><b className={cn('tabular', b.startsWith('+') && 'text-[#1f8f46]')}>{b}</b></li>
+            <li key={a} className="flex justify-between border-b border-black/6 px-4 py-3 last:border-0"><span>{a}</span><b className={cn('tabular', b.startsWith('+') && 'text-[#8a6d00]')}>{b}</b></li>
           ))}</ul>
         </>)}
         {v.bankView === 'limits' && (<>
@@ -207,7 +207,7 @@ function MoneyLock({ ml, onOk }: { ml: NonNullable<SnatchView['moneyLock']>; onO
         <span className="grid h-14 w-14 place-items-center rounded-[16px] shadow-md"><LemonMark className="h-11 w-11" /></span>
         <h3 id="lkT" className="text-[21px] font-bold text-[#c62828]">{ml.title}</h3>
         <p id="lkS" className="text-[14px] text-[#3b4152]">{ml.text}</p>
-        <p id="lkG" className={cn('text-[14px] font-bold', ml.approved ? 'text-[#1f6e40]' : 'text-[#c62828]')}>{ml.guardian}</p>
+        <p id="lkG" className={cn('text-[14px] font-bold', ml.approved ? 'text-[#6b5300]' : 'text-[#c62828]')}>{ml.guardian}</p>
         <button type="button" id="lkOk" onClick={onOk} className="mt-1 h-11 w-full rounded-[14px] bg-[#eef0f5] font-semibold text-[#123a9c]">ok</button>
       </div>
     </div>

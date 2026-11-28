@@ -27,7 +27,7 @@ export function BankScreen({ phone }: { phone: PhoneModel }) {
               <div id="bkIban" className="bk-iban mt-1 text-[12.5px] text-white/75 tabular">{acct?.iban}</div>
               <div id="bkBal" className="bk-bal mt-3 text-[36px] font-bold tracking-[-0.02em] tabular">{acct ? (acct.balance == null ? '—' : eur(acct.balance)) : '…'}</div>
               <div id="bkSrc" className="bk-src mt-1 flex items-center gap-1.5 text-[12px] text-white/80">
-                available balance · {real ? <span className="real rounded bg-[#34c759] px-1.5 font-bold text-white">BoC sandbox (real API)</span> : <span className="mock rounded border border-dashed border-white/70 px-1.5 font-bold">MOCK value</span>}
+                available balance · {real ? <span className="real rounded bg-[#f5c400] px-1.5 font-bold text-white">BoC sandbox (real API)</span> : <span className="mock rounded border border-dashed border-white/70 px-1.5 font-bold">MOCK value</span>}
                 {acct?.balance_source.includes('refused') && ' · BoC refused, fallback'}
               </div>
             </div>
@@ -61,7 +61,7 @@ export function BankScreen({ phone }: { phone: PhoneModel }) {
               <div className="mt-2 flex justify-between text-[13px] text-white/80"><span id="bcName">{(phone.customer.name || 'Andreas Michael').toUpperCase()}</span><span>12/29</span></div>
               {acct?.card_frozen && <div className="bc-frozen absolute inset-0 grid place-items-center bg-[#9fd4ff]/55 text-[22px] font-black tracking-wider text-[#0b3b66] backdrop-blur-[2px]"><span className="flex items-center gap-2"><Snowflake className="h-6 w-6" /> FROZEN</span></div>}
             </div>
-            <div id="bkCardSt" className="bk-cardst text-[14px]">{acct?.card_frozen ? <><span className="font-semibold text-[#d70015]">❄ card frozen</span> · no card payments or withdrawals</> : <span className="font-semibold text-[#1f8f46]">● card active</span>}</div>
+            <div id="bkCardSt" className="bk-cardst text-[14px]">{acct?.card_frozen ? <><span className="font-semibold text-[#d70015]">❄ card frozen</span> · no card payments or withdrawals</> : <span className="font-semibold text-[#8a6d00]">● card active</span>}</div>
             <button type="button" id="bkFreeze" onClick={() => void phone.freezeCard(!acct?.card_frozen)} className={acct?.card_frozen ? BTN.plain : BTN.red}>{acct?.card_frozen ? 'unfreeze card · ξεπάγωμα' : '❄ freeze card · πάγωμα'}</button>
             <p className="bk-note text-[13px] text-black/50">Freezing is instant. Lemon offers it straight away when it blocks a scam payment.</p>
           </div>
@@ -152,14 +152,14 @@ const Reasons = ({ rs }: { rs?: Bilingual[] }) => (
 
 function PayResult({ phone, r }: { phone: PhoneModel; r: Exclude<PayScreen, { kind: 'list' | 'form' }> }) {
   if (r.kind === 'sca') return (<>
-    {r.released && <p className="font-semibold text-[#1f8f46]">✓ A bank agent called you back and released the hold.</p>}
+    {r.released && <p className="font-semibold text-[#8a6d00]">✓ A bank agent called you back and released the hold.</p>}
     <div className="rh text-[13px] text-black/50 tabular">{eur(r.amount)} → {r.name}</div>
     <h3 className="text-[20px] font-bold">Approve with the bank · Εγκρίνετε</h3>
     <p className="en text-[14px] text-black/60">The bank's approval page opened in a small window (sandbox login 999999 / 112233). This screen updates when it's done.</p>
     <div className="btns grid gap-2"><a className={BTN.pri} href={r.url} target="fylax-sca" rel="noopener">open the approval page</a><button type="button" id="rHome" onClick={() => phone.payHome()} className={BTN.plain}>back to payees</button></div>
   </>);
   if (r.kind === 'completed') return (<>
-    <h3 className="text-[22px] font-bold text-[#1f8f46]">✓ Paid · Πληρώθηκε</h3>
+    <h3 className="text-[22px] font-bold text-[#8a6d00]">✓ Paid · Πληρώθηκε</h3>
     <p className="text-[15px] tabular">{eur(r.amount)} → {r.name}<br /><span className="en text-[13px] text-black/50">bank ref {r.ref} · status CPLT</span></p>
     <button type="button" id="rHome" onClick={() => phone.payHome()} className={BTN.plain}>done</button>
   </>);
@@ -171,14 +171,14 @@ function PayResult({ phone, r }: { phone: PhoneModel; r: Exclude<PayScreen, { ki
   if (r.kind === 'error') return <><p className="font-semibold text-[#d70015]">{r.text}</p><button type="button" id="rHome" onClick={() => phone.payHome()} className={BTN.plain}>back</button></>;
 
   const d = r.check, m = d.msg || { el: '', en: '' }, pay = d.payment;
-  const tierBg = { T0: 'bg-[#34c759]', T1: 'bg-[#a3c94a]', T2: 'bg-[#ff9f0a]', T3: 'bg-[#ff6b2c]', T4: 'bg-[#ff3b30]' }[d.tier];
+  const tierBg = { T0: 'bg-[#f5c400]', T1: 'bg-[#a3c94a]', T2: 'bg-[#ff9f0a]', T3: 'bg-[#ff6b2c]', T4: 'bg-[#ff3b30]' }[d.tier];
   const title = { proceed: 'OK', nudge: 'Careful · Προσοχή', questions: d.cooling?.en || '', hold: 'Payment on hold · Σε αναμονή', block: 'Blocked · Μπλοκαρίστηκε' }[d.action] || '';
   const cancel = <button type="button" id="rCancel" onClick={() => void phone.cancelPayment()} className={BTN.plain}>cancel · ακύρωση</button>;
   const head = (<>
     <div className="rh text-[13px] text-black/50 tabular">{eur(pay.amount)} → {pay.name} · {pay.iban}</div>
     <h3 className="flex items-center gap-2 text-[20px] font-bold"><span className={cn('tierb rounded-md px-1.5 text-[13px] font-black text-white', tierBg)}>{d.tier}</span>{title}</h3>
     {d.not_calling && <div className="bnr rounded-[12px] bg-[#ff3b30] px-3 py-2 text-[13.5px] text-white"><b className="block">Η Τράπεζα Κύπρου ΔΕΝ σας καλεί αυτή τη στιγμή</b>Bank of Cyprus is NOT calling you right now</div>}
-    {pay.vop && <div className="rh text-[13px] text-black/55">name check · έλεγχος ονόματος: <b className={pay.vop.result === 'MATCH' ? 'text-[#1f8f46]' : 'text-[#c46a00]'}>{pay.vop.result}</b> {pay.vop.description}</div>}
+    {pay.vop && <div className="rh text-[13px] text-black/55">name check · έλεγχος ονόματος: <b className={pay.vop.result === 'MATCH' ? 'text-[#8a6d00]' : 'text-[#c46a00]'}>{pay.vop.result}</b> {pay.vop.description}</div>}
   </>);
   const msg = <p className={cn('text-[15px]', d.action === 'block' && 'font-semibold')}>{m.el}<br /><span className="en text-[13.5px] font-normal text-black/55">{m.en}</span></p>;
 
@@ -211,6 +211,6 @@ function PayResult({ phone, r }: { phone: PhoneModel; r: Exclude<PayScreen, { ki
       <button type="button" id="rFreeze" disabled={!!r.frozen} onClick={() => void phone.freezeFromResult()} className={BTN.red}>❄ freeze my card · πάγωμα κάρτας</button>
       <button type="button" id="rHang" onClick={() => phone.hangup()} className={BTN.plain}>hang up · κλείστε</button>
     </div>
-    <div id="frz" className="rh text-[13.5px]">{r.frozen && <span className="font-semibold text-[#1f8f46]">✓ card {r.frozen} frozen · η κάρτα πάγωσε</span>}</div></>);
+    <div id="frz" className="rh text-[13.5px]">{r.frozen && <span className="font-semibold text-[#8a6d00]">✓ card {r.frozen} frozen · η κάρτα πάγωσε</span>}</div></>);
   return <><p className="font-semibold text-[#d70015]">{m.en || 'error'}</p><button type="button" id="rHome" onClick={() => phone.payHome()} className={BTN.plain}>back</button></>;
 }

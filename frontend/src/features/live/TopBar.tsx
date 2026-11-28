@@ -11,7 +11,7 @@ export function TopBar({ session }: { session: SessionModel }) {
   return (
     <header id="top" className="flex items-center gap-5 px-6 py-3 compact:py-2">
       <Logo />
-      <span id="callchip" className={cn('chip ml-auto rounded-full px-3 py-1 text-sm font-bold', c.state, c.state === 'connected' ? 'bg-level text-white' : 'bg-surface-2 text-muted', session.risk && session.risk.score < 0.3 && 'safe')}>
+      <span id="callchip" className={cn('chip ml-auto rounded-full px-3 py-1 text-sm font-bold', c.state, c.state === 'connected' ? 'bg-level text-level-fg' : 'bg-surface-2 text-muted', session.risk && session.risk.score < 0.3 && 'safe')}>
         {c.state === 'connected' ? '●' : '○'} {CALL_LABEL[c.state] || c.state}{c.caller_id && c.state !== 'idle' ? ' · ' + c.caller_id : ''}
       </span>
       <span id="live" className={cn('text-sm font-bold', session.online ? 'on text-ok' : 'bad text-danger')}>{session.online ? '● live' : '○ offline'}</span>

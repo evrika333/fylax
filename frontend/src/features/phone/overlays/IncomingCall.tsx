@@ -20,7 +20,7 @@ export function IncomingCall({ phone }: { phone: PhoneModel }) {
       <div className="rg-fy relative mt-10 flex items-center gap-2 rounded-full bg-white/14 px-3.5 py-2 text-[13px]"><LemonMark className="h-5 w-5" /> Lemon checks with the bank when you answer</div>
       <div className="rg-btns relative mt-auto mb-24 grid w-full grid-cols-2 gap-10 px-4">
         <button type="button" id="rgDecline" onClick={() => phone.decline()} className="rb red flex flex-col items-center gap-2 text-[13px]"><span className="grid h-[74px] w-[74px] place-items-center rounded-full bg-[#ff3b30]"><PhoneOff className="h-8 w-8" /></span>decline · απόρριψη</button>
-        <button type="button" id="rgAnswer" onClick={() => void phone.answer()} className="rb green flex flex-col items-center gap-2 text-[13px]"><span className="grid h-[74px] w-[74px] place-items-center rounded-full bg-[#34c759] animate-[ring-shake_1.1s_ease-in-out_infinite]"><Phone className="h-8 w-8" fill="white" strokeWidth={0} /></span>answer · απάντηση</button>
+        <button type="button" id="rgAnswer" onClick={() => void phone.answer()} className="rb green flex flex-col items-center gap-2 text-[13px]"><span className="grid h-[74px] w-[74px] place-items-center rounded-full bg-[#f5c400] animate-[ring-shake_1.1s_ease-in-out_infinite]"><Phone className="h-8 w-8" fill="white" strokeWidth={0} /></span>answer · απάντηση</button>
       </div>
     </section>
   );

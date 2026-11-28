@@ -10,7 +10,7 @@ const VARIANT: Record<Variant, string> = {
   danger: 'bg-danger text-white hover:brightness-110',
   outline: 'border border-line bg-surface text-ink hover:bg-surface-2',
   ghost: 'text-muted hover:text-ink hover:bg-surface-2',
-  level: 'bg-level text-white hover:brightness-110',
+  level: 'bg-level text-level-fg hover:brightness-110',
 };
 const SIZE: Record<Size, string> = {
   xs: 'h-7 px-2.5 text-xs gap-1',

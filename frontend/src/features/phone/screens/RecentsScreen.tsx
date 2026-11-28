@@ -22,13 +22,13 @@ export function RecentsScreen({ phone }: { phone: PhoneModel }) {
                 <b className={cn('block text-[16px] font-semibold tabular', r.missed && 'text-[#ff3b30]')}>{r.num}</b>
                 <span className="block truncate text-[13px] text-black/50">
                   {r.contact || 'unknown'}
-                  {!r.missed && !r.declined && r.verdict === 'verified' && <span className="text-[#1f8f46]"> · ✓ Lemon: the bank was calling</span>}
+                  {!r.missed && !r.declined && r.verdict === 'verified' && <span className="text-[#8a6d00]"> · ✓ Lemon: the bank was calling</span>}
                   {!r.missed && !r.declined && r.verdict === 'not_calling' && <span className="text-[#d70015]"> · ⚠ Lemon: NOT the bank (caller ID faked)</span>}
                 </span>
               </span>
               <span className="text-right text-[13px] text-black/45 tabular">{r.t}<br />{r.missed ? 'missed' : r.declined ? 'declined' : mmss(r.dur)}</span>
               {open === i && (
-                <span className={cn('col-span-3 mt-2 rounded-xl p-2.5 text-[13px]', r.verdict === 'not_calling' ? 'bg-[#ffe5e3] text-[#9b1c13]' : 'bg-[#e8f6ec] text-[#1f6b39]')}>
+                <span className={cn('col-span-3 mt-2 rounded-xl p-2.5 text-[13px]', r.verdict === 'not_calling' ? 'bg-[#ffe5e3] text-[#9b1c13]' : 'bg-[#fff6cc] text-[#6b5300]')}>
                   {r.missed || r.declined ? 'Not answered. If it was "the bank", Lemon can tell you whether the bank really called: ask in the Lemon app.'
                     : `Highest warning on this call: ${r.tier} (${TIER_LABEL[r.tier].en}). Audio and transcript were wiped at hang-up.`}
                 </span>
