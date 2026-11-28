@@ -16,23 +16,29 @@ from pathlib import Path
 
 CONFIG_PATH = Path(__file__).resolve().parent.parent / "config.toml"
 TIERS = ["T0", "T1", "T2", "T3", "T4"]
+CEILING_EPS = 1e-4   # "just below" a tier's upper bound
 
 
 def load_config(path: Path = CONFIG_PATH) -> dict:
+    """Read config.toml (weights, tiers, hard rules, STT and LLM settings)."""
     with open(path, "rb") as f:
         return tomllib.load(f)
 
 
 def sigmoid(z: float) -> float:
+    """Logistic function: log-odds -> probability."""
     return 1.0 / (1.0 + math.exp(-z))
 
 
 def logit(p: float) -> float:
+    """Inverse of sigmoid, for 0 < p < 1."""
     return math.log(p / (1.0 - p))
 
 
 @dataclass
 class Result:
+    """One fused score with its explanation (contributions, hard rules, content cap)."""
+
     score: float
     tier: str
     z: float
@@ -45,6 +51,7 @@ class Result:
     tier_from_score: str = "T0"
 
     def to_dict(self) -> dict:
+        """JSON-ready, rounded for display."""
         return {
             "score": round(self.score, 4), "tier": self.tier, "z": round(self.z, 3),
             "score_without_content": round(self.score_without_content, 4),
@@ -57,6 +64,8 @@ class Result:
 
 
 class Fusion:
+    """Log-odds fusion of signal strengths with the content cap and hard rules from config.toml."""
+
     def __init__(self, cfg: dict | None = None):
         self.cfg = cfg or load_config()
         f = self.cfg["fusion"]
@@ -69,6 +78,7 @@ class Fusion:
         self.rules = self.cfg.get("hard_rules", [])
 
     def tier_of(self, p: float) -> str:
+        """Score -> tier by the configured (exclusive) upper bounds."""
         for bound, name in self.bounds:
             if p < bound:
                 return name
@@ -78,7 +88,7 @@ class Fusion:
         """Highest score that still maps to `tier` (just below its upper bound)."""
         for bound, name in self.bounds:
             if name == tier:
-                return bound - 1e-4
+                return bound - CEILING_EPS
         return 1.0
 
     def fuse(self, active: dict[str, float]) -> Result:

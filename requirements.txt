@@ -1,4 +1,5 @@
-# Fylax runtime (Python 3.12+; tested on 3.14). Versions as tested on 2026-11-27.
+# Lemon (formerly Fylax) runtime (Python 3.12+; tested on 3.14). Versions as tested on 2026-11-27.
+# Development tools (pytest, ruff): requirements-dev.txt
 fastapi==0.165.0
 uvicorn==0.54.0
 httpx==0.29.0
@@ -12,5 +13,3 @@ faster-whisper==1.2.1
 ctranslate2==4.9.1
 # optional LLM judge
 anthropic==2.14.0
-# tests
-pytest==9.2.0

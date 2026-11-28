@@ -1,0 +1,32 @@
+[project]
+name = "lemon"
+version = "0.1.0"
+description = "Lemon (formerly Fylax): behaviour-based anti-scam guard for bank customers (BoC Fintech Hackathon 7.0 MVP)"
+readme = "README.md"
+requires-python = ">=3.12"
+# Runtime and dev dependencies are pinned in requirements.txt / requirements-dev.txt.
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+extend-exclude = ["frontend", "tests/e2e", "web", "bench"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+    "E702",   # a few deliberate `t = perf_counter(); await sleep(...)` one-liners in timing code
+    "B008",   # FastAPI-style defaults
+]
+
+[tool.ruff.lint.per-file-ignores]
+# the LLM judge's system prompt is prose: one paragraph per line reads better than wrapped strings
+"app/judge.py" = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+# tests/e2e is the Playwright suite (Node), not pytest
+norecursedirs = ["e2e", "node_modules", ".venv"]

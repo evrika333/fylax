@@ -18,18 +18,23 @@ from zoneinfo import ZoneInfo
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 TZ = ZoneInfo("Europe/Nicosia")
+IBAN_MIN_LEN = 15      # shortest IBAN in use (Norway)
+IBAN_MAX_LEN = 34      # ISO 13616 maximum
+SEED_DAYS = 183        # ~6 months of synthetic history
+SEED = 357             # fixed: the demo history is the same on every machine
 
 
 def iban_check(country: str, bban: str) -> str:
-    """Build an IBAN with correct mod-97 check digits."""
+    """Build an IBAN with correct mod-97 check digits (ISO 13616 / ISO 7064)."""
     s = bban + country + "00"
     num = "".join(str(int(c, 36)) for c in s)
     return f"{country}{98 - int(num) % 97:02d}{bban}"
 
 
 def iban_valid(iban: str) -> bool:
+    """Structure + mod-97 check: country letters, 2 check digits, alphanumeric BBAN, remainder 1."""
     i = iban.replace(" ", "").upper()
-    if len(i) < 15 or not i[:2].isalpha() or not i[2:4].isdigit():
+    if not (IBAN_MIN_LEN <= len(i) <= IBAN_MAX_LEN) or not i[:2].isalpha() or not i[2:4].isdigit() or not (i.isascii() and i.isalnum()):
         return False
     s = i[4:] + i[:4]
     try:
@@ -39,10 +44,12 @@ def iban_valid(iban: str) -> bool:
 
 
 def norm_iban(iban: str) -> str:
+    """IBAN without spaces, upper case."""
     return iban.replace(" ", "").upper()
 
 
 def fmt_iban(iban: str) -> str:
+    """IBAN in groups of four for display."""
     i = norm_iban(iban)
     return " ".join(i[k:k + 4] for k in range(0, len(i), 4))
 
@@ -57,8 +64,8 @@ CUSTOMER = {
 SAVED_PAYEES = [
     {"id": "p-rent", "name": "Kostas Ioannou", "label": "Rent / Ενοίκιο", "iban": iban_check("CY", "00200195000003570048291"),
      "typical": (750, 750)},
-    {"id": "p-eac", "name": "Electricity Authority of Cyprus", "label": "Electricity / ΑΗΚ", "iban": iban_check("CY", "00500001000000123400991"),
-     "typical": (58, 142)},
+    {"id": "p-eac", "name": "Electricity Authority of Cyprus", "label": "Electricity / ΑΗΚ",
+     "iban": iban_check("CY", "00500001000000123400991"), "typical": (58, 142)},
     {"id": "p-cyta", "name": "CYTA", "label": "Telephone / ΣΤΚ", "iban": iban_check("CY", "00200195000003570011223"),
      "typical": (42, 49)},
     {"id": "p-water", "name": "Water Board of Nicosia", "label": "Water / Νερό", "iban": iban_check("CY", "00700001000000005550123"),
@@ -82,6 +89,7 @@ VOP_REGISTRY[norm_iban(DEMO_MULE["iban"])] = DEMO_MULE["name"]
 
 
 def _salt() -> bytes:
+    """Per-installation salt for payee hashes (data/salt, 0600, created on first use)."""
     p = DATA / "salt"
     if not p.exists():
         DATA.mkdir(exist_ok=True)
@@ -91,6 +99,7 @@ def _salt() -> bytes:
 
 
 def payee_hash(iban: str) -> str:
+    """Salted hash of a payee IBAN: the ledger and the audit log never store the IBAN itself."""
     return hashlib.sha256(_salt() + norm_iban(iban).encode()).hexdigest()[:16]
 
 
@@ -106,6 +115,8 @@ MULE_LIST = {
 
 
 class Ledger:
+    """Lemon's own payment ledger (timestamp, amount, hashed payee), seeded with synthetic history."""
+
     def __init__(self, path: Path = DATA / "ledger.json"):
         self.path = path
         DATA.mkdir(exist_ok=True)
@@ -115,15 +126,16 @@ class Ledger:
         else:
             self.entries = json.loads(path.read_text())
 
-    def save(self):
+    def save(self) -> None:
+        """Atomic write (temp file + rename)."""
         tmp = self.path.with_suffix(".tmp")
         tmp.write_text(json.dumps(self.entries, indent=0))
         tmp.replace(self.path)
 
     def _seed(self) -> list[dict]:
-        rnd = random.Random(357)
+        rnd = random.Random(SEED)   # synthetic demo data, not security
         now = datetime.now(TZ)
-        start = now - timedelta(days=183)
+        start = now - timedelta(days=SEED_DAYS)
         out = []
 
         def add(day: datetime, payee: dict, amount: float):
@@ -153,13 +165,16 @@ class Ledger:
 
     # ---- features -------------------------------------------------------------
     def known_payee(self, iban: str) -> bool:
+        """Has this customer paid this IBAN before?"""
         h = payee_hash(iban)
         return any(e["payee_hash"] == h for e in self.entries)
 
     def amounts(self) -> list[float]:
+        """Every past payment amount."""
         return [e["amount"] for e in self.entries]
 
     def p95(self) -> float:
+        """95th percentile of past amounts (nearest rank; 0 with no history)."""
         a = sorted(self.amounts())
         if not a:
             return 0.0
@@ -167,17 +182,20 @@ class Ledger:
         return a[k]
 
     def median(self) -> float:
+        """Median past amount (0 with no history)."""
         a = self.amounts()
         return statistics.median(a) if a else 0.0
 
     def hour_share(self, hour: int) -> float:
+        """Share of past payments made within one hour of `hour` (wrapping round midnight); 1.0 with no history."""
         hrs = [datetime.fromisoformat(e["ts"]).astimezone(TZ).hour for e in self.entries]
         if not hrs:
             return 1.0
         near = sum(1 for h in hrs if min(abs(h - hour), 24 - abs(h - hour)) <= 1)
         return near / len(hrs)
 
-    def record(self, iban: str, amount: float, ts: datetime | None = None, label: str = "Lemon payment"):
+    def record(self, iban: str, amount: float, ts: datetime | None = None, label: str = "Lemon payment") -> None:
+        """Add a completed payment (hashed payee only) and save."""
         self.entries.append({"ts": (ts or datetime.now(TZ)).isoformat(), "amount": round(amount, 2),
                              "payee_hash": payee_hash(iban), "label": label, "source": "fylax"})
         self.save()
@@ -185,10 +203,11 @@ class Ledger:
     def statement_rows(self, start: datetime, end: datetime) -> list[dict]:
         """Mock BoC statement rows (dd/mm/yyyy, no time, no counterparty) from the ledger."""
         rows = []
-        for i, e in enumerate(self.entries):
+        for e in self.entries:
             t = datetime.fromisoformat(e["ts"])
             if start <= t <= end:
-                rows.append({"id": f"mk{hashlib.md5(e['ts'].encode()).hexdigest()[:20]}", "dcInd": "DEBIT",
+                row_id = hashlib.md5(e["ts"].encode(), usedforsecurity=False).hexdigest()[:20]   # stable mock row id
+                rows.append({"id": f"mk{row_id}", "dcInd": "DEBIT",
                              "transactionAmount": {"amount": e["amount"], "currency": "EUR"},
                              "description": "Transfer", "postingDate": t.strftime("%d/%m/%Y"),
                              "valueDate": t.strftime("%d/%m/%Y"), "transactionType": "PAYMENT"})
