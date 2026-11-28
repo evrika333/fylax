@@ -13,9 +13,6 @@ export const mmss = (ms: number): string => {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 };
 
-/** seconds since the call started → 03:07 */
-export const fmtRel = (r: number | undefined): string => mmss(Math.max(0, r || 0) * 1000);
-
 /** "Eleni Michael" → "Eleni" */
 export const firstName = (n: string | undefined | null): string => String(n || '').split(' ')[0];
 

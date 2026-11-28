@@ -22,7 +22,8 @@ export function LivePage() {
   const [landing, setLanding] = useState(isPhone);
 
   // the whole page darkens as the threat level rises (tokens in styles/app.css)
-  useEffect(() => { document.documentElement.dataset.level = String(session.level); }, [session.level]);
+  const level = session.level;
+  useEffect(() => { document.documentElement.dataset.level = String(level); }, [level]);
   // a phone opening the site must not take the demo phone's slot
   useEffect(() => { if (!landing) phone.start(); }, [landing]);
 

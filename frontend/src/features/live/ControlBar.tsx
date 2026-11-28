@@ -25,6 +25,8 @@ export function ControlBar({ session, player }: { session: SessionModel; player:
   const host = location.host;
   const calling = session.call.state === 'ringing' || session.call.state === 'connected';
   const up = (r: 'caller' | 'customer') => (session.call.phones || []).includes(r);
+  // follow the number the server reports, unless the presenter is editing the field right now
+  // oxlint-disable-next-line react/set-state-in-effect
   useEffect(() => { if (session.call.caller_id && document.activeElement?.id !== 'cid') setCallerId(session.call.caller_id); }, [session.call.caller_id]);
 
   const reset = () => {
@@ -39,7 +41,7 @@ export function ControlBar({ session, player }: { session: SessionModel; player:
     try { await navigator.clipboard.writeText(location.origin + '/call'); setCopied('copied ✓'); } catch { setCopied('select + copy'); }
     setTimeout(() => setCopied(''), 1600);
   };
-  const scenarioToggle = (s: 'A' | 'B') => { session.scenario = s; session.emit('change', undefined); };
+  const scenarioToggle = (s: 'A' | 'B') => session.setScenario(s);
 
   return (
     // closed: a faint gear in the corner that takes no room (the board shows the demo, not its controls)

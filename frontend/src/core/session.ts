@@ -16,6 +16,7 @@ import type {
   PreventStatus, PreventStepId, Risk, Tier,
 } from './protocol';
 
+/** levels and patterns by key: LEVEL[n], PATTERN[id] */
 export const LEVEL = Object.fromEntries(LEVELS.map((l) => [l.n, l]));
 export const PATTERN: Record<string, Pattern> = Object.fromEntries(PATTERNS.map((p) => [p.id, p]));
 
@@ -184,6 +185,16 @@ export class SessionModel extends Emitter<SessionEvents> {
   phoneWaiting(): boolean {
     return Object.values(this.prevent).some((x) => x?.status === 'wait') || this.guardian?.req?.status === 'pending';
   }
+
+  // ------------------------------------------------------------------ UI actions
+  /** hide the scenario line (stop / close on the scenario bar) */
+  clearNarration(): void { this.narration = null; this.emit('change', undefined); }
+
+  /** close the "call audio wiped" receipt */
+  dismissWipe(): void { this.wipe = null; this.emit('change', undefined); }
+
+  /** which demo scenario a new call starts with (A: the real bank calls, B: a scammer) */
+  setScenario(s: 'A' | 'B'): void { this.scenario = s; this.emit('change', undefined); }
 
   // ------------------------------------------------------------------ reset
   resetCall(why: string): void {

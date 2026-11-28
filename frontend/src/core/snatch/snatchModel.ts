@@ -75,6 +75,7 @@ const THREADS = (): SnatchView['threads'] => [
   { name: 'Mum', msgs: [['Call me when you can', false]] },
 ];
 
+/** the phone's starting view: home screen, protection off, empty forms */
 export const blankView = (): SnatchView => ({
   screen: 'home', bankView: 'home', protection: { on: false, sub: 'tap to turn on protection' }, lockdown: false, block: null, moneyLock: null,
   form: { name: '', iban: '', amount: '' }, focus: '', sendMsg: null, limitMsg: null, calling: null, thread: -1, threads: THREADS(),

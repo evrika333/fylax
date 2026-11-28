@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { blankView, SnatchModel, type SnatchView } from '@/core/snatch/snatchModel';
+import { blankView, type SnatchModel, type SnatchView } from '@/core/snatch/snatchModel';
 import type { DashboardEvent } from '@/core/protocol';
 import { LiveSocket } from '@/core/socket';
 import { useModel } from '@/stores/useModel';

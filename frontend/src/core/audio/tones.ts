@@ -1,6 +1,7 @@
 /** Ringtone and beeps, synthesised (no audio files). The context is unlocked by the first tap on the page. */
 let fx: AudioContext | null = null;
 
+/** create / resume the audio context; call from a tap (browsers block audio until then) */
 export function unlockTones(): void {
   try {
     if (!fx) fx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();

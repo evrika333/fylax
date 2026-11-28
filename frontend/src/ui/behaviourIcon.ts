@@ -9,7 +9,7 @@ import type { Pattern } from '@/data/types';
  * One icon per behaviour, so a behaviour reads from across the room without any text (the demo runs
  * on a big board). Story behaviours have their own icon; everything else falls back to its source.
  */
-const BY_ID: Record<string, LucideIcon> = {
+export const BY_ID: Record<string, LucideIcon> = {
   investment_lure: Newspaper, iban_copied: Copy, bank_after_news: Landmark, lure_to_payment: ArrowLeftRight,
   iban_from_article: ClipboardPaste, hesitates_after_article: Hourglass, rechecks_article: Undo2,
   confirms_article: CircleCheck, new_payee: UserPlus, ignores_warning: Send, mule: ShieldAlert, stopped: Hand, snatch: Hand,
@@ -19,6 +19,7 @@ const BY_SRC: Record<string, LucideIcon> = {
 };
 const P: Record<string, Pattern> = Object.fromEntries(PATTERNS.map((p) => [p.id, p]));
 
+/** the icon for a behaviour: its own, else its source's (call, msg, app…), else a phone */
 export function behaviourIcon(id: string): LucideIcon {
   return BY_ID[id] || BY_SRC[P[id]?.src || 'app'] || Smartphone;
 }

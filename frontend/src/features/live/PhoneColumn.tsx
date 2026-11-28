@@ -8,6 +8,7 @@ import { FitPhone, PhoneFrame } from '@/ui/PhoneFrame';
 
 const MIRROR_TIMEOUT_MS = 8000;   // the snatch phone sends a heartbeat every 2 s
 
+/** The left column: the simulated customer phone, or the /snatch phone's live mirror while one is connected. */
 export function PhoneColumn() {
   useModel(phone);
   useModel(session);

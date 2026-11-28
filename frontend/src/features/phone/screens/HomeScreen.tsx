@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { hhmm } from '@/core/format';
 import { LEVEL } from '@/core/session';
@@ -7,13 +6,8 @@ import { AppIcon } from '@/ui/ios/AppIcon';
 import { Wallpaper } from '@/ui/ios/StatusBar';
 import { LemonMark } from '@/ui/Logo';
 import { cn } from '@/ui/cn';
+import { useClock } from '../hooks';
 import { AppScreen } from './AppScreen';
-
-export function useClock(): Date {
-  const [d, setD] = useState(new Date());
-  useEffect(() => { const t = setInterval(() => setD(new Date()), 5000); return () => clearInterval(t); }, []);
-  return d;
-}
 
 /** Home screen: clock, the Lemon widget (protection status), app icons. */
 export function HomeScreen({ phone }: { phone: PhoneModel }) {

@@ -1,17 +1,10 @@
-import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Landmark, Mic, MicOff, PhoneOff, ShieldAlert, ShieldCheck, Volume2 } from 'lucide-react';
-import { mmss } from '@/core/format';
 import type { PhoneModel } from '@/core/phone/phoneModel';
 import { LemonMark } from '@/ui/Logo';
 import { cn } from '@/ui/cn';
+import { useCallTimer } from '../hooks';
 import { AppScreen } from './AppScreen';
-
-export function useCallTimer(t0: number, on: boolean): string {
-  const [, tick] = useState(0);
-  useEffect(() => { if (!on) return; const t = setInterval(() => tick((x) => x + 1), 500); return () => clearInterval(t); }, [on]);
-  return mmss(Date.now() - t0);
-}
 
 /** The in-call screen: caller, timer, Lemon's verdict on the call, mute / bank app / Lemon, hang up. */
 export function CallScreen({ phone }: { phone: PhoneModel }) {

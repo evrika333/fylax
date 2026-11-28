@@ -6,7 +6,8 @@ import { cn } from '@/ui/cn';
 
 const ICON = { pause: Pause, voice: AudioLines, heart: HeartHandshake, check: Check, block: XIcon, phone: PhoneCall };
 
-export const RichText = ({ r }: { r: Rich }) => <>{r.map((x, i) => (typeof x === 'string' ? <span key={i}>{x}</span> : <b key={i} className="font-bold">{x.b}</b>))}</>;
+/** text with bold runs ({ b: '…' }) */
+const RichText = ({ r }: { r: Rich }) => <>{r.map((x, i) => (typeof x === 'string' ? <span key={i}>{x}</span> : <b key={i} className="font-bold">{x.b}</b>))}</>;
 
 /** The full-screen Lemon intervention on the phone (L5 hold · L6 voice check · L7 guardian · the guardian's answer). */
 export function LemonOverlay({ overlay: o }: { overlay: Overlay | null }) {
