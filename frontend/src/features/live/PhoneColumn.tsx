@@ -6,31 +6,34 @@ import { PhoneScreen } from '@/features/phone/PhoneSimulator';
 import { SnatchPhone } from '@/features/snatch/SnatchPhone';
 import { FitPhone, PhoneFrame } from '@/ui/PhoneFrame';
 import { Badge } from '@/ui/Badge';
-import { LemonMark } from '@/ui/Logo';
+import { DecoLemon } from '@/ui/DecoLemon';
 
 const MIRROR_TIMEOUT_MS = 8000;   // the snatch phone sends a heartbeat every 2 s
 
-/** decorative lemons behind the phone: [left %, top %, size px, rotation deg, float delay s] */
-const LEMONS: Array<[number, number, number, number, number]> = [
-  [4, 10, 150, -24, 0], [70, 4, 110, 18, 1.2], [78, 46, 170, -8, 0.6], [-2, 56, 120, 32, 1.8], [56, 78, 130, -30, 0.9], [14, 84, 90, 12, 2.4],
+/** decorative lemons behind the phone: [left %, top %, width px, rotation deg, float delay s, variant, depth 0 front … 2 far] */
+const LEMONS: Array<[number, number, number, number, number, 'whole' | 'slice', number]> = [
+  [-4, 4, 170, -22, 0, 'whole', 0], [62, 2, 120, 24, 1.1, 'slice', 1], [74, 18, 150, -10, 0.4, 'whole', 0],
+  [18, 20, 70, 40, 2.2, 'slice', 2], [-8, 34, 110, 16, 1.6, 'slice', 1], [80, 38, 90, 30, 2.8, 'whole', 2],
+  [70, 54, 180, -28, 0.8, 'whole', 0], [2, 52, 140, 8, 1.9, 'whole', 0], [40, 46, 60, -15, 3.1, 'whole', 2],
+  [-6, 72, 120, 34, 0.3, 'slice', 1], [58, 76, 130, -6, 2.5, 'slice', 0], [22, 86, 160, 20, 1.3, 'whole', 0],
+  [84, 82, 80, -36, 3.4, 'whole', 2], [36, 6, 54, 12, 2.0, 'slice', 2],
 ];
+const DEPTH = ['', 'opacity-80 blur-[1px]', 'opacity-55 blur-[2.5px]'];
 
+/** lemons floating behind the phone; clipped to the phone column so they never cover the dashboard */
 function Lemons() {
   return (
-    <div aria-hidden className="pointer-events-none absolute -inset-x-6 inset-y-0">
-      {LEMONS.map(([x, y, size, rot, delay], i) => (
-        <span key={i} className="absolute animate-[lemon-float_7s_ease-in-out_infinite]" style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, animationDelay: `${delay}s`, ['--r' as string]: `${rot}deg` }}>
-          <LemonMark className="h-full w-full drop-shadow-[0_12px_18px_rgb(120_90_0/0.25)]" />
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      {LEMONS.map(([x, y, w, rot, delay, variant, depth], i) => (
+        <span key={i} className={`absolute animate-[lemon-float_8s_ease-in-out_infinite] ${DEPTH[depth]}`}
+          style={{ left: `${x}%`, top: `${y}%`, width: w, animationDelay: `${delay}s`, animationDuration: `${7 + depth * 2}s`, ['--r' as string]: `${rot}deg`, zIndex: 2 - depth }}>
+          <DecoLemon variant={variant} className="h-auto w-full drop-shadow-[0_14px_16px_rgb(120_90_0/0.22)]" />
         </span>
       ))}
     </div>
   );
 }
 
-/**
- * The left column: the simulated customer phone in a realistic iPhone frame. When a real phone is
- * running /snatch, the frame shows that phone's screen live instead (and shakes when it is snatched).
- */
 export function PhoneColumn() {
   useModel(phone);
   useModel(session);
@@ -57,9 +60,9 @@ export function PhoneColumn() {
   }, [mirror?.lockdown]);
 
   return (
-    <section id="phoneCol" className="relative flex min-h-0 flex-col items-center gap-3 py-2">
+    <section id="phoneCol" className="relative isolate flex min-h-0 flex-col items-center gap-3 overflow-hidden rounded-[2rem] py-2">
       <Lemons />
-      <FitPhone className="relative min-h-0 w-full flex-1">
+      <FitPhone className="relative z-10 min-h-0 w-full flex-1">
         <PhoneFrame id="phone" data-tier={phone.frameTier()} level={session.level} shakeKey={shake}>
           {mirror ? (
             <div className="mir-in absolute inset-0">
