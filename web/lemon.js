@@ -2,7 +2,7 @@
 // as things happen, and "do this now". Fed by the same /ws/dashboard stream as the bank view.
 // Levels, patterns and actions are data in levels.js. No browser storage is used; caller quotes
 // live only in this page's memory and are dropped on the wipe event.
-import { LEVELS, PATTERNS, ACTIONS, SOURCES } from './levels.js';
+const { LEVELS, PATTERNS, ACTIONS, SOURCES } = window.LemonLevels;   // levels.js, a plain <script> stamped with ?v= by the server
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

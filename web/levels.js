@@ -1,5 +1,7 @@
 // Lemon · the 7 behavioural risk levels and the patterns that put someone on each one.
 //
+// Loaded as a plain <script> (so the page can stamp it with ?v= and browsers never run a stale
+// copy against new code); it publishes window.LemonLevels for lemon.js.
 // Pure data: the page (lemon.js) draws the level bar, the behaviour map and "do this now"
 // from it. To plug in new research, edit LEVELS / PATTERNS / ACTIONS here; nothing else
 // needs to change.
@@ -25,7 +27,7 @@
 // Your level = the highest level with a pattern seen in this call (level 1 if none), raised to
 // at least 6 when the bank holds a payment (T3) and to 7 when it blocks one (T4).
 
-export const SOURCES = {
+const SOURCES = {
   call: { icon: '☎', name: 'call' },
   msg: { icon: '✉', name: 'messages' },
   app: { icon: '▣', name: 'app use' },
@@ -36,7 +38,7 @@ export const SOURCES = {
   payment: { icon: '€', name: 'payment' },
 };
 
-export const LEVELS = [
+const LEVELS = [
   { n: 1, id: 'calm', name: 'Calm', el: 'Ηρεμία', color: '#2f9e5c',
     line: 'Nothing unusual. Lemon is watching quietly in the background.' },
   { n: 2, id: 'contact', name: 'Contact', el: 'Επαφή', color: '#7aa83a',
@@ -53,7 +55,7 @@ export const LEVELS = [
     line: 'The money is heading to a scam account. Stop now.' },
 ];
 
-export const PATTERNS = [
+const PATTERNS = [
   // ---- 1 · Calm: what normal looks like
   { id: 'verified', level: 1, src: 'call', label: 'Bank call verified', hint: 'the bank\'s own registry confirms it is calling', signals: ['call_verified'] },
   { id: 'normal_pay', level: 1, src: 'payment', label: 'Usual payee & amount', hint: 'a saved payee, a normal amount', signals: ['payment_ok'] },
@@ -129,7 +131,7 @@ export const PATTERNS = [
 // What to do at each level, most important first. `do` = a button that performs the step on
 // the demo phone: ask · hangup · callback · freeze · uninstall · stopshare · deletesms
 // `when` = only show while that signal is present.
-export const ACTIONS = {
+const ACTIONS = {
   1: [
     { t: 'Nothing to do', s: 'Lemon checks calls against the bank\'s own registry, not the caller ID.' },
     { t: 'Remember the two rules', s: 'The bank never asks for a code, and never asks you to move money to keep it safe.' },
@@ -166,3 +168,5 @@ export const ACTIONS = {
     { t: 'Report it', s: 'Cyprus Police: 1460 (or 112).' },
   ],
 };
+
+window.LemonLevels = { SOURCES, LEVELS, PATTERNS, ACTIONS };
