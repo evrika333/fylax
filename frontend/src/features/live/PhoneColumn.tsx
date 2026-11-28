@@ -6,8 +6,26 @@ import { PhoneScreen } from '@/features/phone/PhoneSimulator';
 import { SnatchPhone } from '@/features/snatch/SnatchPhone';
 import { FitPhone, PhoneFrame } from '@/ui/PhoneFrame';
 import { Badge } from '@/ui/Badge';
+import { LemonMark } from '@/ui/Logo';
 
 const MIRROR_TIMEOUT_MS = 8000;   // the snatch phone sends a heartbeat every 2 s
+
+/** decorative lemons behind the phone: [left %, top %, size px, rotation deg, float delay s] */
+const LEMONS: Array<[number, number, number, number, number]> = [
+  [4, 10, 150, -24, 0], [70, 4, 110, 18, 1.2], [78, 46, 170, -8, 0.6], [-2, 56, 120, 32, 1.8], [56, 78, 130, -30, 0.9], [14, 84, 90, 12, 2.4],
+];
+
+function Lemons() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute -inset-x-6 inset-y-0">
+      {LEMONS.map(([x, y, size, rot, delay], i) => (
+        <span key={i} className="absolute animate-[lemon-float_7s_ease-in-out_infinite]" style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, animationDelay: `${delay}s`, ['--r' as string]: `${rot}deg` }}>
+          <LemonMark className="h-full w-full drop-shadow-[0_12px_18px_rgb(120_90_0/0.25)]" />
+        </span>
+      ))}
+    </div>
+  );
+}
 
 /**
  * The left column: the simulated customer phone in a realistic iPhone frame. When a real phone is
@@ -39,8 +57,9 @@ export function PhoneColumn() {
   }, [mirror?.lockdown]);
 
   return (
-    <section id="phoneCol" className="flex min-h-0 flex-col items-center gap-3 py-2">
-      <FitPhone className="min-h-0 w-full flex-1">
+    <section id="phoneCol" className="relative flex min-h-0 flex-col items-center gap-3 py-2">
+      <Lemons />
+      <FitPhone className="relative min-h-0 w-full flex-1">
         <PhoneFrame id="phone" data-tier={phone.frameTier()} level={session.level} shakeKey={shake}>
           {mirror ? (
             <div className="mir-in absolute inset-0">
