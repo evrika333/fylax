@@ -83,18 +83,22 @@ def _history() -> dict[str, list[float]]:
 
 
 def _p95(a: list[float]) -> float:
+    """95th percentile (nearest rank; 0 for no data)."""
     a = sorted(a)
     return a[int(round(0.95 * (len(a) - 1)))] if a else 0.0
 
 
 class Sme:
-    def __init__(self, hub: "Hub"):
+    """The SME batch, its per-line scores and the approval workflow (state for the dashboard's SME panel)."""
+
+    def __init__(self, hub: Hub):
         self.hub = hub
         self.history = _history()
         self.reset(emit=False)
 
     # ---- state ------------------------------------------------------------------------
-    def reset(self, emit: bool = True):
+    def reset(self, emit: bool = True) -> None:
+        """Back to the unreviewed batch (also clears the fake IBAN from the shared mule list)."""
         self.batch_id = "B-2026-48"
         self.t0 = 0.0
         self.loaded = False
@@ -121,6 +125,7 @@ class Sme:
             self.push()
 
     def on_call(self) -> tuple[bool, str]:
+        """Is the approver on a call (a live demo call, or the simulated toggle), and why."""
         if self.hub.s.state == "connected":
             return True, "on a live call"
         if self.toggles["on_call"]:
@@ -128,6 +133,7 @@ class Sme:
         return False, ""
 
     def public(self) -> dict:
+        """Batch state for the dashboard (formatted IBANs, master data per line)."""
         on, why = self.on_call()
         lines = []
         for x in self.lines:
@@ -138,17 +144,20 @@ class Sme:
                           "supplier_p95": _p95(self.history[s["id"]]) if s else None})
         total = sum(x["amount"] for x in self.lines)
         return {"company": COMPANY, "batch_id": self.batch_id, "loaded": self.loaded, "reviewed": self.reviewed,
-                "toggles": self.toggles, "second_requested": self.second_requested, "on_call": on, "on_call_why": why, "lines": lines, "total": round(total, 2),
-                "submitted": self.submitted}
+                "toggles": self.toggles, "second_requested": self.second_requested, "on_call": on, "on_call_why": why,
+                "lines": lines, "total": round(total, 2), "submitted": self.submitted}
 
-    def push(self):
+    def push(self) -> None:
+        """Send the batch state to the dashboards."""
         self.hub.emit({"type": "sme", "sme": self.public()})
 
     def line(self, lid: str) -> dict | None:
+        """Line by id ("L1".."L7")."""
         return next((x for x in self.lines if x["id"] == lid), None)
 
     # ---- dashboard ops ----------------------------------------------------------------------
-    async def load(self):
+    async def load(self) -> None:
+        """Load the batch from the (mock) e-invoicing feed."""
         self.t0 = time.time()
         t = time.perf_counter()
         await asyncio.sleep(random.uniform(0.06, 0.12))
@@ -160,7 +169,8 @@ class Sme:
                          f"€{sum(x['amount'] for x in self.lines):,.2f} awaiting {COMPANY['approver']['name']}'s approval")
         self.push()
 
-    def toggle(self, key: str, on: bool):
+    def toggle(self, key: str, on: bool) -> None:
+        """Simulated approver context (on a call / remote desktop); re-scores a reviewed batch."""
         if key not in TOGGLES:
             return
         self.toggles[key] = bool(on)
@@ -169,13 +179,14 @@ class Sme:
             self.review_sync()
         self.push()
 
-    def on_state(self):
+    def on_state(self) -> None:
         """Live call connected/ended: the approver-on-call signal changed -> re-score."""
         if self.reviewed and not self.submitted and self.on_call()[0] != self.last_on_call:
             self.review_sync()
             self.push()
 
-    async def review(self):
+    async def review(self) -> None:
+        """Check every line: VoP, mule list, then fusion (audited)."""
         if not self.loaded:
             await self.load()
         # supplier master data from the verified profile (mock), then each line
@@ -205,7 +216,8 @@ class Sme:
                              "bad" if TIERS_RANK[x["tier"]] >= 3 else "warn")
         self.push()
 
-    def review_sync(self, quiet: bool = False, audit: bool = False):
+    def review_sync(self, quiet: bool = False, audit: bool = False) -> None:
+        """Re-score every unsent line with the current approver context."""
         on, _ = self.on_call()
         self.last_on_call = on
         for x in self.lines:
@@ -216,7 +228,8 @@ class Sme:
             worst = max(self.lines, key=lambda x: (TIERS_RANK[x["tier"] or "T0"], x["score"] or 0))
             self.emit_risk(worst)
 
-    def score(self, x: dict, on_call: bool, audit: bool = False):
+    def score(self, x: dict, on_call: bool, audit: bool = False) -> None:
+        """Score one line with the retail fusion engine and set its status from the tier."""
         s = SUP.get(x["supplier_id"])
         iban = norm_iban(x["iban"])
         on_file = norm_iban(self.iban_on_file[s["id"]]) if s else None
@@ -255,18 +268,20 @@ class Sme:
         if audit:
             self.hub.audit_sme(x, r)
 
-    def emit_risk(self, x: dict):
+    def emit_risk(self, x: dict) -> None:
+        """Show this line's risk breakdown on the dashboard."""
         d = dict(x["risk"])
         d["why"] = f"SME batch · line {x['n']} {x['payee']}"
         d["fusion_ms"] = x.get("fusion_ms", 0)
         self.hub.emit({"type": "risk", **d})
 
-    def select(self, lid: str):
+    def select(self, lid: str) -> None:
+        """The dashboard selected a line: show its breakdown."""
         x = self.line(lid)
         if x and x.get("risk"):
             self.emit_risk(x)
 
-    async def verify(self, lid: str, outcome: str):
+    async def verify(self, lid: str, outcome: str) -> None:
         """Call-back on the phone number ON FILE (mock): the supplier did or did not change banks."""
         x = self.line(lid)
         if not x or not x["supplier_id"] or outcome not in ("not_changed", "confirmed"):
@@ -300,7 +315,8 @@ class Sme:
         self.emit_risk(x)
         self.push()
 
-    def request_second(self):
+    def request_second(self) -> None:
+        """Ask the second approver for the lines that need one."""
         need = [x for x in self.lines if x["status"] == "needs_2nd"]
         if not need:
             return
@@ -308,10 +324,11 @@ class Sme:
         self.second_requested = True
         self.hub.timeline(f"SME: second approval requested from {sec['name']} ({sec['role']})", "warn")
         self.hub.logline(f"push → {sec['name']} (mock): approve {len(need)} line(s) €{sum(x['amount'] for x in need):,.2f} · "
-                         f"reason: approver on a call + above-normal amount")
+                         "reason: approver on a call + above-normal amount")
         self.push()
 
-    def second_approves(self):
+    def second_approves(self) -> None:
+        """The second approver approves (simulated)."""
         need = [x for x in self.lines if x["status"] == "needs_2nd"]
         for x in need:
             x["approved2"] = True
@@ -320,7 +337,8 @@ class Sme:
             self.hub.timeline(f"SME: {COMPANY['second']['name']} approved {len(need)} line(s) (simulated)", "ok")
             self.push()
 
-    async def submit(self):
+    async def submit(self) -> None:
+        """Release the ready lines as one bulk payment (mock B2B); held lines stay back."""
         if not self.reviewed or self.submitted:
             return
         go = [x for x in self.lines if x["status"] in ("ready", "check")]
@@ -352,5 +370,6 @@ TIERS_RANK = {"T0": 0, "T1": 1, "T2": 2, "T3": 3, "T4": 4, None: -1}
 
 
 def _median(a: list[float]) -> float:
+    """Upper median (0 for no data)."""
     a = sorted(a)
     return a[len(a) // 2] if a else 0.0

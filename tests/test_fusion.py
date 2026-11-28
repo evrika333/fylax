@@ -1,7 +1,6 @@
 """Fusion + hard-rule tests, using the report's example scenarios
 (tier table in "AI fraud flagging system BoC hackathon.md" and the simulator in
 fylax-scam-guard.html, whose default ticks give 0.82 / T3)."""
-import math
 
 import pytest
 
@@ -148,7 +147,7 @@ def test_demo_call_b_ladder():
 
 
 def test_no_single_weak_signal_exceeds_t1():
-    for code, sig in F.signals.items():
+    for code in F.signals:
         if code in ("mule_list", "sme_iban_changed"):  # deterministic hard rules by design
             continue
         r = F.fuse({code: 1.0})

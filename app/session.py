@@ -21,7 +21,7 @@ from fastapi import WebSocket
 from . import mocks, texts
 from .boc import BocClient, BocError
 from .cues import detect
-from .fusion import TIERS, Fusion
+from .fusion import TIERS, Fusion, Result
 from .judge import Judge
 from .ledger import CUSTOMER, DATA, SAVED_PAYEES, TZ, Ledger, fmt_iban, iban_valid, norm_iban, payee_hash
 from .sme import Sme
@@ -41,6 +41,15 @@ MOCK_NODES = {"callerid": True, "registry": True, "vop": True, "mule": True}
 DEVICE_TOGGLES = ["remote_app", "screen_share", "boc_sms_link", "app_opened_mid_call"]
 AUDIT = DATA / "audit.jsonl"
 
+SEND_QUEUE_MAX = 4000        # per-socket backlog; a stalled screen drops events instead of growing RAM
+HISTORY_MAX = 3000           # dashboard replay history (events), trimmed by HISTORY_TRIM when full
+HISTORY_TRIM = 500
+SNAPSHOT_HISTORY = 800       # events replayed to a newly opened dashboard
+TRANSCRIPT_MAX = 200         # final transcript segments kept in RAM during a call
+MAX_PAYMENT_EUR = 100_000    # the demo accepts 0 < amount <= this
+STRONG_CUES = {"cue_otp", "cue_safe_account", "cue_remote_access"}
+PAYMENT_SIGNALS = ("first_time_payee", "amount_p95", "balance_50", "vop_mismatch", "mule_list", "unusual_hour")
+
 
 class Client:
     """A websocket with its own send queue (sends are never interleaved)."""
@@ -48,10 +57,10 @@ class Client:
     def __init__(self, ws: WebSocket, kind: str):
         self.ws, self.kind = ws, kind
         self.sid = ""   # the page's random id: lets the same page reconnect to its phone slot
-        self.q: asyncio.Queue = asyncio.Queue(maxsize=4000)
+        self.q: asyncio.Queue = asyncio.Queue(maxsize=SEND_QUEUE_MAX)
         self.task = asyncio.get_running_loop().create_task(self._writer())
 
-    async def _writer(self):
+    async def _writer(self) -> None:
         try:
             while True:
                 item = await self.q.get()
@@ -59,16 +68,18 @@ class Client:
                     await self.ws.send_bytes(item)
                 else:
                     await self.ws.send_text(json.dumps(item, ensure_ascii=False))
-        except Exception:  # noqa: BLE001  socket gone
-            pass
+        except Exception as e:  # noqa: BLE001  socket gone: the reader side cleans up
+            log.debug("%s socket writer stopped: %s", self.kind, type(e).__name__)
 
-    def send(self, item):
+    def send(self, item: dict | bytes) -> None:
+        """Queue a JSON event or an audio frame; dropped (never blocks) when this screen is too far behind."""
         try:
             self.q.put_nowait(item)
         except asyncio.QueueFull:
-            pass
+            pass  # a stalled screen loses events rather than slowing the call for everyone
 
-    def close(self):
+    def close(self) -> None:
+        """Stop the writer task."""
         self.task.cancel()
 
 
@@ -93,6 +104,7 @@ class Payment:
     boc_mock: bool = False   # this payment ran on the labelled MOCK (mock mode, or BoC refused in real mode)
 
     def public(self) -> dict:
+        """What screens may see of this payment."""
         return {"id": self.id, "iban": fmt_iban(self.iban), "name": self.name, "amount": self.amount, "tier": self.tier,
                 "score": round(self.score, 3), "status": self.status, "boc_payment_id": self.boc_payment_id,
                 "vop": self.vop, "ref": self.ref, "cooling_left": max(0, round(self.cooling_until - time.time())),
@@ -100,6 +112,11 @@ class Payment:
 
 
 class Hub:
+    """The single demo session: connected screens, call state, payments, guardian and SME mode.
+
+    Every screen gets the same event stream (emit); phones get their own messages (phone/phones_all).
+    """
+
     def __init__(self, cfg: dict, public_base: str):
         self.cfg = cfg
         self.fusion = Fusion(cfg)
@@ -122,46 +139,55 @@ class Hub:
 
     # ---- events ---------------------------------------------------------------------
     def rel(self) -> float:
+        """Seconds since the call (or the SME batch) started, for event timestamps."""
         t0 = self.s.t0 or (self.sme.t0 if hasattr(self, "sme") else 0.0)   # SME events count from batch load
         return round(time.time() - t0, 2) if t0 else 0.0
 
-    def emit(self, ev: dict):
+    def emit(self, ev: dict) -> None:
+        """Timestamp an event, keep it for replay and send it to every dashboard."""
         ev.setdefault("t", round(time.time(), 3))
         ev.setdefault("rel", self.rel())
         self.history.append(ev)
-        if len(self.history) > 3000:
-            del self.history[:500]
+        if len(self.history) > HISTORY_MAX:
+            del self.history[:HISTORY_TRIM]
         for d in list(self.dashboards):
             d.send(ev)
 
-    def emit_api(self, a: dict):
+    def emit_api(self, a: dict) -> None:
+        """One row of the dashboard's API log."""
         self.emit({"type": "api", **a})
 
-    def logline(self, msg: str, level: str = "info"):
+    def logline(self, msg: str, level: str = "info") -> None:
+        """One line of the dashboard's server log."""
         self.emit({"type": "log", "level": level, "msg": msg})
 
-    def node(self, nid: str, status: str, evidence: str = "", ms: float | None = None, **extra):
+    def node(self, nid: str, status: str, evidence: str = "", ms: float | None = None, **extra: Any) -> None:
+        """Update one pipeline node (pending | running | pass | warn | fail | skip)."""
         st = {"id": nid, "status": status, "evidence": evidence, "ms": None if ms is None else round(ms, 1),
               "mock": MOCK_NODES.get(nid, False), **extra}
         self.s.nodes[nid] = st
         self.emit({"type": "node", **st})
 
-    def timeline(self, label: str, kind: str = "info"):
+    def timeline(self, label: str, kind: str = "info") -> None:
+        """One entry of the call timeline."""
         self.emit({"type": "timeline", "label": label, "kind": kind})
 
-    def phone(self, role: str, msg: dict):
+    def phone(self, role: str, msg: dict) -> None:
+        """Send to one phone (caller | customer) if it is connected."""
         c = self.phones.get(role)
         if c:
             c.send(msg)
 
-    def phones_all(self, msg: dict):
+    def phones_all(self, msg: dict) -> None:
+        """Send to every connected phone."""
         for c in self.phones.values():
             c.send(msg)
 
     def snapshot(self) -> dict:
+        """Everything a newly opened dashboard needs to draw the current state."""
         return {"type": "snapshot", "state": self.public_state(), "nodes": self.s.nodes,
-                "node_defs": [{"id": i, "label": l, "mock": MOCK_NODES.get(i, False)} for i, l in NODES],
-                "history": self.history[-800:], "risk": self.s.last_risk, "boc": self.boc.status(),
+                "node_defs": [{"id": i, "label": label, "mock": MOCK_NODES.get(i, False)} for i, label in NODES],
+                "history": self.history[-SNAPSHOT_HISTORY:], "risk": self.s.last_risk, "boc": self.boc.status(),
                 "stt": {"ready": self.engine.ready, "label": self.engine.label(), "error": self.engine.error},
                 "llm": {"enabled": self.judge.enabled, "model": self.judge.model},
                 "device": self.s.device, "clock": self.clock_override,
@@ -169,27 +195,33 @@ class Hub:
                 "guardian": self.guardian_public()}
 
     def public_state(self) -> dict:
+        """Call state for dashboards."""
         s = self.s
         return {"call_id": s.id, "scenario": s.scenario, "caller_id": s.caller_id, "lang": s.lang, "state": s.state,
                 "t0": s.t0, "registry": s.registry_hit, "telco": s.telco, "consent": sorted(s.consent_ack),
                 "customer": {"name": CUSTOMER["name"], "trusted": CUSTOMER["trusted_contact"]},
                 "phones": sorted(self.phones)}
 
-    def push_state(self):
+    def push_state(self) -> None:
+        """Broadcast the call state to dashboards and phones (and let SME mode re-score on a call change)."""
         st = {"type": "state", "state": self.public_state()}
         self.emit(st)
         self.phones_all({"type": "state", "state": self.phone_state()})
         self.sme.on_state()
 
     def phone_state(self) -> dict:
+        """Call state for the phones (what the customer's screen shows, e.g. the saved contact name)."""
         s = self.s
-        contact = "Τράπεζα Κύπρου · Bank of Cyprus" if s.caller_id.replace(" ", "").lstrip("+").removeprefix("357") in mocks.BOC_NUMBERS else ""
+        bank_number = s.caller_id.replace(" ", "").lstrip("+").removeprefix("357") in mocks.BOC_NUMBERS
+        contact = "Τράπεζα Κύπρου · Bank of Cyprus" if bank_number else ""
         return {"call_id": s.id, "state": s.state, "caller_id": s.caller_id, "contact": contact, "scenario": s.scenario,
-                "lang": s.lang, "registry": s.registry_hit, "banner": s.banner, "tier": s.last_risk.get("tier") if s.last_risk else "T0",
+                "lang": s.lang, "registry": s.registry_hit, "banner": s.banner,
+                "tier": s.last_risk.get("tier") if s.last_risk else "T0",
                 "demo_label": texts.DEMO_LABEL, "consent_text": texts.CONSENT, "phones": sorted(self.phones)}
 
     # ---- scenario ---------------------------------------------------------------------
-    async def arm(self, scenario: str, caller_id: str, lang: str):
+    async def arm(self, scenario: str, caller_id: str, lang: str) -> None:
+        """Prepare call A (real BoC agent: registry token written) or B (scammer spoofing caller_id)."""
         if self.s.state in ("ringing", "connected"):
             await self.end_call("re-armed")
         self.s = CallState.blank()
@@ -212,7 +244,8 @@ class Hub:
         self.timeline("armed: " + name)
         self.push_state()
 
-    async def dial(self):
+    async def dial(self) -> None:
+        """The caller dials: the customer phone rings."""
         if self.s.state not in ("armed", "ended", "idle"):
             return
         if self.s.state != "armed":
@@ -223,7 +256,8 @@ class Hub:
         self.logline(f"incoming call presented as {self.s.caller_id}")
         self.push_state()
 
-    async def answer(self):
+    async def answer(self) -> None:
+        """The customer answers: start STT per speaker, run the caller-ID + registry checks, show consent, score."""
         if self.s.state != "ringing":
             return
         s = self.s
@@ -232,7 +266,6 @@ class Hub:
         self.timeline("customer answered · call connected", "call")
         self.node("call", "pass", "2 parties joined · server relay up (16 kHz PCM over WebSocket)", 0.0)
         self.push_state()
-        lang = None if s.lang == "auto" else s.lang
         for role in ("caller", "customer"):
             s.streams[role] = SpeakerStream(role, self.engine, self.cfg["stt"], lambda: (None if s.lang == "auto" else s.lang),
                                             self.on_transcript)
@@ -254,7 +287,8 @@ class Hub:
         await asyncio.sleep(0.03)
         reg = self.registry.lookup(CUSTOMER["id"])
         ms = (time.perf_counter() - t) * 1000
-        self.emit_api({"method": "GET", "path": f"/mock/boc-call-registry?customer={CUSTOMER['id']}", "status": 200, "ms": ms, "mock": True})
+        self.emit_api({"method": "GET", "path": f"/mock/boc-call-registry?customer={CUSTOMER['id']}", "status": 200, "ms": ms,
+                       "mock": True})
         s.registry_hit = reg
         if reg["boc_calling"]:
             self.node("registry", "pass", f"BoC IS calling: {reg['agent']} · token {reg['token']}", ms)
@@ -273,7 +307,8 @@ class Hub:
                   if self.engine.ready else f"STT loading… ({self.engine.error or 'model warming up'})")
         self.node("cues", "running", "EL / Greeklish / EN / RU rules · no cues yet")
         if self.judge.enabled:
-            self.node("llm", "running", f"{self.judge.model} every {self.cfg['llm']['every_s']} s on the last {self.cfg['llm']['window_s']:.0f} s")
+            llm = self.cfg["llm"]
+            self.node("llm", "running", f"{self.judge.model} every {llm['every_s']} s on the last {llm['window_s']:.0f} s")
             s.judge_task = asyncio.get_running_loop().create_task(self.judge_loop(s.id))
         else:
             self.node("llm", "skip", "no ANTHROPIC_API_KEY → rules only")
@@ -281,7 +316,8 @@ class Hub:
         self.push_state()
         self.recompute("call connected")
 
-    def consent_ack(self, role: str):
+    def consent_ack(self, role: str) -> None:
+        """A phone acknowledged the "this call is analysed" notice."""
         self.s.consent_ack.add(role)
         both = {"caller", "customer"} <= self.s.consent_ack
         self.node("consent", "pass" if both else "running",
@@ -291,7 +327,8 @@ class Hub:
         self.push_state()
 
     # ---- audio relay -------------------------------------------------------------------
-    def audio(self, role: str, data: bytes):
+    def audio(self, role: str, data: bytes) -> None:
+        """Relay one PCM frame to the other party (unless on hold) and feed this speaker's STT stream."""
         s = self.s
         if s.state != "connected":
             return
@@ -305,7 +342,8 @@ class Hub:
             st.feed(data)
 
     # ---- transcript + cues ----------------------------------------------------------------
-    async def on_transcript(self, r: dict):
+    async def on_transcript(self, r: dict) -> None:
+        """A partial/final STT result: show it, and score what the CALLER asks for (scam cues)."""
         s = self.s
         if s.state != "connected":
             return
@@ -315,7 +353,7 @@ class Hub:
         if r["final"]:
             s.finalised.add(key)
             s.transcript.append({"role": r["role"], "text": r["text"], "t": time.time(), "utt": r["utt"]})
-            if len(s.transcript) > 200:  # bounded
+            if len(s.transcript) > TRANSCRIPT_MAX:  # bounded
                 s.transcript.pop(0)
             s.partials.pop(r["role"], None)
             s.lat.append(r["delay_ms"])
@@ -349,12 +387,13 @@ class Hub:
                 self.emit({"type": "cue", "code": h.code, "confidence": h.confidence, "evidence": h.evidence,
                            "w": sig["w"], "el": sig["el"], "en": sig["en"], "final": r["final"]})
                 self.timeline(f"cue: {sig['en']}", "warn")
-            strong = {"cue_otp", "cue_safe_account", "cue_remote_access"} & set(s.cues)
+            strong = STRONG_CUES & set(s.cues)
             status = "fail" if strong else "warn"
             self.node("cues", status, " · ".join(f"{c.replace('cue_', '')} ({s.cues[c]['confidence']:.1f})" for c in s.cues), ms)
             self.recompute("call content")
 
-    async def judge_loop(self, call_id: str):
+    async def judge_loop(self, call_id: str) -> None:
+        """While the call lasts: send the last window of transcript to the LLM judge when it has grown."""
         every = float(self.cfg["llm"]["every_s"])
         window = float(self.cfg["llm"]["window_s"])
         last_n = 0
@@ -384,7 +423,8 @@ class Hub:
             self.recompute("LLM judge")
 
     # ---- device signals -------------------------------------------------------------------
-    def set_device(self, key: str, on: bool):
+    def set_device(self, key: str, on: bool) -> None:
+        """Simulated device signal toggled on the dashboard (only the keys in DEVICE_TOGGLES)."""
         if key not in DEVICE_TOGGLES:
             return
         self.s.device[key] = bool(on)
@@ -393,7 +433,8 @@ class Hub:
         if self.s.state == "connected":
             self.recompute("device signal")
 
-    def apply_device(self, log_change=True):
+    def apply_device(self, log_change: bool = True) -> None:
+        """Turn the device toggles into fusion signals and update the device node."""
         s, d = self.s, self.s.device
         in_call = s.state == "connected"
         s.signals["remote_access"] = 1.0 if (d.get("remote_app") or d.get("screen_share")) else 0.0
@@ -405,7 +446,7 @@ class Hub:
                   else "no remote access · no screen share · no BoC SMS with link (simulated)")
         self.emit({"type": "device", "device": d})
 
-    def opened_app(self):
+    def opened_app(self) -> None:
         """Customer opened the bank app while on the call: a real (not toggled) signal."""
         if self.s.state == "connected" and not self.s.device.get("app_opened_mid_call"):
             self.s.device["app_opened_mid_call"] = True
@@ -415,9 +456,11 @@ class Hub:
 
     # ---- fusion + call-phase actions -------------------------------------------------------
     def active(self) -> dict:
+        """The session's signals that are currently present (strength > 0)."""
         return {k: v for k, v in self.s.signals.items() if v and v > 0}
 
-    def recompute(self, why: str, payment: Payment | None = None):
+    def recompute(self, why: str, payment: Payment | None = None) -> Result:
+        """Fuse the session signals (plus a payment's), publish the risk and, outside a payment, act on the phone."""
         s = self.s
         sig = self.active()
         if payment:
@@ -442,7 +485,8 @@ class Hub:
             self.call_phase_action(r)
         return r
 
-    def call_phase_action(self, r):
+    def call_phase_action(self, r: Result) -> None:
+        """During a call (no payment yet): T1 nudge banner or T2+ interstitial on the customer phone, once per change."""
         s = self.s
         if s.state != "connected":
             return
@@ -473,23 +517,28 @@ class Hub:
 
     # ---- payments --------------------------------------------------------------------------
     def payees(self) -> list[dict]:
+        """The demo address book for the phone's payment screen."""
         return [{"id": p["id"], "name": p["name"], "label": p["label"], "iban": fmt_iban(p["iban"])} for p in SAVED_PAYEES]
 
     def now_hour(self) -> int:
+        """Current hour in Nicosia, or the demo clock override."""
         return self.clock_override if self.clock_override is not None else datetime.now(TZ).hour
 
     async def check_payment(self, iban: str, name: str, amount: float, details: str, device: str, ip: str) -> dict:
+        """Hold point 1 (before /payments/initiate): BoC balance + statement, VoP, mule list, fusion, then the tier's action."""
         s = self.s
         iban = norm_iban(iban)
         if not iban_valid(iban):
             return {"error": "invalid_iban", "el": "Μη έγκυρο IBAN", "en": "Invalid IBAN"}
-        if not (0 < amount <= 100000):
+        if not (0 < amount <= MAX_PAYMENT_EUR):
             return {"error": "invalid_amount", "el": "Μη έγκυρο ποσό", "en": "Invalid amount"}
-        p = Payment(id="pay-" + uuid.uuid4().hex[:8], iban=iban, name=name.strip()[:70], amount=round(amount, 2), details=details[:60])
+        p = Payment(id="pay-" + uuid.uuid4().hex[:8], iban=iban, name=name.strip()[:70], amount=round(amount, 2),
+                    details=details[:60])
         s.payments[p.id] = p
         in_call = s.state == "connected"
         self.timeline(f"payment attempt €{p.amount:,.2f} → {fmt_iban(iban)[:9]}…", "pay")
-        self.node("payment", "running", f"€{p.amount:,.2f} to {p.name} · {fmt_iban(iban)}" + (" · DURING A CALL" if in_call else ""))
+        self.node("payment", "running",
+                  f"€{p.amount:,.2f} to {p.name} · {fmt_iban(iban)}" + (" · DURING A CALL" if in_call else ""))
         # BoC sandbox: balance + statement baseline (hold point 1 is before initiate)
         self.node("boc", "running", f"{self.boc.mode.upper()} · balance + statement")
         t = time.perf_counter()
@@ -502,7 +551,8 @@ class Hub:
             return {"error": "boc", "el": "Σφάλμα τράπεζας", "en": f"Bank error: {e}"}
         bms = (time.perf_counter() - t) * 1000
         amounts = self.ledger.amounts()
-        src_b, src_s = self.boc.source.get(f"balance:{self.boc.account_id()}", "?"), self.boc.source.get(f"statement:{self.boc.account_id()}", "?")
+        aid = self.boc.account_id()
+        src_b, src_s = self.boc.source.get(f"balance:{aid}", "?"), self.boc.source.get(f"statement:{aid}", "?")
         real_data = self.boc.real and not src_s.startswith("mock")
         if real_data:
             amounts += [float(x["transactionAmount"]["amount"]) for x in stmt if x.get("dcInd", "DEBIT") == "DEBIT"]
@@ -516,7 +566,7 @@ class Hub:
         label = ("REAL sandbox" if self.boc.real else "MOCK (same shapes)") + ("" if src_b in ("real", "mock") else f" · balance: {src_b}")
         if fell_back:
             label = f"REAL sandbox refused → labelled MOCK values ({src_b if src_b.startswith('mock') else src_s})"
-            self.logline(f"BoC sandbox refused an account read → labelled MOCK values for this check", "warn")
+            self.logline("BoC sandbox refused an account read → labelled MOCK values for this check", "warn")
         self.node("boc", "warn" if fell_back else "pass", f"{label} · available €{balance:,.2f} · "
                   f"{len(stmt)} statement rows · ledger p95 €{p95:,.0f}, median €{med:,.0f}", bms, mock=not real_data)
         # VoP + mule
@@ -529,7 +579,8 @@ class Hub:
         t = time.perf_counter(); await asyncio.sleep(0.03)
         mule = mocks.consortium_iban_risk(iban)
         mms = (time.perf_counter() - t) * 1000
-        self.emit_api({"method": "GET", "path": f"/mock/consortium/iban-risk?h={mule['iban_hash'][:10]}…", "status": 200, "ms": mms, "mock": True})
+        self.emit_api({"method": "GET", "path": f"/mock/consortium/iban-risk?h={mule['iban_hash'][:10]}…", "status": 200, "ms": mms,
+                       "mock": True})
         self.node("mule", "fail" if mule["listed"] else "pass",
                   (f"LISTED: {mule['reports']} reports from {mule['banks']} banks since {mule['first_seen']}" if mule["listed"]
                    else "not on the shared list") + " (hashed IBAN only)", mms)
@@ -543,19 +594,21 @@ class Hub:
         }
         facts = [("new payee" if not known else "known payee"), f"{amount / max(med, 1):.1f}× median",
                  f"{amount / max(balance, 1) * 100:.0f}% of balance", f"hour {hour:02d}:xx ({hshare * 100:.0f}% of history)"]
-        self.node("payment", "warn" if any(p.signals.values()) or in_call else "pass", f"€{p.amount:,.2f} to {p.name} · " + " · ".join(facts))
+        self.node("payment", "warn" if any(p.signals.values()) or in_call else "pass",
+                  f"€{p.amount:,.2f} to {p.name} · " + " · ".join(facts))
         r = self.recompute("payment attempt", payment=p)
         p.tier, p.score = r.tier, r.score
         p.reasons = [{"code": c["code"], "el": c["el"], "en": c["en"], "logodds": c["logodds"]} for c in r.contributions]
         # carry this payment's evidence into the session (latest payment context)
-        for k in ("first_time_payee", "amount_p95", "balance_50", "vop_mismatch", "mule_list", "unusual_hour"):
+        for k in PAYMENT_SIGNALS:
             s.signals[k] = p.signals[k]
         self.audit("payment_check", p, r)
         res = await self.apply_tier(p, r, device, ip)
         self.emit({"type": "payment", "payment": p.public()})
         return res
 
-    async def apply_tier(self, p: Payment, r, device: str, ip: str) -> dict:
+    async def apply_tier(self, p: Payment, r: Result, device: str, ip: str) -> dict:
+        """T4 block · T3 initiate but withhold SCA/execute (hold) · T2 cooling-off + questions · T1 nudge · T0 proceed."""
         s = self.s
         base = {"payment": p.public(), "tier": p.tier, "score": round(p.score, 3),
                 "reasons": p.reasons[:4], "hard_rules": r.hard_rules, "registry": s.registry_hit,
@@ -593,7 +646,8 @@ class Hub:
         self.node("action", "pass", "T0: silent · reason codes logged · continue to SCA")
         return {**base, "action": "proceed", "msg": texts.OK}
 
-    async def initiate(self, p: Payment, device: str, ip: str):
+    async def initiate(self, p: Payment, device: str, ip: str) -> None:
+        """BoC /payments/initiate (JWS-signed); a refusal in real mode falls back to the labelled MOCK if allowed."""
         payload = self.boc.payment_payload(p.iban, p.amount, p.details or "Lemon checked payment")
         # customerSessionId is mandatory for BoC: the call id, or this payment's id when no call is live
         args = (device or "unknown", ip, self.s.id or f"app-{p.id}", int(self.s.t0 or time.time()))
@@ -606,7 +660,8 @@ class Hub:
                     raise
                 # real sandbox refused (e.g. its per-subscription request cap): keep the demo honest + running
                 use_mock = True
-                self.node("boc", "warn", f"BoC sandbox refused /payments/initiate ({str(e)[:80]}) → this payment runs on the labelled MOCK", mock=True)
+                self.node("boc", "warn", f"BoC sandbox refused /payments/initiate ({str(e)[:80]}) → this payment runs on the labelled MOCK",
+                          mock=True)
                 self.logline(f"{p.id}: BoC sandbox refused initiate → labelled MOCK fallback for this payment", "warn")
                 res = await self.boc.initiate(await self.boc.sign(payload, mock=True), *args, mock=True)
             p.boc_payment_id = res["payment"]["paymentId"]
@@ -618,6 +673,7 @@ class Hub:
             self.node("boc", "fail", f"initiate failed: {e}")
 
     async def confirm(self, pid: str, answers: dict | None, device: str, ip: str) -> dict:
+        """The customer continues: after cooling-off, a YES to any scam question escalates to a T3 hold; else on to SCA."""
         p = self.s.payments.get(pid)
         if not p:
             return {"error": "unknown payment"}
@@ -643,14 +699,17 @@ class Hub:
         return self.to_sca(p)
 
     def to_sca(self, p: Payment) -> dict:
+        """Release a payment to the SCA redirect (BoC sandbox login, or the mock SCA page)."""
         p.status = "sca"
         url = self.boc.sca_url(p.boc_payment_id, state=p.id, mock=p.boc_mock)
-        self.node("action", "pass" if p.tier in ("T0", "T1") else "warn", f"{p.tier}: released to SCA redirect ({'mock SCA' if p.boc_mock else 'BoC sandbox login'})")
+        self.node("action", "pass" if p.tier in ("T0", "T1") else "warn",
+                  f"{p.tier}: released to SCA redirect ({'mock SCA' if p.boc_mock else 'BoC sandbox login'})")
         self.timeline("→ SCA redirect", "pay")
         self.emit({"type": "payment", "payment": p.public()})
         return {"payment": p.public(), "action": "sca", "url": url}
 
     async def release(self, pid: str) -> dict:
+        """The bank agent releases a held payment after an authenticated call-back."""
         p = self.s.payments.get(pid)
         if not p or p.status != "held":
             return {"error": "not held"}
@@ -661,6 +720,7 @@ class Hub:
         return res
 
     async def cancel(self, pid: str, by: str) -> dict:
+        """Cancel a payment that has not completed (by the customer or the bank agent)."""
         p = self.s.payments.get(pid)
         if not p or p.status in ("completed", "cancelled"):
             return {"error": "not cancellable"}
@@ -673,6 +733,7 @@ class Hub:
         return {"payment": p.public()}
 
     async def sca_done(self, pid: str, code: str) -> dict:
+        """SCA callback: execute the payment at BoC and record it in the ledger when completed."""
         p = self.s.payments.get(pid)
         if not p or p.status != "sca":
             return {"error": "no payment awaiting SCA"}
@@ -695,19 +756,23 @@ class Hub:
         return {"payment": p.public()}
 
     def freeze(self) -> dict:
+        """The customer freezes their card (mock card API)."""
         res = mocks.freeze_card(CUSTOMER["card_id"])
-        self.emit_api({"method": "POST", "path": f"/mock/cards/{CUSTOMER['card_id']}/freeze", "status": 200, "ms": 2.0, "mock": True})
+        self.emit_api({"method": "POST", "path": f"/mock/cards/{CUSTOMER['card_id']}/freeze", "status": 200, "ms": 2.0,
+                       "mock": True})
         self.timeline("card frozen by customer", "ok")
         self.node("action", "fail", f"card {CUSTOMER['card_id']} FROZEN by the customer (mock) · fraud team outreach queued")
         return res
 
     def unfreeze(self) -> dict:
+        """The customer unfreezes their card (mock card API)."""
         res = mocks.unfreeze_card(CUSTOMER["card_id"])
-        self.emit_api({"method": "POST", "path": f"/mock/cards/{CUSTOMER['card_id']}/unfreeze", "status": 200, "ms": 2.0, "mock": True})
+        self.emit_api({"method": "POST", "path": f"/mock/cards/{CUSTOMER['card_id']}/unfreeze", "status": 200, "ms": 2.0,
+                       "mock": True})
         self.timeline("card unfrozen by customer", "info")
         return res
 
-    async def reset(self):
+    async def reset(self) -> None:
         """Demo reset: end any call, start again from a blank state (level 1), unfreeze the demo
         card and refresh every open screen."""
         await self.end_call("reset")
@@ -727,7 +792,7 @@ class Hub:
     PREVENT_STEPS = ("badge", "warn", "hold", "voice", "guardian", "owner")
     PREVENT_STATUS = ("on", "wait", "done", "skip")
 
-    def prevent(self, step: str, status: str, note: str = ""):
+    def prevent(self, step: str, status: str, note: str = "") -> None:
         """The phone reports what Lemon did on it, so every screen's prevention row follows."""
         if step not in self.PREVENT_STEPS or status not in self.PREVENT_STATUS:
             return
@@ -735,27 +800,32 @@ class Hub:
         if status in ("on", "wait"):
             self.timeline(f"Lemon {step}: {note or status}"[:160], "bad" if step in ("hold", "voice", "guardian", "owner") else "info")
 
-    def set_hold(self, on: bool, by: str = "Lemon"):
+    def set_hold(self, on: bool, by: str = "Lemon") -> None:
+        """Put the caller on hold (the parties stop hearing each other; Lemon keeps listening) or resume."""
         s = self.s
         if s.state != "connected" or s.hold == on:
             return
         s.hold = on
-        self.timeline(("⏸ Lemon put the caller on hold (Lemon keeps listening)" if on else "▶ call resumed") + f" · by {by}", "bad" if on else "info")
+        self.timeline(("⏸ Lemon put the caller on hold (Lemon keeps listening)" if on else "▶ call resumed") + f" · by {by}",
+                      "bad" if on else "info")
         self.logline(f"call {'on hold' if on else 'resumed'} ({by}): audio relay {'paused' if on else 'on'}, speech checks continue")
         self.phone("caller", {"type": "hold", "on": on})
         self.emit({"type": "hold", "on": on})
 
     def guardian_public(self) -> dict:
+        """Guardian state for screens: who, the open request (pattern labels only) and how many guardian screens are open."""
         return {"guardian": self.guardian, "req": self.guardian_req, "online": len(self.guardians),
                 "customer": CUSTOMER["name"]}
 
-    def guardian_push(self, status: str):
+    def guardian_push(self, status: str) -> None:
+        """Broadcast the guardian state to dashboards and guardian phones."""
         g = {"type": "guardian", "status": status, **self.guardian_public()}
         self.emit(g)
         for c in list(self.guardians):
             c.send(g)
 
-    def guardian_set(self, name: str, relation: str, phone: str = ""):
+    def guardian_set(self, name: str, relation: str, phone: str = "") -> None:
+        """Choose the guardian (whitespace collapsed, lengths clipped)."""
         name = " ".join(name.split())[:40]
         if not name:
             return
@@ -764,7 +834,8 @@ class Hub:
         self.logline(f"guardian set: {self.guardian['name']} ({self.guardian['relation']})")
         self.guardian_push("set")
 
-    def guardian_request(self, level: int, reasons: list, why: str = "", amount: float | None = None):
+    def guardian_request(self, level: int, reasons: list, why: str = "", amount: float | None = None) -> None:
+        """Lemon asks the guardian to approve or block (one pending request at a time; fields clipped)."""
         if self.guardian_req and self.guardian_req["status"] == "pending":
             return
         self.guardian_req = {"id": "g-" + uuid.uuid4().hex[:6], "t": round(time.time(), 1), "status": "pending",
@@ -776,7 +847,8 @@ class Hub:
                      f"({len(self.guardians)} guardian screen(s) open)", "warn")
         self.guardian_push("pending")
 
-    def guardian_answer(self, rid: str, verdict: str, by: str = "guardian"):
+    def guardian_answer(self, rid: str, verdict: str, by: str = "guardian") -> None:
+        """approve | block (freezes the card) | call (the request stays open while the guardian calls the customer)."""
         r = self.guardian_req
         if not r or r["status"] != "pending" or (rid and rid != r["id"]) or verdict not in ("approve", "block", "call"):
             return
@@ -788,16 +860,18 @@ class Hub:
         r["status"], r["by"], r["answered"] = verdict, by, round(time.time(), 1)
         if verdict == "block":
             mocks.freeze_card(CUSTOMER["card_id"])
-        self.timeline(f"guardian {self.guardian['name']}: " + {"approve": "approved ✓", "block": "BLOCKED + card frozen"}[verdict], "ok")
+        outcome = {"approve": "approved ✓", "block": "BLOCKED + card frozen"}[verdict]
+        self.timeline(f"guardian {self.guardian['name']}: {outcome}", "ok")
         self.guardian_push(verdict)
 
-    def guardian_clear(self):
+    def guardian_clear(self) -> None:
+        """Drop the guardian request (new call or demo reset)."""
         if self.guardian_req:
             self.guardian_req = None
             for c in list(self.guardians):
                 c.send({"type": "guardian", "status": "clear", **self.guardian_public()})
 
-    async def registry_check(self):
+    async def registry_check(self) -> None:
         """The customer asks the Lemon app "is BoC calling me right now?": the same registry lookup as on answer."""
         t = time.perf_counter()
         await asyncio.sleep(0.03)
@@ -811,7 +885,8 @@ class Hub:
         self.phone("customer", {"type": "registry", "registry": reg, "text": texts.VERIFIED if yes else texts.NOT_CALLING})
 
     # ---- end of call: wipe ------------------------------------------------------------------
-    async def end_call(self, by: str):
+    async def end_call(self, by: str) -> None:
+        """End the call and wipe it: audio rings zeroed, transcript + cue evidence + LLM output cleared, replay purged."""
         s = self.s
         if s.state not in ("ringing", "connected"):
             return
@@ -833,7 +908,10 @@ class Hub:
         cue_bytes = sum(len(c["evidence"].encode()) for c in s.cues.values())
         llm_bytes = len(json.dumps(s.llm, ensure_ascii=False).encode()) if s.llm else 0
         segs = len(s.transcript)
-        s.transcript.clear(); s.partials.clear(); s.streams.clear(); s.finalised.clear()
+        s.transcript.clear()
+        s.partials.clear()
+        s.streams.clear()
+        s.finalised.clear()
         for c in s.cues.values():
             c["evidence"] = ""
         s.llm = None
@@ -841,10 +919,13 @@ class Hub:
         purged = 0
         for ev in self.history:
             if ev.get("type") in ("transcript", "cue"):
-                ev.clear(); ev["type"] = "wiped"; purged += 1
+                ev.clear()
+                ev["type"] = "wiped"
+                purged += 1
             elif ev.get("type") == "node" and ev.get("id") in ("llm",):
                 ev["evidence"] = "(wiped)"
-        self.node("transcript", "pass", f"stopped · {segs} segments · median delay {sorted(s.lat)[len(s.lat) // 2] if s.lat else '–'} ms · wiped")
+        median_delay = sorted(s.lat)[len(s.lat) // 2] if s.lat else "–"
+        self.node("transcript", "pass", f"stopped · {segs} segments · median delay {median_delay} ms · wiped")
         if self.judge.enabled and "llm" in s.nodes:
             self.node("llm", s.nodes["llm"]["status"], "(wiped)")
         self.registry.clear(CUSTOMER["id"])
@@ -860,7 +941,7 @@ class Hub:
         self.audit("call_end", None, None)
         self.push_state()
 
-    def audit(self, kind: str, p: Payment | None, r):
+    def audit(self, kind: str, p: Payment | None, r: Result | None) -> None:
         """Persist ONLY: score, tier, reason codes, timestamps, hashed payee, action/outcome."""
         s = self.s
         rec = {"ts": datetime.now(TZ).isoformat(), "kind": kind, "call_id": s.id, "scenario": s.scenario}
@@ -874,7 +955,7 @@ class Hub:
         with open(AUDIT, "a") as f:
             f.write(json.dumps(rec) + "\n")
 
-    def audit_sme(self, x: dict, r, kind: str = "sme_line_check"):
+    def audit_sme(self, x: dict, r: Result | None, kind: str = "sme_line_check") -> None:
         """SME batch lines: same rule, only score, tier, reason codes, hashed payee, outcome."""
         rec = {"ts": datetime.now(TZ).isoformat(), "kind": kind, "batch_id": self.sme.batch_id, "line": x["n"],
                "payee_hash": payee_hash(x["iban"]), "tier": x["tier"], "score": x["score"],
@@ -886,6 +967,8 @@ class Hub:
 
 @dataclass
 class CallState:
+    """Everything about the current demo call. Only RAM: wiped at call end (see Hub.end_call)."""
+
     id: str = ""
     scenario: str = "B"
     caller_id: str = "22128000"
@@ -919,5 +1002,5 @@ class CallState:
     judge_task: Any = None
 
     @classmethod
-    def blank(cls) -> "CallState":
+    def blank(cls) -> CallState:
         return cls()

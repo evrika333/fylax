@@ -14,8 +14,8 @@ import logging
 import re
 import threading
 import time
+from collections.abc import Awaitable, Callable
 from concurrent.futures import ThreadPoolExecutor
-from typing import Awaitable, Callable
 
 import numpy as np
 import webrtcvad
@@ -23,6 +23,12 @@ import webrtcvad
 log = logging.getLogger("fylax.stt")
 SR = 16000
 FRAME = 480  # 30 ms
+FRAME_MS = 30
+START_FRAMES = 3        # ~90 ms of speech starts an utterance
+LEAD_IN_FRAMES = 13     # an utterance starts 13 frames (390 ms) before the frame that confirmed speech
+MIN_AUDIO_S = 0.35      # shorter chunks are not sent to the ASR
+NO_SPEECH_MAX = 0.7     # whisper segments above this no-speech probability are dropped
+COMPRESSION_MAX = 2.4   # ... and above this compression ratio (repetition loops)
 
 # Whisper's well-known silence/noise hallucinations (subtitle credits etc.)
 _HALLU = re.compile(r"(υπότιτλοι|subtitles|amara\.org|thank you for watching|ευχαριστώ που παρακολουθήσατε|"
@@ -43,12 +49,13 @@ class Engine:
         self._parakeet = None
         self._lock = threading.Lock()
 
-    def load(self):
+    def load(self) -> None:
+        """Download (first run) and load the model(s), then warm them up. Errors are kept in .error, never raised."""
         t = time.perf_counter()
         try:
             if self.name == "parakeet":
-                import onnxruntime as ort
                 import onnx_asr
+                import onnxruntime as ort
                 from huggingface_hub import snapshot_download
                 path = snapshot_download("myned-ai/parakeet-tdt-0.6b-v3-greek",
                                          allow_patterns=["config.json", "vocab.txt", "nemo128.onnx", "*.int8.onnx"])
@@ -64,27 +71,29 @@ class Engine:
                 list(self._whisper.transcribe(np.zeros(SR, np.float32), language="en", beam_size=1)[0])
             self.ready = True
             log.info("stt ready: %s/%s in %.1fs", self.name, self.model_name, time.perf_counter() - t)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001  any load failure: Lemon keeps running without speech-to-text
             self.error = f"{type(e).__name__}: {e}"
             log.error("stt load failed: %s", self.error)
 
     def label(self) -> str:
+        """Human-readable engine description for the dashboard."""
         if self.name == "parakeet":
             return f"parakeet-tdt-0.6b-v3-greek int8 (el) + whisper-{self.model_name} int8 (en/ru)"
         return f"faster-whisper {self.model_name} {self.cfg.get('compute_type', 'int8')}"
 
     def transcribe(self, audio: np.ndarray, lang: str | None) -> str:
+        """float32 16 kHz mono -> text ('' when not ready, silent or a known hallucination). Greek goes to Parakeet if loaded."""
         if not self.ready:
             return ""
         if self._parakeet is not None and lang == "el":
             return (self._parakeet.recognize(audio) or "").strip()
-        segs, info = self._whisper.transcribe(
+        segs, _info = self._whisper.transcribe(
             audio, language=lang, beam_size=1, temperature=0.0, vad_filter=False,
             condition_on_previous_text=False, without_timestamps=True, no_speech_threshold=0.6,
             compression_ratio_threshold=2.2, log_prob_threshold=-1.0)
         out = []
         for s in segs:
-            if s.no_speech_prob > 0.7 or s.compression_ratio > 2.4:
+            if s.no_speech_prob > NO_SPEECH_MAX or s.compression_ratio > COMPRESSION_MAX:
                 continue
             out.append(s.text)
         text = " ".join(out).strip()
@@ -99,7 +108,8 @@ class RingBuffer:
         self.n = len(self.buf)
         self.total = 0  # absolute samples written
 
-    def write(self, pcm: np.ndarray):
+    def write(self, pcm: np.ndarray) -> None:
+        """Append samples, overwriting the oldest (only the last `seconds` are kept)."""
         k = len(pcm)
         if k >= self.n:
             pcm = pcm[-self.n:]
@@ -115,6 +125,7 @@ class RingBuffer:
         self.total += len(pcm)
 
     def read(self, abs_start: int, abs_end: int) -> np.ndarray:
+        """Copy of samples [abs_start, abs_end) in absolute sample numbers, clipped to what is still in the ring."""
         abs_start = max(abs_start, self.total - self.n)
         k = abs_end - abs_start
         if k <= 0:
@@ -125,6 +136,7 @@ class RingBuffer:
         return np.concatenate([self.buf[s:], self.buf[:k - (self.n - s)]])
 
     def wipe(self) -> int:
+        """Zero the buffer in place; returns the bytes cleared."""
         self.buf.fill(0)
         return self.buf.nbytes
 
@@ -143,7 +155,7 @@ class SpeakerStream:
         self.ring = RingBuffer(float(cfg.get("ring_seconds", 12)))
         self.vad = webrtcvad.Vad(int(cfg.get("vad_aggressiveness", 2)))
         self.partial_every = int(float(cfg.get("partial_every_s", 1.2)) * SR)
-        self.endpoint_frames = int(int(cfg.get("endpoint_silence_ms", 600)) / 30)
+        self.endpoint_frames = int(int(cfg.get("endpoint_silence_ms", 600)) / FRAME_MS)
         self.max_utt = int(float(cfg.get("max_utterance_s", 9)) * SR)
         self._pending = np.zeros(0, np.int16)
         self.in_speech = False
@@ -159,7 +171,8 @@ class SpeakerStream:
         self.closed = False
         self.loop = asyncio.get_running_loop()
 
-    def feed(self, data: bytes):
+    def feed(self, data: bytes) -> None:
+        """16-bit little-endian PCM from the phone: into the ring, then VAD frame by frame."""
         if self.closed:
             return
         self.bytes_in += len(data)
@@ -174,7 +187,7 @@ class SpeakerStream:
             off += FRAME
         self._pending = self._pending[off:].copy()
 
-    def _frame(self, frame: np.ndarray, abs_end: int):
+    def _frame(self, frame: np.ndarray, abs_end: int) -> None:
         voiced = self.vad.is_speech(frame.tobytes(), SR)
         if voiced:
             self.voiced_run += 1
@@ -184,15 +197,15 @@ class SpeakerStream:
             self.voiced_run = 0
             self.silence_run += 1
         if not self.in_speech:
-            if self.voiced_run >= 3:  # ~90 ms of speech starts an utterance (keep 300 ms lead-in)
+            if self.voiced_run >= START_FRAMES:  # ~90 ms of speech starts an utterance (keep 300 ms lead-in)
                 self.in_speech = True
                 self.utt_id += 1
-                self.utt_start = max(0, abs_end - FRAME * 13)
+                self.utt_start = max(0, abs_end - FRAME * LEAD_IN_FRAMES)
                 self.last_partial_at = abs_end
             return
         length = abs_end - self.utt_start
         if self.silence_run >= self.endpoint_frames or length >= self.max_utt:
-            end = abs_end - (self.silence_run - 3) * FRAME if self.silence_run >= self.endpoint_frames else abs_end
+            end = abs_end - (self.silence_run - START_FRAMES) * FRAME if self.silence_run >= self.endpoint_frames else abs_end
             self.in_speech = False
             self._schedule(self.utt_id, self.utt_start, end, final=True)
             return
@@ -200,7 +213,7 @@ class SpeakerStream:
             self.last_partial_at = abs_end
             self._schedule(self.utt_id, self.utt_start, abs_end, final=False)
 
-    def _schedule(self, uid, start, end, final):
+    def _schedule(self, uid: int, start: int, end: int, final: bool) -> None:
         if self.busy:
             if final:
                 self.want_final = (uid, start, end)
@@ -209,9 +222,9 @@ class SpeakerStream:
         audio = self.ring.read(start, end)
         self.loop.create_task(self._run(uid, audio, final, time.time()))
 
-    async def _run(self, uid, audio_i16, final, t_audio_end):
+    async def _run(self, uid: int, audio_i16: np.ndarray, final: bool, t_audio_end: float) -> None:
         try:
-            if len(audio_i16) >= int(0.35 * SR):
+            if len(audio_i16) >= int(MIN_AUDIO_S * SR):
                 audio = audio_i16.astype(np.float32) / 32768.0
                 t0 = time.perf_counter()
                 text = await self.loop.run_in_executor(self.engine.pool, self.engine.transcribe, audio, self.lang())
@@ -232,13 +245,14 @@ class SpeakerStream:
                 self.want_final = None
                 self._schedule(uid, s, e, final=True)
 
-    def flush(self):
+    def flush(self) -> None:
         """End of call: finalise an utterance in progress."""
         if self.in_speech:
             self.in_speech = False
             self._schedule(self.utt_id, self.utt_start, self.ring.total, final=True)
 
     def wipe(self) -> dict:
+        """Call end: stop, zero the ring and pending samples, report what was cleared."""
         self.closed = True
         ring_bytes = self.ring.wipe()
         if len(self._pending):

@@ -1,21 +1,29 @@
 """Lemon (formerly Fylax) hackathon MVP: call centre + live check dashboard.
 
+HTTP + websocket entry point: access-key guard, page routes, the dashboard / guardian /
+phone websockets, the payment API used by the simulated customer phone, the BoC sandbox
+consent + SCA callbacks, and the clearly labelled MOCK endpoints.
+
 Run: .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 3300
 """
 from __future__ import annotations
 
 import asyncio
 import hmac
+import html
 import json
 import logging
-import os
 import math
+import os
 import re
 import secrets
 import threading
 import time
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Any
+from urllib.parse import urlencode
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
@@ -38,8 +46,18 @@ WEB = ROOT / "web"                 # pages not yet moved to the React app (bank 
 APP = ROOT / "frontend" / "dist"   # the React app (npm run build in frontend/): / and /snatch
 PUBLIC = os.environ.get("FYLAX_PUBLIC_URL", "http://127.0.0.1:3300")
 
+COOKIE = "fylax_k"                    # access cookie (name kept so existing demo devices stay signed in)
+COOKIE_MAX_AGE_S = 7 * 86400
+PHONE_GRACE_S = 8                     # a dropped phone may reconnect this long before the call ends
+MIRROR_FRESH_S = 30                   # a late-opened mirror gets the phone's last screen if it is this recent
+MIRROR_MAX_JSON = 8000                # size cap for a relayed phone-screen state (bytes of JSON)
+MOTION_LIMIT = 9999.0                 # clamp for relayed sensor values
+DEFAULT_CALLER_ID = "22128000"        # BoC customer service (the number scammers spoof)
+PATTERN_ID = re.compile(r"[a-z0-9_]{1,40}")
+
 
 def _key() -> str:
+    """The access key: FYLAX_KEY from the environment, else a random one kept in data/access_key (0600)."""
     k = os.environ.get("FYLAX_KEY")
     if k:
         return k
@@ -57,7 +75,8 @@ hub: Hub | None = None
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Create the hub, start loading the speech models in the background and probe the BoC sandbox."""
     global hub
     hub = Hub(cfg, PUBLIC)
     if os.environ.get("FYLAX_STT", "1").strip() != "0":   # FYLAX_STT=0: test copies without the ~2 GB speech models
@@ -77,15 +96,17 @@ OPEN = ("/healthz", "/static/", "/favicon")
 OPEN_ACCESS = os.environ.get("FYLAX_OPEN", "0").strip().lower() in ("1", "true", "yes")
 
 
-def authed(req_or_ws) -> bool:
+def authed(req_or_ws: Request | WebSocket) -> bool:
+    """True when the request or websocket carries the access cookie (constant-time compare)."""
     if OPEN_ACCESS:
         return True
-    c = req_or_ws.cookies.get("fylax_k", "")
+    c = req_or_ws.cookies.get(COOKIE, "")
     return bool(c) and hmac.compare_digest(c, KEY)
 
 
 @app.middleware("http")
 async def guard(request: Request, call_next):
+    """Access-key guard + cache headers. `?k=<key>` once sets an httponly cookie and redirects to the clean URL."""
     path = request.url.path
     if path.startswith("/assets/"):   # the React app's hashed files never change: cache them for good
         resp = await call_next(request)
@@ -99,10 +120,11 @@ async def guard(request: Request, call_next):
     k = request.query_params.get("k")
     if k and hmac.compare_digest(k, KEY):
         q = [(a, b) for a, b in request.query_params.multi_items() if a != "k"]
-        url = path + ("?" + "&".join(f"{a}={b}" for a, b in q) if q else "")
+        # same-site path only ("//host" would be an open redirect) + the other query params re-encoded
+        url = "/" + path.lstrip("/") + ("?" + urlencode(q) if q else "")
         r = RedirectResponse(url, 303)
         https = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
-        r.set_cookie("fylax_k", KEY, httponly=True, samesite="lax", secure=https, max_age=7 * 86400)
+        r.set_cookie(COOKIE, KEY, httponly=True, samesite="lax", secure=https, max_age=COOKIE_MAX_AGE_S)
         return r
     if not authed(request):
         if path.startswith(("/api/", "/mock/")):
@@ -117,7 +139,7 @@ async def guard(request: Request, call_next):
 LOCKED = """<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>lemon</title><body style="background:#000;color:#8a9a9f;font:16px ui-monospace,monospace;padding:24px">
 lemon <span style="color:#ff5f5f">· locked</span><br><br>open the link with <b style="color:#7fd3e0">?k=&lt;access key&gt;</b> once.
-<br>(the key is in ~/fylax/data/access_key on the server)</body>"""
+<br>(the key is in data/access_key on the server)</body>"""
 
 app.mount("/static", StaticFiles(directory=WEB), name="static")
 if (APP / "assets").is_dir():   # hashed file names: safe to cache for a long time
@@ -143,7 +165,8 @@ def page(name: str) -> HTMLResponse:
 
 
 @app.get("/healthz")
-async def healthz():
+async def healthz() -> dict:
+    """Liveness + whether the speech models are loaded (no access key needed)."""
     return {"ok": True, "stt": hub.engine.ready if hub else False}
 
 
@@ -155,11 +178,13 @@ async def root():
 
 @app.get("/live")
 async def live():
+    """Alias of / (the React app routes it)."""
     return app_page("index.html")
 
 
 @app.get("/dashboard")
 async def dashboard():
+    """The bank-side dashboard (pipeline nodes, API log, SME mode)."""
     return page("dashboard.html")
 
 
@@ -171,6 +196,7 @@ async def call_short():
 
 @app.get("/call/{role}")
 async def call_page(role: str):
+    """The caller or customer phone page of the two-device call demo."""
     if role not in ("caller", "customer"):
         return JSONResponse({"error": "role"}, 404)
     return page("call.html")
@@ -190,6 +216,7 @@ async def snatch_page():
 
 @app.get("/favicon.svg")
 async def favicon():
+    """Site icon."""
     return FileResponse(WEB / "favicon.svg")
 
 
@@ -201,7 +228,8 @@ async def audio_worklet():
 
 # ---- websockets ----------------------------------------------------------------------
 @app.websocket("/ws/dashboard")
-async def ws_dashboard(ws: WebSocket):
+async def ws_dashboard(ws: WebSocket) -> None:
+    """Dashboard / live view: gets a snapshot then every event; sends demo commands (see dashboard_cmd)."""
     if not authed(ws):
         await ws.close(4401)
         return
@@ -210,12 +238,16 @@ async def ws_dashboard(ws: WebSocket):
     hub.dashboards.add(c)
     c.send(hub.snapshot())
     ml = getattr(hub, "mirror_last", None)
-    if ml and time.time() - ml["t"] < 30:   # a mirror opened late gets the phone's current screen at once
+    if ml and time.time() - ml["t"] < MIRROR_FRESH_S:   # a mirror opened late gets the phone's current screen at once
         c.send(ml)
     try:
         while True:
-            msg = await ws.receive_json()
-            await dashboard_cmd(msg)
+            try:
+                msg = await ws.receive_json()
+            except ValueError:   # not JSON: ignore the frame, keep the socket
+                continue
+            if isinstance(msg, dict):
+                await dashboard_cmd(msg)
     except (WebSocketDisconnect, RuntimeError):
         pass
     finally:
@@ -223,21 +255,32 @@ async def ws_dashboard(ws: WebSocket):
         c.close()
 
 
-async def dashboard_cmd(m: dict):
+def _hour(h: Any) -> int | None:
+    """Demo clock hour from the dashboard: 0-23, or None (real time) when empty or not a number."""
+    if h is None or str(h) == "":
+        return None
+    try:
+        return int(h) % 24
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+async def dashboard_cmd(m: dict) -> None:
+    """One command from a dashboard / live-view / snatch-phone socket. Every field is validated or clipped here."""
     op = m.get("op")
     if op == "arm":
         await hub.arm(m.get("scenario", "B") if m.get("scenario") in ("A", "B") else "B",
-                      str(m.get("caller_id", "22128000"))[:20], m.get("lang", "el") if m.get("lang") in ("el", "en", "auto") else "el")
+                      str(m.get("caller_id", DEFAULT_CALLER_ID))[:20],
+                      m.get("lang", "el") if m.get("lang") in ("el", "en", "auto") else "el")
     elif op == "device":
         hub.set_device(str(m.get("key")), bool(m.get("on")))
     elif op == "clock":
-        h = m.get("hour")
-        hub.clock_override = int(h) % 24 if h is not None and str(h) != "" else None
+        hub.clock_override = _hour(m.get("hour"))
         hub.logline(f"demo clock: {'real time' if hub.clock_override is None else f'{hub.clock_override:02d}:40'}")
         hub.emit({"type": "clock", "hour": hub.clock_override})
     elif op == "pattern":   # demo: trigger a placeholder behaviour pattern (display only, not scored)
         pid = str(m.get("id", ""))
-        if re.fullmatch(r"[a-z0-9_]{1,40}", pid):
+        if PATTERN_ID.fullmatch(pid):
             on = bool(m.get("on", True))
             ev = {"type": "pattern", "id": pid, "on": on}
             for k, n in (("note", 200), ("scenario", 60), ("step", 4), ("of", 4)):   # scenario player: narration for every screen
@@ -250,13 +293,13 @@ async def dashboard_cmd(m: dict):
         for k in ("a", "r", "b", "g", "steps"):
             v = m.get(k)
             if isinstance(v, (int, float)) and math.isfinite(v):
-                ev[k] = round(max(-9999.0, min(9999.0, float(v))), 2)
+                ev[k] = round(max(-MOTION_LIMIT, min(MOTION_LIMIT, float(v))), 2)
         ev["phase"] = str(m.get("phase", ""))[:40]
         for d in list(hub.dashboards):
             d.send(ev)
     elif op == "mirror":    # /snatch: the real phone's screen state, for the laptop's mirror (relayed; last one kept in RAM)
         st = m.get("state")
-        if isinstance(st, dict) and len(json.dumps(st)) <= 8000:
+        if isinstance(st, dict) and len(json.dumps(st)) <= MIRROR_MAX_JSON:
             ev = {"type": "mirror", "state": st, "t": round(time.time(), 3)}
             hub.mirror_last = ev
             for d in list(hub.dashboards):
@@ -272,7 +315,11 @@ async def dashboard_cmd(m: dict):
         hub.set_hold(bool(m.get("on")), "Lemon")
     elif op == "guardian_request":
         amt = m.get("amount")
-        hub.guardian_request(int(m.get("level") or 7), m.get("reasons") if isinstance(m.get("reasons"), list) else [],
+        try:
+            level = int(m.get("level") or 7)
+        except (TypeError, ValueError, OverflowError):
+            level = 7
+        hub.guardian_request(level, m.get("reasons") if isinstance(m.get("reasons"), list) else [],
                              str(m.get("why", "")), amt if isinstance(amt, (int, float)) else None)
     elif op == "guardian_answer":   # demo fallback when no guardian screen is open
         hub.guardian_answer(str(m.get("id", "")), str(m.get("verdict", "")), "demo (answered on the dashboard)")
@@ -295,7 +342,8 @@ async def dashboard_cmd(m: dict):
         hub.logline(f"BoC sandbox: {st['mode']} · {st['reason']}", "info" if st["mode"] == "real" else "warn")
 
 
-async def sme_cmd(m: dict):
+async def sme_cmd(m: dict) -> None:
+    """SME-mode commands from the dashboard (load, review, verify a line, second approver, submit)."""
     sme, act = hub.sme, m.get("act")
     if act == "load":
         await sme.load()
@@ -319,7 +367,7 @@ async def sme_cmd(m: dict):
 
 
 @app.websocket("/ws/guardian")
-async def ws_guardian(ws: WebSocket):
+async def ws_guardian(ws: WebSocket) -> None:
     """The guardian's phone: gets Lemon's level-7 requests (pattern labels only, never call words) and answers them."""
     if not authed(ws):
         await ws.close(4401)
@@ -332,7 +380,7 @@ async def ws_guardian(ws: WebSocket):
     try:
         while True:
             m = await ws.receive_json()
-            if m.get("op") == "answer":
+            if isinstance(m, dict) and m.get("op") == "answer":
                 hub.guardian_answer(str(m.get("id", "")), str(m.get("verdict", "")))
     except (WebSocketDisconnect, RuntimeError, ValueError):
         pass
@@ -343,7 +391,8 @@ async def ws_guardian(ws: WebSocket):
 
 
 @app.websocket("/ws/call/{role}")
-async def ws_call(ws: WebSocket, role: str):
+async def ws_call(ws: WebSocket, role: str) -> None:
+    """A phone of the call demo: binary frames are 16 kHz PCM audio, text frames are JSON commands (phone_cmd)."""
     if role not in ("caller", "customer") or not authed(ws):
         await ws.close(4401)
         return
@@ -360,8 +409,8 @@ async def ws_call(ws: WebSocket, role: str):
         old.close()
         try:
             await old.ws.close(4000)   # tell that screen it was taken over (it stops reconnecting)
-        except Exception:  # noqa: BLE001  already gone
-            pass
+        except Exception as e:  # noqa: BLE001  already gone: nothing to tell
+            log.debug("old %s socket already closed: %s", role, type(e).__name__)
     c = Client(ws, role)
     c.sid = sid
     hub.phones[role] = c
@@ -390,24 +439,26 @@ async def ws_call(ws: WebSocket, role: str):
         c.close()
 
 
-async def grace_end(role: str, call_id: str):
-    """A phone that drops (network blip, tab switch) gets 8 s to reconnect before the call ends."""
-    await asyncio.sleep(8)
+async def grace_end(role: str, call_id: str) -> None:
+    """A phone that drops (network blip, tab switch) gets PHONE_GRACE_S to reconnect before the call ends."""
+    await asyncio.sleep(PHONE_GRACE_S)
     if hub.s.id == call_id and hub.s.state == "connected" and role not in hub.phones:
         await hub.end_call(f"{role} (disconnected)")
 
 
-async def phone_cmd(role: str, text: str):
-    import json
+async def phone_cmd(role: str, text: str) -> None:
+    """A JSON command from a call-demo phone; each op is only accepted from the role that owns it."""
     try:
         m = json.loads(text)
     except ValueError:
+        return
+    if not isinstance(m, dict):
         return
     op = m.get("op")
     if op == "arm" and role == "caller":
         # the second device picks who it plays (real BoC agent / scammer) before calling
         if hub.s.state not in ("ringing", "connected") and m.get("scenario") in ("A", "B"):
-            await hub.arm(m["scenario"], hub.s.caller_id or "22128000", hub.s.lang or "el")
+            await hub.arm(m["scenario"], hub.s.caller_id or DEFAULT_CALLER_ID, hub.s.lang or "el")
     elif op == "registry_check" and role == "customer":
         await hub.registry_check()
     elif op == "dial" and role == "caller":
@@ -429,6 +480,7 @@ async def phone_cmd(role: str, text: str):
 
 # ---- payments (customer phone) ------------------------------------------------------------
 def client_ip(req: Request) -> str:
+    """Client IP for BoC's customerIP header (Cloudflare's header first), clipped to an IPv6 length."""
     return (req.headers.get("cf-connecting-ip") or (req.client.host if req.client else "0.0.0.0"))[:45]
 
 
@@ -438,11 +490,13 @@ async def account():
     so it costs at most one sandbox request per BOC_CACHE_S) + recent activity from the Lemon ledger (synthetic)."""
     try:
         bal = await hub.boc.balance()
-    except Exception:  # noqa: BLE001  BocError with fallback off
+    except Exception as e:  # noqa: BLE001  BocError with fallback off: the home screen shows no balance
+        log.warning("account balance unavailable: %s", type(e).__name__)
         bal = None
     src = hub.boc.source.get(f"balance:{hub.boc.account_id()}", "mock")
     # entries saved before the rename carry the old default label: show the new name (data untouched)
-    tx = [{"ts": e["ts"], "label": "Lemon payment" if e["label"] == "Fylax payment" else e["label"], "amount": e["amount"], "source": e.get("source", "seed")}
+    tx = [{"ts": e["ts"], "label": "Lemon payment" if e["label"] == "Fylax payment" else e["label"], "amount": e["amount"],
+           "source": e.get("source", "seed")}
           for e in hub.ledger.entries[-14:][::-1]]
     return {"name": CUSTOMER["name"], "iban": fmt_iban(CUSTOMER["iban"]), "account_id": hub.boc.account_id(),
             "balance": bal, "balance_source": src, "boc_mode": hub.boc.mode, "card_id": CUSTOMER["card_id"],
@@ -450,16 +504,29 @@ async def account():
 
 
 @app.get("/api/payees")
-async def payees():
+async def payees() -> dict:
+    """The demo address book, the customer and the two demo accounts (safe / mule)."""
     return {"payees": hub.payees(), "customer": {"name": CUSTOMER["name"], "iban": fmt_iban(CUSTOMER["iban"]),
                                                  "trusted": CUSTOMER["trusted_contact"], "card_id": CUSTOMER["card_id"]},
             "demo": {"safe_account": {"name": DEMO_SAFE_ACCOUNT["name"], "iban": fmt_iban(DEMO_SAFE_ACCOUNT["iban"])},
                      "mule": {"name": DEMO_MULE["name"], "iban": fmt_iban(DEMO_MULE["iban"])}}}
 
 
+async def _json_object(req: Request) -> dict | None:
+    """The request body as a JSON object, or None when it is not one."""
+    try:
+        b = await req.json()
+    except ValueError:
+        return None
+    return b if isinstance(b, dict) else None
+
+
 @app.post("/api/pay/check")
 async def pay_check(req: Request):
-    b = await req.json()
+    """Risk-check a payment from the customer phone: IBAN + amount validated in Hub.check_payment, text fields clipped."""
+    b = await _json_object(req)
+    if b is None:
+        return JSONResponse({"error": "invalid_body"}, 400)
     try:
         amount = float(str(b.get("amount", "0")).replace(",", "."))
     except ValueError:
@@ -470,51 +537,65 @@ async def pay_check(req: Request):
 
 @app.post("/api/pay/{pid}/confirm")
 async def pay_confirm(pid: str, req: Request):
-    b = await req.json()
-    return await hub.confirm(pid, b.get("answers"), req.headers.get("user-agent", "")[:60], client_ip(req))
+    """Continue a checked payment (after cooling-off / scam questions) to SCA."""
+    b = await _json_object(req)
+    if b is None:
+        return JSONResponse({"error": "invalid_body"}, 400)
+    answers = b.get("answers")
+    return await hub.confirm(pid, answers if isinstance(answers, dict) else None, req.headers.get("user-agent", "")[:60],
+                             client_ip(req))
 
 
 @app.post("/api/pay/{pid}/cancel")
-async def pay_cancel(pid: str):
+async def pay_cancel(pid: str) -> dict:
+    """The customer cancels a payment: /execute is never called."""
     return await hub.cancel(pid, "customer")
 
 
 @app.post("/api/card/freeze")
-async def card_freeze():
+async def card_freeze() -> dict:
+    """Freeze the demo customer's card (mock card API)."""
     return hub.freeze()
 
 
 @app.post("/api/card/unfreeze")
-async def card_unfreeze():
+async def card_unfreeze() -> dict:
+    """Unfreeze the demo customer's card (mock card API)."""
     return hub.unfreeze()
 
 
 # ---- BoC: one-time subscription consent + SCA callback -----------------------------------
 @app.get("/boc/connect")
 async def boc_connect():
+    """Start the one-time BoC sandbox subscription consent (redirects to the sandbox login)."""
     try:
         url = await hub.boc.start_subscription()
-    except Exception as e:  # noqa: BLE001
-        return HTMLResponse(f"<pre>BoC sandbox: {type(e).__name__}: {e}</pre>", 502)
+    except Exception as e:  # noqa: BLE001  shown to the operator: any failure here is a sandbox/setup problem
+        return HTMLResponse(f"<pre>BoC sandbox: {type(e).__name__}: {html.escape(str(e))}</pre>", 502)
     return RedirectResponse(url, 302)
+
+
+CANCELLED = ("<!doctype html><meta charset=utf-8>"
+             "<body style='background:#000;color:#ff5f5f;font:16px monospace;padding:20px'>authorisation cancelled")
 
 
 @app.get("/boc/callback")
 async def boc_callback(code: str = "", state: str = "", error: str = ""):
+    """OAuth redirect target: `state=sub` finishes the subscription consent, otherwise `state` is a payment id after SCA."""
     if error or not code:
-        return HTMLResponse("<!doctype html><meta charset=utf-8><body style='background:#000;color:#ff5f5f;font:16px monospace;padding:20px'>authorisation cancelled")
+        return HTMLResponse(CANCELLED)
     if state == "sub":
         try:
             await hub.boc.finish_subscription(code)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001  shown to the operator (BocError, or an unexpected sandbox body)
             log.warning("BoC subscription activation failed: %s: %s", type(e).__name__, e)
             hub.logline(f"BoC subscription activation failed: {type(e).__name__}: {e}", "bad")
-            return HTMLResponse(f"<pre>subscription failed: {type(e).__name__}: {e}</pre>", 500)
+            return HTMLResponse(f"<pre>subscription failed: {type(e).__name__}: {html.escape(str(e))}</pre>", 500)
         return RedirectResponse("/dashboard", 303)
     res = await hub.sca_done(state, code)
     ok = "error" not in res
     msg = ("✓ authorised · εγκρίθηκε<br><span class=dim>payment executed (CPLT). Return to the Lemon tab.</span>" if ok
-           else f"<span class=bad>authorisation failed</span>")
+           else "<span class=bad>authorisation failed</span>")
     return HTMLResponse(f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <link rel=stylesheet href="/static/style.css"><body class=sca><div class=sca-box>{msg}</div>
 <script>setTimeout(()=>window.close(),1500)</script></body>""")
@@ -523,40 +604,50 @@ async def boc_callback(code: str = "", state: str = "", error: str = ""):
 # ---- mocks (also callable directly; clearly labelled MOCK) ---------------------------------
 @app.get("/mock/boc/authorize")
 async def mock_authorize(paymentid: str, state: str):
+    """MOCK stand-in for the sandbox SCA login: approve issues a one-time mock code for this payment."""
     p = hub.s.payments.get(state)
     amount = f"€{p.amount:,.2f} → {p.name} ({fmt_iban(p.iban)})" if p else "payment"
     code = hub.boc.mock_issue_code(paymentid)
-    return HTMLResponse(MOCK_SCA.format(amount=amount, url=f"/boc/callback?code={code}&state={state}"))
+    url = "/boc/callback?" + urlencode({"code": code, "state": state})
+    return HTMLResponse(MOCK_SCA.format(amount=html.escape(amount), url=html.escape(url)))
 
 
 MOCK_SCA = """<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>SCA (mock)</title><link rel=stylesheet href="/static/style.css"><body class=sca>
 <div class=sca-box><div class=tag-mock>MOCK · sandbox SCA stand-in</div>
 <h1>Strong customer authentication</h1><p class=dim>In real mode this is the BoC sandbox login (999999 / 112233).</p>
-<p>{amount}</p><a class="btn ok" href="{url}">Approve payment</a> <a class="btn" href="/boc/callback?error=rejected">Reject</a></div></body></html>"""
+<p>{amount}</p><a class="btn ok" href="{url}">Approve payment</a>
+<a class="btn" href="/boc/callback?error=rejected">Reject</a></div></body></html>"""
 
 
 @app.get("/mock/boc-call-registry")
-async def mock_registry(customer: str = CUSTOMER["id"]):
-    return hub.registry.lookup(customer)
+async def mock_registry(customer: str = CUSTOMER["id"]) -> dict:
+    """MOCK BoC contact-centre registry: is the bank calling this customer right now?"""
+    return hub.registry.lookup(customer[:40])
 
 
 @app.get("/mock/telco/cli-risk")
-async def mock_cli(msisdn: str, route: str = "intl_gateway"):
-    return mocks.telco_cli_risk(msisdn, route)
+async def mock_cli(msisdn: str, route: str = "intl_gateway") -> dict:
+    """MOCK telco caller-ID risk (spoofed +357 number on an international route)."""
+    return mocks.telco_cli_risk(msisdn[:20], route[:20])
 
 
 @app.post("/mock/vop")
 async def mock_vop(req: Request):
-    b = await req.json()
-    return mocks.vop(str(b.get("iban", "")), str(b.get("name", "")))
+    """MOCK Verification of Payee: {iban, name} -> MATCH | CLOSE_MATCH | NO_MATCH | NOT_POSSIBLE."""
+    b = await _json_object(req)
+    if b is None:
+        return JSONResponse({"error": "invalid_body"}, 400)
+    return mocks.vop(str(b.get("iban", ""))[:64], str(b.get("name", ""))[:140])
 
 
 @app.get("/mock/consortium/iban-risk")
-async def mock_mule(iban: str):
-    return mocks.consortium_iban_risk(iban)
+async def mock_mule(iban: str) -> dict:
+    """MOCK consortium mule list: looked up by a shared hash of the IBAN, never the IBAN itself."""
+    return mocks.consortium_iban_risk(iban[:64])
 
 
 @app.post("/mock/cards/{card_id}/freeze")
-async def mock_freeze(card_id: str):
-    return mocks.freeze_card(card_id)
+async def mock_freeze(card_id: str) -> dict:
+    """MOCK card API: freeze a card."""
+    return mocks.freeze_card(card_id[:40])

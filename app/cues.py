@@ -31,10 +31,12 @@ _LATIN_FOLD = [("ou", "u"), ("ei", "i"), ("oi", "i"), ("ai", "e"), ("mp", "b"), 
 
 
 def strip_accents(s: str) -> str:
+    """Remove combining marks (Greek tonos, diaeresis, ...)."""
     return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
 
 
 def fold_token(tok: str) -> str:
+    """One word -> its Latin skeleton (Greek, Russian and Greeklish fold to the same string)."""
     t = strip_accents(tok.lower())
     if any("Ͱ" <= c <= "Ͽ" for c in t):
         for a, b in _GR_DIGRAPHS:
@@ -58,6 +60,7 @@ def tokenize(text: str) -> list[tuple[str, str]]:
 
 
 def _lev(a: str, b: str, limit: int) -> int:
+    """Levenshtein distance with early exit: any value > limit is returned as limit + 1."""
     if abs(len(a) - len(b)) > limit:
         return limit + 1
     prev = list(range(len(b) + 1))
@@ -192,6 +195,8 @@ def _phrase_at(folded: list[str], i: int, phrase: list[str]) -> float:
 
 @dataclass
 class Hit:
+    """One detected cue: signal code, confidence (0.8 fuzzy / 1.0 exact) and the matched token span."""
+
     code: str
     confidence: float
     evidence: str  # matched words only (RAM; shown on the dashboard, never logged)
@@ -200,6 +205,7 @@ class Hit:
 
 
 def detect(text: str) -> list[Hit]:
+    """All cues in one utterance, the best match per cue (negated request cues are skipped)."""
     toks = tokenize(text)
     if not toks:
         return []
@@ -240,8 +246,12 @@ def detect(text: str) -> list[Hit]:
     return hits
 
 
+NEGATION_WINDOW = 4   # tokens before a match that are searched for a negation
+
+
 def _negated(folded: list[str], start: int) -> bool:
-    for j in range(max(0, start - 4), start):
+    """A negation word within NEGATION_WINDOW tokens before `start`."""
+    for j in range(max(0, start - NEGATION_WINDOW), start):
         for neg in _NEG:
             if folded[j:j + len(neg)] == neg:
                 return True

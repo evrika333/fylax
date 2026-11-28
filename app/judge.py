@@ -12,6 +12,8 @@ import logging
 import os
 
 log = logging.getLogger("fylax.judge")
+TIMEOUT_S = 15.0
+MAX_TOKENS = 1024
 
 SYSTEM = """You are one signal inside Lemon. Lemon's goal is to end the endless race between scammers and security teams: instead of chasing specific scam tricks, it acts on the behaviour anomaly that every scam causes. So judge the behaviour the caller pushes for, even when the story or pretext is one you have never seen.
 You check live phone-call transcripts for bank-impersonation and authorised-push-payment scam scripts in Cyprus (Greek, English, Russian; transcripts come from speech recognition and contain errors).
@@ -35,22 +37,25 @@ SCHEMA = {
 
 
 class Judge:
+    """Claude as one more (content) signal. Disabled without ANTHROPIC_API_KEY; errors return None, never raise."""
+
     def __init__(self, model: str):
         self.model = model
         self.enabled = bool(os.environ.get("ANTHROPIC_API_KEY"))
         self._client = None
         if self.enabled:
             import anthropic
-            self._client = anthropic.AsyncAnthropic(timeout=15.0, max_retries=1)
+            self._client = anthropic.AsyncAnthropic(timeout=TIMEOUT_S, max_retries=1)
 
     async def judge(self, transcript_window: str) -> dict | None:
+        """Scam likelihood (clamped to [0, 1]), cue labels and a one-line explanation, or None (disabled / error / refusal)."""
         if not self.enabled or not transcript_window.strip():
             return None
         import anthropic
         try:
             r = await self._client.messages.create(
                 model=self.model,
-                max_tokens=1024,
+                max_tokens=MAX_TOKENS,
                 system=SYSTEM,
                 output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
                 messages=[{"role": "user", "content": "Transcript (last ~30 s; CALLER = the person who phoned, CUSTOMER = bank customer):\n\n" + transcript_window}],
@@ -69,7 +74,8 @@ class Judge:
         text = next((b.text for b in r.content if b.type == "text"), "")
         try:
             d = json.loads(text)
-        except ValueError:
+            d["scam_likelihood"] = max(0.0, min(1.0, float(d.get("scam_likelihood", 0))))
+        except (ValueError, TypeError, AttributeError):   # not the JSON object the schema asks for
+            log.warning("judge returned an unexpected body")
             return None
-        d["scam_likelihood"] = max(0.0, min(1.0, float(d.get("scam_likelihood", 0))))
         return d
