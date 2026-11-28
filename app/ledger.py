@@ -73,7 +73,7 @@ SAVED_PAYEES = [
 DEMO_SAFE_ACCOUNT = {"name": "Christos Nikolaou", "iban": iban_check("CY", "00800001000000048211570")}
 DEMO_MULE = {"name": "UAB Greitas Pervedimas", "iban": iban_check("LT", "3250012345678901")}
 # the pitch story: the IBAN in the sponsored "send €200, get €350 back" article (reported by other banks)
-DEMO_INVEST_SCAM = {"name": "Nordic Yield Partners UAB", "iban": iban_check("LT", "3250045712904471")}
+DEMO_INVEST_SCAM = {"name": "Golden Grove Citrus Ltd", "iban": iban_check("LT", "3250045712904471")}
 
 # Mock VoP registry: IBAN -> registered holder name
 VOP_REGISTRY = {norm_iban(p["iban"]): p["name"] for p in SAVED_PAYEES}

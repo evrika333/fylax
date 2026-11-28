@@ -36,6 +36,7 @@ export function SnatchPhone({ view: v, model, taps = [], device = false }: { vie
       {!device && <StatusBar tone={light ? 'dark' : 'light'} time={hhmm(now)} />}
       {v.calling && <Calling name={v.calling} onEnd={() => m?.call(null)} />}
       {v.notice && <LemonNotice notice={v.notice} onClose={() => m?.dismissNotice()} />}
+      {v.tip && !v.ibanCheck && <Tip tip={v.tip} onClose={() => m?.closeTip()} />}
       {v.ibanCheck && <IbanCheck check={v.ibanCheck} onAnswer={(yes) => m?.answerIban(yes)} />}
       {v.blocked && <Blocked b={v.blocked} onCall={() => m?.callGuardian()} onClose={() => m?.closeBlocked()} />}
       {v.moneyLock && !v.block && <MoneyLock ml={v.moneyLock} onOk={() => m?.dismissMoneyLock()} />}
@@ -217,7 +218,8 @@ function Bank({ v, m }: { v: SnatchView; m?: SnatchModel }) {
           {field('tName', 'name', 'Payee name', { placeholder: 'e.g. N. Petrou' })}
           {field('tIban', 'iban', 'IBAN', { placeholder: 'CY..', autoCapitalize: 'characters' })}
           {field('tAmt', 'amount', 'Amount (€)', { inputMode: 'decimal', placeholder: '0.00' })}
-          <button type="button" id="bSend" onClick={() => m?.sendMoney()} className="h-12 rounded-[14px] bg-[#123a9c] font-semibold text-white">Send</button>
+          {v.warnSend && <p id="warnSend" className="rounded-[12px] bg-[#fdecea] p-3 text-[14px] font-semibold text-[#a3261b]">Lemon advises you not to send this payment.</p>}
+          <button type="button" id="bSend" onClick={() => m?.sendMoney()} className={cn('h-12 rounded-[14px] font-semibold text-white', v.warnSend ? 'bg-[#c62828]' : 'bg-[#123a9c]')}>{v.warnSend ? 'Send anyway' : 'Send'}</button>
           {msg(v.sendMsg, 'sendMsg')}
         </>)}
       </div>
@@ -278,20 +280,40 @@ function News({ v, m }: { v: SnatchView; m?: SnatchModel }) {
   return (
     <section ref={ref as React.RefObject<HTMLElement>} id="sNews" className="absolute inset-0 flex flex-col overflow-y-auto bg-white pt-[var(--top)] text-[#111]">
       {nav('Cyprus Money Daily', () => m?.goHome())}
-      <NewsArticle />
+      <NewsArticle onCopy={() => m?.onCopy()} />
     </section>
   );
 }
 
 /** A Lemon notification banner at the top of the phone. */
+const NOTICE_RING = { info: 'ring-[#f5c400]', warn: 'ring-[#f08c00] ring-[3px]', stop: 'ring-[#e03131] ring-[3px]' };
 function LemonNotice({ notice, onClose }: { notice: NonNullable<SnatchView['notice']>; onClose: () => void }) {
+  const tone = notice.tone || 'warn';
   return (
-    <motion.button type="button" id="lemonNotice" onClick={onClose} initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-      className="absolute inset-x-2.5 top-[calc(var(--top)+4px)] z-[75] grid grid-cols-[38px_1fr] gap-x-2.5 rounded-[22px] bg-[rgb(245_245_247/0.95)] p-3 text-left text-[#111] shadow-[0_8px_30px_rgb(0_0_0/0.3)] ring-2 ring-[#f5c400] backdrop-blur-xl">
+    <motion.button type="button" id="lemonNotice" data-tone={tone} onClick={onClose} initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+      className={cn('absolute inset-x-2.5 top-[calc(var(--top)+4px)] z-[75] grid grid-cols-[38px_1fr] gap-x-2.5 rounded-[22px] bg-[rgb(245_245_247/0.95)] p-3 text-left text-[#111] shadow-[0_8px_30px_rgb(0_0_0/0.3)] ring-2 backdrop-blur-xl', NOTICE_RING[tone])}>
       <span className="row-span-2 grid h-[38px] w-[38px] place-items-center rounded-[10px] bg-white"><LemonMark className="h-8 w-8" /></span>
       <b className="text-[14px]">{notice.title}</b>
       <span className="text-[13.5px] leading-snug">{notice.body}</span>
     </motion.button>
+  );
+}
+
+/** Level 4: a transfer to a new recipient right after the article. A tip that stays up until it has been read. */
+function Tip({ tip: t, onClose }: { tip: NonNullable<SnatchView['tip']>; onClose: () => void }) {
+  const locked = t.left > 0;
+  return (
+    <motion.div id="lemonTip" initial={{ y: '100%' }} animate={{ y: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 30 }}
+      className="absolute inset-x-0 bottom-0 z-[78] rounded-t-[28px] bg-white px-6 pb-10 pt-5 text-[#111] shadow-[0_-12px_40px_rgb(0_0_0/0.3)]">
+      <span className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-black/50"><LemonMark className="h-5 w-5" /> Lemon · a tip</span>
+      <h3 className="mt-3 text-[22px] font-extrabold leading-tight">Paying someone new, right after an article?</h3>
+      <ul className="mt-4 grid gap-2 rounded-2xl bg-[#fff1d6] p-4 text-[14.5px] leading-relaxed">
+        <li>• Real investments don't ask you to wire money to an IBAN printed in an article.</li>
+        <li>• Nobody can guarantee €{ARTICLE.stake} → €{ARTICLE.payout} in {ARTICLE.days} days, lemons or not.</li>
+        <li>• "Only a few left" is there to rush you. Take your time.</li>
+      </ul>
+      <button type="button" id="tipOk" disabled={locked} onClick={onClose} className="mt-5 h-12 w-full rounded-[14px] bg-[#111] text-[16px] font-bold text-white disabled:opacity-35">{locked ? `read this · ${t.left} s` : 'I understand'}</button>
+    </motion.div>
   );
 }
 
@@ -356,6 +378,7 @@ function FormField({ id, label, value, focused, extra, m, fieldKey }: {
     <label className="block text-[12.5px] font-semibold text-black/55">{label}
       <input ref={ref} id={id} value={m ? local : value} autoComplete="off" autoCorrect="off" spellCheck={false} {...extra}
         onChange={(e) => { setLocal(e.target.value); m?.setField(fieldKey, e.target.value); }} onFocus={() => m?.setFocus(id)}
+        onPaste={() => m?.onPaste(id)}
         onInput={(e) => { const ne = e.nativeEvent as InputEvent; m?.onKey(id, ne.inputType, ne.data); }}
         className={cn('mt-1 block w-full rounded-[12px] border bg-white px-3 py-3 text-[17px] text-[#0f1a33]', focused ? 'border-[#2b5bd7] ring-2 ring-[#2b5bd7]/25' : 'border-black/12')} />
     </label>

@@ -109,8 +109,14 @@ export class PhoneModel extends Emitter<PhoneEvents> {
   private lurePattern(id: string, note: string): void {
     if (this.lureSent.has(id)) return;
     this.lureSent.add(id);
-    this.dash({ op: 'pattern', id, on: true, note, scenario: 'Investment article · demo phone', step: this.lureSent.size, of: 2 });
+    this.dash({ op: 'pattern', id, on: true, note, scenario: 'Investment article · demo phone', step: this.lureSent.size, of: 5 });
   }
+  /** the article was read in the last 10 minutes (or is open now) */
+  private readRecently(): boolean {
+    return this.lureSent.has('investment_lure') && (this.app === 'news' || Date.now() - this.newsLeftAt <= 10 * 60_000);
+  }
+  /** the article's "Copy IBAN" button */
+  copyIban(): void { this.lurePattern('iban_copied', "He copies the IBAN out of the lemon-grove article. People don't copy bank accounts from the news."); }
   /** a reset clears the story */
   resetStory(): void { this.lureSent.clear(); this.newsLeftAt = 0; }
 
@@ -183,7 +189,8 @@ export class PhoneModel extends Emitter<PhoneEvents> {
   open(a: AppId): void {
     if (a === 'call' && !this.inCall()) a = 'home';
     if (this.app === 'news' && a !== 'news') this.newsLeftAt = Date.now();
-    if (a === 'news') this.lurePattern('investment_lure', 'He opens an investment article: "send €200, get €350 back in 10 days". For any normal security check, nothing is wrong yet.');
+    if (a === 'news') this.lurePattern('investment_lure', 'He opens a sponsored article: "invest €200 in a Cyprus lemon grove, get €350 after the harvest in 10 days". Just reading: nothing wrong yet.');
+    if (a === 'bank' && this.app !== 'bank' && this.readRecently()) this.lurePattern('bank_after_news', 'Right after the lemon-grove article he opens his bank app.');
     this.app = a;
     if (a === 'bank') { this.touchedApp(); void this.loadAccount(); }
     if (a === 'messages') this.threadOpen = null;
@@ -445,8 +452,7 @@ export class PhoneModel extends Emitter<PhoneEvents> {
 
   openForm(p: Payee | null): void {
     this.touchedApp();
-    const since = this.newsLeftAt ? Date.now() - this.newsLeftAt : Infinity;
-    if (!p && since < 120_000) this.lurePattern('lure_to_payment', `${Math.max(1, Math.round(since / 1000))} s after reading the investment article he starts a payment to a new payee. The amount is small; the behaviour is not.`);
+    if (!p && this.readRecently()) this.lurePattern('lure_to_payment', 'Soon after reading the lemon-grove article he starts a payment to a new payee. The amount is small; the behaviour is not.');
     this.pay = { kind: 'form', error: '', focus: p ? 'amount' : 'name', prefill: p ? { name: p.name, iban: p.iban, amount: '', details: p.label.split(' /')[0] } : {} };
     this.changed();
   }

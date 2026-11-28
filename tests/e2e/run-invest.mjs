@@ -19,30 +19,42 @@ await ph.goto(BASE + '/snatch'); await sleep(800);
 const lvl = () => lap.evaluate(() => Number(document.getElementById('lvNum').textContent));
 const chip = (id) => until(lap, (id) => !!document.querySelector(`#events [data-p="${id}"]`), 8000, id);
 
-await ph.tap('#lemCard'); await sleep(1500);
-check('laptop mirrors the phone', await until(lap, () => !!document.querySelector('.mir-in #sHome')));
-// 1. he reads the article
+const lv = (n) => until(lap, (n) => document.getElementById('lvNum').textContent === String(n), 8000, n);
+const notice = (re) => until(ph, (re) => new RegExp(re).test(document.getElementById('lemonNotice')?.textContent || ''), 8000, re);
+// the first tap is the News app itself, NOT the Lemon card (on the real phone that tap's async reset used to wipe the story)
 await ph.tap('#aNews');
-check('the News app shows the investment article', await until(ph, () => /€350 back in 10 days/.test(document.getElementById('sNews')?.textContent || '')));
-check('Lemon view: "Read an investment promise" → level 2', await chip('investment_lure') && await until(lap, () => document.getElementById('lvNum').textContent === '2'));
+check('laptop mirrors the phone (first tap was News, not the Lemon card)', await until(lap, () => !!document.querySelector('.mir-in #sNews')));
+// 1. he reads the lemon-grove article: counts, but stays level 1
+check('the News app shows the lemon-grove article', await until(ph, () => /lemon grove/i.test(document.getElementById('sNews')?.textContent || '')));
+check('Lemon view: "Read an investment promise" seen, still level 1', await chip('investment_lure') && await lv(1));
 check('behaviour meter still high after the article', await lap.evaluate(() => parseInt(document.getElementById('owner').textContent.match(/(\d+)%/)[1]) >= 75));
 check('bank view: nothing yet', await lap.evaluate(() => /No account activity/.test(document.getElementById('bankView').textContent)));
-await ph.tap('#copyIban'); await sleep(2500);
-// 2. bank app, new recipient: level 4
-await ph.tap('[aria-label="home"]'); await ph.tap('#aBank'); await ph.tap('[data-go="transfer"]');
-check('Lemon view: "From the article to a new recipient" → level 4', await chip('lure_to_payment') && await until(lap, () => document.getElementById('lvNum').textContent === '4'));
+// 2. copies the IBAN: level 2 + a quiet Lemon note
+await ph.tap('#copyIban');
+check('copy IBAN from the news → level 2', await chip('iban_copied') && await lv(2));
+check('phone: level-2 note "Lemon noticed"', await notice('Lemon noticed') && await ph.evaluate(() => document.getElementById('lemonNotice').dataset.tone === 'info'));
+// 3. opens the bank app right after the news: level 3 + warning banner
+await ph.tap('[aria-label="home"]'); await ph.tap('#aBank');
+check('bank app right after the article → level 3', await chip('bank_after_news') && await lv(3));
+check('phone: level-3 warning "you just read an article"', await notice('you just read an article') && await ph.evaluate(() => document.getElementById('lemonNotice').dataset.tone === 'warn'));
+// 4. new transfer: level 4 + the tip sheet (closable only after reading)
+await ph.tap('[data-go="transfer"]');
+check('transfer to a new recipient → level 4', await chip('lure_to_payment') && await lv(4));
+check('phone: level-4 tip sheet, locked while reading', await until(ph, () => !!document.getElementById('lemonTip') && document.getElementById('tipOk').disabled));
+check('the tip can be closed after the reading time', await until(ph, () => document.getElementById('tipOk') && !document.getElementById('tipOk').disabled, 8000));
+await ph.tap('#tipOk');
 check('the hidden simulated phone stays quiet (no overlay, no voice check)', await lap.evaluate(() => document.getElementById('phLemon')?.hidden !== false));
-// 3. he types the payee and pastes the article's IBAN: level 5 + Lemon's question, answers locked while reading
-await ph.tap('#tName'); await ph.keyboard.type('Nordic Yield Partners UAB');
+// 5. he types the payee and pastes the article's IBAN: level 5 + Lemon's question, answers locked while reading
+await ph.tap('#tName'); await ph.keyboard.type('Golden Grove Citrus Ltd');
 await ph.tap('#tIban');
 await ph.evaluate((iban) => { const el = document.getElementById('tIban'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(el, iban); el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste', data: iban })); }, 'LT343250045712904471');
-check('IBAN pasted from the article → level 5', await chip('iban_from_article') && await until(lap, () => document.getElementById('lvNum').textContent === '5'));
+check('IBAN pasted from the article → level 5', await chip('iban_from_article') && await lv(5));
 check('phone: Lemon asks "Is this IBAN from the article?"', await until(ph, () => /from the article you just read/.test(document.getElementById('ibanCheck')?.textContent || '')));
 check('the answers are locked while he reads', await ph.evaluate(() => document.getElementById('ibanYes').disabled && /you can answer in/.test(document.getElementById('ibanLock').textContent)));
 check('answers unlock after the reading time', await until(ph, () => !document.getElementById('ibanYes')?.disabled, 12000));
 await ph.tap('#ibanYes');
 check('he confirms it is from the article → level 6', await chip('confirms_article') && await until(lap, () => document.getElementById('lvNum').textContent === '6'));
-check('phone: "please don\'t send"', await until(ph, () => /don't send/.test(document.getElementById('lemonNotice')?.textContent || '')));
+check('phone: "please don\'t send" (stop) + the button says "Send anyway"', await notice("don't send") && await until(ph, () => document.getElementById('bSend')?.textContent === 'Send anyway'));
 // 4. sends it anyway: the banks' scam-account API blocks it → level 7, a guardian call is needed
 await ph.tap('#tAmt'); await ph.keyboard.type('200');
 await ph.tap('#bSend');
@@ -57,6 +69,13 @@ check('Eleni (stand-in, no guardian phone open) blocks it', await until(ph, () =
 await lap.screenshot({ path: `${OUT}/invest-laptop.png` });
 await ph.screenshot({ path: `${OUT}/invest-phone.png` });
 await ph.tap('#blockedClose');
+await lap.click('#reset'); await sleep(3800);
+// hesitation on its own also reaches level 6
+await ph.tap('#aNews'); await ph.tap('[aria-label="home"]'); await ph.tap('#aBank'); await ph.tap('[data-go="transfer"]');
+check('after a reset: news → bank → transfer = level 4 again', await lv(4));
+await until(ph, () => document.getElementById('tipOk') && !document.getElementById('tipOk').disabled, 8000); await ph.tap('#tipOk');
+check('a long pause on the transfer → "Hesitates" → level 6', await until(lap, () => !!document.querySelector('#events [data-p="hesitates_after_article"]'), 14000) && await lv(6));
+check('phone: "it\'s OK to stop" (stop)', await notice("OK to stop"));
 await lap.click('#reset'); await sleep(800);
 check('no page errors', !errs.length, errs.join(' | '));
 await b.close(); console.log(`\n${pass}/${pass + fail} passed`); process.exit(fail ? 1 : 0);
