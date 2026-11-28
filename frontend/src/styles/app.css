@@ -9,13 +9,13 @@
  * so contrast stays at WCAG AA in every state.
  */
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
 
 /* laptops and projectors below 1600 × 900: a tighter layout (same content) */
 @custom-variant compact (@media (max-width: 1599px), (max-height: 899px));
 
 /* ---------------------------------------------------------------- animatable tokens */
-@property --bg { syntax: '<color>'; inherits: true; initial-value: #f7f6f1; }
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #e9edf3; }
 @property --surface { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
 @property --surface-2 { syntax: '<color>'; inherits: true; initial-value: #f1efe8; }
 @property --ink { syntax: '<color>'; inherits: true; initial-value: #121417; }
@@ -45,17 +45,17 @@
 }
 
 /* ---------------------------------------------------------------- one token set per level */
-:root, [data-level='1'] { --bg: #fbf8ea; --surface: #ffffff; --surface-2: #f2f0e9; --ink: #121417; --muted: #565c66; --line: #e4e1d7; --lv: var(--lv1); --lv-fg: var(--lv1-fg); --lv-ink: var(--lv1-on-light); --glow-alpha: 0; --glow-size: 0px; --pulse: 6s; }
-[data-level='2'] { --bg: #f1f0e8; --surface: #ffffff; --surface-2: #ebe9e0; --ink: #121417; --muted: #555b64; --line: #dedad0; --lv: var(--lv2); --lv-fg: var(--lv2-fg); --lv-ink: var(--lv2-on-light); --glow-alpha: 0.16; --glow-size: 70px; --pulse: 6s; }
-[data-level='3'] { --bg: #e7e5da; --surface: #fbfaf5; --surface-2: #e2dfd4; --ink: #111316; --muted: #50565f; --line: #d3cfc2; --lv: var(--lv3); --lv-fg: var(--lv3-fg); --lv-ink: var(--lv3-on-light); --glow-alpha: 0.24; --glow-size: 100px; --pulse: 4.8s; }
-[data-level='4'] { --bg: #d6d2c4; --surface: #f3f1e8; --surface-2: #d0ccbd; --ink: #0f1114; --muted: #474c54; --line: #c2bdae; --lv: var(--lv4); --lv-fg: var(--lv4-fg); --lv-ink: var(--lv4-on-light); --glow-alpha: 0.32; --glow-size: 130px; --pulse: 3.8s; }
+:root, [data-level='1'] { --bg: #e9edf3; --surface: #ffffff; --surface-2: #f1f4f8; --ink: #121417; --muted: #535b67; --line: #d9dfe8; --lv: var(--lv1); --lv-fg: var(--lv1-fg); --lv-ink: var(--lv1-on-light); --glow-alpha: 0; --glow-size: 0px; --pulse: 6s; }
+[data-level='2'] { --bg: #e3e8ef; --surface: #ffffff; --surface-2: #edf0f5; --ink: #121417; --muted: #525a66; --line: #d3dae4; --lv: var(--lv2); --lv-fg: var(--lv2-fg); --lv-ink: var(--lv2-on-light); --glow-alpha: 0.16; --glow-size: 70px; --pulse: 6s; }
+[data-level='3'] { --bg: #d9dfe8; --surface: #f8fafc; --surface-2: #e4e9f0; --ink: #111316; --muted: #4e5663; --line: #c9d1dc; --lv: var(--lv3); --lv-fg: var(--lv3-fg); --lv-ink: var(--lv3-on-light); --glow-alpha: 0.24; --glow-size: 100px; --pulse: 4.8s; }
+[data-level='4'] { --bg: #ccd3de; --surface: #f1f4f8; --surface-2: #d5dce6; --ink: #0f1114; --muted: #454d59; --line: #bcc5d2; --lv: var(--lv4); --lv-fg: var(--lv4-fg); --lv-ink: var(--lv4-on-light); --glow-alpha: 0.32; --glow-size: 130px; --pulse: 3.8s; }
 [data-level='5'] { --bg: #2a2c32; --surface: #34373e; --surface-2: #2e3036; --ink: #f5f3ee; --muted: #c0c4cc; --line: #474b54; --lv: var(--lv5); --lv-fg: var(--lv5-fg); --lv-ink: var(--lv5-on-dark); --glow-alpha: 0.42; --glow-size: 160px; --pulse: 2.8s; }
 [data-level='6'] { --bg: #18191e; --surface: #24262c; --surface-2: #1e2025; --ink: #f6f4ef; --muted: #b9bdc6; --line: #383b43; --lv: var(--lv6); --lv-fg: var(--lv6-fg); --lv-ink: var(--lv6-on-dark); --glow-alpha: 0.56; --glow-size: 190px; --pulse: 1.9s; }
 [data-level='7'] { --bg: #0b0b0e; --surface: #18181c; --surface-2: #121216; --ink: #f8f6f2; --muted: #b6b9c1; --line: #2e2f36; --lv: var(--lv7); --lv-fg: var(--lv7-fg); --lv-ink: var(--lv7-on-dark); --glow-alpha: 0.78; --glow-size: 230px; --pulse: 1.05s; }
 
 /* ---------------------------------------------------------------- Tailwind theme (utilities read the live tokens) */
 @theme inline {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
   --color-canvas: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);

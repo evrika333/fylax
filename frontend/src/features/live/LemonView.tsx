@@ -100,7 +100,7 @@ export function LemonView({ session, player }: { session: SessionModel; player: 
           ctx.setLineDash([]);
         }
         ctx.fillStyle = k + 1 === st.level ? LV_LABEL[k] : muted;
-        ctx.font = `${k + 1 === st.level ? 800 : 600} ${15 * dpr}px Inter Variable, sans-serif`;
+        ctx.font = `${k + 1 === st.level ? 800 : 600} ${15 * dpr}px JetBrains Mono Variable, monospace`;
         ctx.textAlign = 'right';
         ctx.fillText(String(k + 1), W - 12 * dpr, top + (bottom - top) / 2 + 4 * dpr);
       }

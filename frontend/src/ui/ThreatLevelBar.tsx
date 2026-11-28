@@ -41,7 +41,7 @@ export function ThreatLevelBar({ level, onSelect, size = 'md' }: { level: number
                 <motion.span layoutId="level-current" className="absolute inset-0 bg-[var(--c)]" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />
               )}
               <span className={cn('relative font-extrabold tabular', lg ? 'text-4xl leading-none compact:text-3xl' : 'text-sm', state === 'current' ? 'text-[var(--fg)]' : 'text-ink')}>{l.n}</span>
-              <span className={cn('relative w-full truncate font-semibold', lg ? 'mt-1 text-[0.85rem] compact:text-xs' : 'text-xs', state === 'current' ? 'text-[var(--fg)] opacity-90' : 'text-muted')}>{l.name}</span>
+              <span className={cn('relative w-full truncate font-semibold', lg ? 'mt-1 text-[0.8rem] tracking-[-0.03em] compact:text-[0.62rem] compact:tracking-[-0.06em]' : 'text-xs', state === 'current' ? 'text-[var(--fg)] opacity-90' : 'text-muted')}>{l.name}</span>
             </button>
           </li>
         );
