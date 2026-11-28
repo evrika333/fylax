@@ -46,7 +46,6 @@ export function HomeScreen({ phone }: { phone: PhoneModel }) {
         <AppIcon kind="lemon" label="Lemon" dataOpen="lemon" badgeId="fyBadge" badge={phone.unseenAlerts ? (phone.unseenAlerts > 9 ? '9+' : phone.unseenAlerts) : null} onClick={() => phone.open('lemon')} />
         {phone.device.remote_app && <AppIcon kind="remote" label="RemoteDesk" id="icRemote" onClick={() => phone.openSheet('remote')} />}
       </div>
-      <p className="hm-hint relative mt-auto mb-12 text-center text-[13px] leading-snug text-white/70">to call this phone, open<br /><b id="hmUrl" className="text-white">{location.host}/call</b><br />on another phone</p>
     </AppScreen>
   );
 }
