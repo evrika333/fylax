@@ -1,6 +1,6 @@
-// fylax simulated customer phone (left half of the live page).
+// lemon simulated customer phone (left half of the live page).
 // It is a real customer-phone client: the same WebSocket (/ws/call/customer), audio path and payment
-// API as /call/customer, inside a small clickable phone (home screen, Phone, Messages, Safe Pay, Fylax).
+// API as /call/customer, inside a small clickable phone (home screen, Phone, Messages, the Bank of Cyprus demo app, Lemon).
 // Nothing goes to localStorage/sessionStorage/IndexedDB. Recents and alerts live in this page's memory
 // only, and they never hold transcript text (the phone never receives any).
 const $ = (id) => document.getElementById(id);
@@ -10,6 +10,9 @@ const eur = (n) => '€' + Number(n).toLocaleString('en-GB', { minimumFractionDi
 const hhmm = (d = new Date()) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const mmss = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${String(s / 60 | 0).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 const LEVEL = { T0: ['all clear', 'όλα καλά'], T1: ['be careful', 'προσοχή'], T2: ['warning', 'προειδοποίηση'], T3: ['payments on hold', 'πληρωμές σε αναμονή'], T4: ['blocked', 'μπλοκαρίστηκε'] };
+// the Lemon logo (one sprite for every copy: /static/lemon.svg) and the bank glyph, as inline SVG
+const LEMON = '<svg class="lemon-i" viewBox="0 0 64 64" aria-hidden="true"><use href="/static/lemon.svg?v=1#lemon-app"/></svg>';
+const BANK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 2.5 7.5V9h19V7.5zM4.5 10.5h3V17h-3zm6 0h3V17h-3zm6 0h3V17h-3zM2.5 18.5h19V21h-19z"/></svg>';
 const sid = Math.random().toString(36).slice(2, 12);   // lets this page reconnect to its own phone slot
 
 let ws = null, st = {}, audio = null, muted = false, take = false, started = false, online = false;
@@ -74,10 +77,11 @@ function ping(kind) {
 }
 
 // ------------------------------------------------------------------ notifications, sheets, alerts
-function notify({ app: target, kind = '', icon = '◈', iconCls = '', title, body, sub }) {
+function notify({ app: target, kind = '', icon = 'lemon', iconCls = '', title, body, sub }) {
   const n = document.createElement('button');
   n.type = 'button'; n.className = 'note ' + kind;
-  n.innerHTML = `<span class="ni ${iconCls}">${esc(icon)}</span><span class="nt">${esc(title)}<span>now</span></span><span class="nb2">${esc(body)}</span>${sub ? `<span class="ns">${esc(sub)}</span>` : ''}`;
+  const ic = icon === 'lemon' ? [LEMON, 'lemon'] : icon === 'bank' ? [BANK, 'bank'] : [esc(icon), iconCls];
+  n.innerHTML = `<span class="ni ${ic[1]}">${ic[0]}</span><span class="nt">${esc(title)}<span>now</span></span><span class="nb2">${esc(body)}</span>${sub ? `<span class="ns">${esc(sub)}</span>` : ''}`;
   const kill = () => { n.classList.add('out'); setTimeout(() => n.remove(), 320); };
   n.onclick = () => { kill(); if (target) open(target); };
   $('phNotes').prepend(n);
@@ -226,7 +230,7 @@ function callEnded() {
   $('phInter').hidden = true; $('clNudge').hidden = true;
   if (callRec) { callRec.dur = Date.now() - callT0; recents.unshift(callRec); }
   notify({ app: 'phone', icon: '☏', iconCls: 'call', title: 'Call ended · τέλος κλήσης', body: `${st.caller_id} · ${mmss(Date.now() - callT0)}`,
-    sub: 'Fylax wiped the call audio and transcript from memory.' });
+    sub: 'Lemon wiped the call audio and transcript from memory.' });
   callRec = null; banner = null;
   if (app === 'call') open('home'); else pill();
 }
@@ -241,7 +245,7 @@ function renderCall() {
       `<span class="sub">${banner.kind === 'verified' ? `agent: ${esc(banner.agent)} · ` : ''}checked with the bank's own call registry, not the caller ID</span></span>`;
   } else {
     fy.className = 'cl-fy checking';
-    fy.innerHTML = '<span class="fy-dot"></span><span><b>Fylax</b> is checking this call with the bank…</span>';
+    fy.innerHTML = '<span class="fy-dot"></span><span><b>Lemon</b> is checking this call with the bank…</span>';
   }
 }
 function setBanner(b) {
@@ -255,12 +259,12 @@ function setBanner(b) {
   const ok = b.kind === 'verified';
   ping(ok ? 'ok' : 'bad');
   alert_(ok ? 'ok' : 'bad', b.en, b.el);
-  if (app !== 'call') notify({ app: 'call', kind: ok ? 'ok' : 'bad', title: 'Fylax', body: b.el, sub: b.en });
+  if (app !== 'call') notify({ app: 'call', kind: ok ? 'ok' : 'bad', title: 'Lemon', body: b.el, sub: b.en });
 }
 function onConsent(m) {
   beep();
-  $('clConsent').textContent = `◈ ${m.text.el} · ${m.text.en}`;
-  notify({ app: 'fylax', title: 'Fylax', body: m.text.el, sub: m.text.en });
+  $('clConsent').innerHTML = `${LEMON} ${esc(m.text.el)} · ${esc(m.text.en)}`;
+  notify({ app: 'fylax', title: 'Lemon', body: m.text.el, sub: m.text.en });
   send({ op: 'consent_ack' });
 }
 function onNudge(m) {
@@ -268,7 +272,7 @@ function onNudge(m) {
   el.innerHTML = `${esc(m.el)}<span class="en">${esc(m.en)}</span>`; el.hidden = false;
   ping('warn');
   alert_('warn', m.en, m.el);
-  if (app !== 'call') notify({ app: 'call', kind: 'warn', title: 'Fylax · careful', body: m.el, sub: m.en });
+  if (app !== 'call') notify({ app: 'call', kind: 'warn', title: 'Lemon · careful', body: m.el, sub: m.en });
 }
 function onInter(m) {
   const el = $('phInter');
@@ -300,18 +304,18 @@ function renderHome() {
 }
 function renderRecents() {
   $('recents').innerHTML = recents.length ? recents.map((r, i) => {
-    const v = r.missed || r.declined ? '' : r.verdict === 'verified' ? '<span class="ok">✓ Fylax: the bank was calling</span>'
-      : r.verdict === 'not_calling' ? '<span class="bad">⚠ Fylax: NOT the bank (caller ID faked)</span>' : '';
+    const v = r.missed || r.declined ? '' : r.verdict === 'verified' ? '<span class="ok">✓ Lemon: the bank was calling</span>'
+      : r.verdict === 'not_calling' ? '<span class="bad">⚠ Lemon: NOT the bank (caller ID faked)</span>' : '';
     return `<button type="button" class="rc${r.missed ? ' missed' : ''}" data-i="${i}"><span class="ri">${r.missed ? '↙' : r.declined ? '✕' : '☏'}</span>
       <span class="rn">${esc(r.num)}</span><span class="rt">${esc(r.t)}<br>${r.missed ? 'missed' : r.declined ? 'declined' : mmss(r.dur)}</span>
       <span class="rs">${esc(r.contact || 'unknown')}${v ? ' · ' + v : ''}</span>
-      <span class="rv ${r.verdict === 'not_calling' ? 'bad' : 'ok'}">${r.missed || r.declined ? 'Not answered. If it was "the bank", Fylax can tell you whether the bank really called: ask in the Fylax app.'
+      <span class="rv ${r.verdict === 'not_calling' ? 'bad' : 'ok'}">${r.missed || r.declined ? 'Not answered. If it was "the bank", Lemon can tell you whether the bank really called: ask in the Lemon app.'
         : `highest warning on this call: ${esc(r.tier || 'T0')} (${LEVEL[r.tier || 'T0'][0]}). Audio and transcript were wiped at hang-up.`}</span></button>`;
   }).join('') : `<div class="empty">No calls yet.<br>Open <b>${esc(location.host)}/call</b> on another phone and call this one.</div>`;
   $('recents').querySelectorAll('.rc').forEach((b) => b.onclick = () => b.classList.toggle('open'));
 }
 
-// ------------------------------------------------------------------ Fylax app
+// ------------------------------------------------------------------ Lemon app
 function renderFylax() {
   const now = $('fyNow');
   const lvlBar = (t) => { const n = Number(t[1]); return `<div class="lvl">${[0, 1, 2, 3, 4].map((k) => `<i class="${k <= n ? 'on t' + n : ''}"></i>`).join('')}</div>` +
@@ -322,13 +326,13 @@ function renderFylax() {
       (banner ? `<div class="fv">${esc(banner.el)}</div><div class="fen">${esc(banner.en)}</div>` : '<div class="fv">checking with the bank…</div>') + lvlBar(riskTier);
   } else if (st.state === 'ringing') {
     now.className = 'fy-now';
-    now.innerHTML = `<div class="fk">incoming call</div><div class="fn">${esc(st.caller_id)} <span>${esc(st.contact || '')}</span></div><div class="fen">Answer: Fylax checks with the bank whether it is really calling.</div>`;
+    now.innerHTML = `<div class="fk">incoming call</div><div class="fn">${esc(st.caller_id)} <span>${esc(st.contact || '')}</span></div><div class="fen">Answer: Lemon checks with the bank whether it is really calling.</div>`;
   } else {
     now.className = 'fy-now';
-    now.innerHTML = `<div class="fk">no call right now · καμία κλήση</div><div class="fen">Fylax checks every call that claims to be the bank, and every payment you make during a call.</div>`;
+    now.innerHTML = `<div class="fk">no call right now · καμία κλήση</div><div class="fen">Lemon checks every call that claims to be the bank, and every payment you make during a call.</div>`;
   }
   $('fyAlerts').innerHTML = alerts.length ? alerts.map((a) => `<button type="button" class="al ${a.kind}"><span class="ad"></span><span>${esc(a.title)}</span><span class="at">${esc(a.t)}</span><span class="ax">${esc(a.sub || '')}</span></button>`).join('')
-    : '<div class="empty">No alerts. Fylax stays quiet unless something looks wrong.</div>';
+    : '<div class="empty">No alerts. Lemon stays quiet unless something looks wrong.</div>';
   $('fyAlerts').querySelectorAll('.al').forEach((b) => b.onclick = () => b.classList.toggle('open'));
   const tc = cust.trusted;
   $('fyTrusted').innerHTML = tc ? `trusted contact: <b>${esc(tc.name)}</b> (${esc(tc.relation)}). Told if a payment is held.` : '';
@@ -373,12 +377,12 @@ function msgView(id) {
     return;
   }
   t.unread = false; badges();
-  $('msgThread').innerHTML = (t.scam ? `<div class="fy-warn">◈ <b>Fylax</b>: Η Τράπεζα Κύπρου δεν στέλνει ποτέ SMS με συνδέσμους.<span class="en">Bank of Cyprus never sends SMS messages with links. Don't tap it.</span></div>` : '') +
+  $('msgThread').innerHTML = (t.scam ? `<div class="fy-warn">${LEMON} <b>Lemon</b>: Η Τράπεζα Κύπρου δεν στέλνει ποτέ SMS με συνδέσμους.<span class="en">Bank of Cyprus never sends SMS messages with links. Don't tap it.</span></div>` : '') +
     t.msgs.map((m) => `${m.t ? `<div class="bub-t">${esc(m.t)}</div>` : ''}<div class="bub ${m.in ? 'in' : 'out'}">${esc(m.text)}${m.link ? `<button type="button" class="lnk">${esc(m.link)}</button>` : ''}</div>`).join('') +
     (t.scam ? `<button type="button" class="bk-btn red" id="scamDel">delete and report · διαγραφή</button>` : '');
   $('msgThread').querySelector('.lnk')?.addEventListener('click', () => sheet(
-    `<h3>◈ Fylax kept this link closed</h3><p>It is not a Bank of Cyprus address. In this demo the link goes nowhere.</p>
-     <p class="dim">A "bank" SMS with a link on the phone is one of Fylax's risk signals during a call (simulated: the toggle on the dashboard).</p>`,
+    `<h3>${LEMON} Lemon kept this link closed</h3><p>It is not a Bank of Cyprus address. In this demo the link goes nowhere.</p>
+     <p class="dim">A "bank" SMS with a link on the phone is one of Lemon's risk signals during a call (simulated: the toggle on the dashboard).</p>`,
     [['delete and report the message', 'red', deleteScam]]));
   $('scamDel')?.addEventListener('click', deleteScam);
 }
@@ -386,7 +390,7 @@ function deleteScam() {
   window.dispatchEvent(new CustomEvent('fylax:dash', { detail: { op: 'device', key: 'boc_sms_link', on: false } }));
   device = { ...device, boc_sms_link: false };
   msgView(null);
-  notify({ app: 'fylax', kind: 'ok', title: 'Fylax', body: 'Message deleted and reported.', sub: 'Διαγράφηκε και αναφέρθηκε.' });
+  notify({ app: 'fylax', kind: 'ok', title: 'Lemon', body: 'Message deleted and reported.', sub: 'Διαγράφηκε και αναφέρθηκε.' });
 }
 $('msgBack').onclick = () => { if (threadOpen) msgView(null); else open('home'); };
 
@@ -410,11 +414,11 @@ window.addEventListener('fylax:risk', (e) => {
 });
 const setDevice = (key, on) => window.dispatchEvent(new CustomEvent('fylax:dash', { detail: { op: 'device', key, on } }));
 $('icRemote').onclick = () => sheet(`<h3>RemoteDesk <span class="tag-demo">simulated</span></h3><p>A remote-access app. Whoever is connected can see and control this phone, including your bank app.</p>
-  <p class="dim">Fylax treats it as a strong risk signal during a call. No bank ever asks you to install one.</p>`, [['uninstall RemoteDesk', 'red', () => setDevice('remote_app', false)]]);
+  <p class="dim">Lemon treats it as a strong risk signal during a call. No bank ever asks you to install one.</p>`, [['uninstall RemoteDesk', 'red', () => setDevice('remote_app', false)]]);
 $('sbShare').onclick = () => sheet(`<h3>Your screen is being shared <span class="tag-demo">simulated</span></h3><p>Someone can see everything on this phone, including codes and your bank app.</p>`,
   [['stop sharing', 'red', () => setDevice('screen_share', false)]]);
 
-// ------------------------------------------------------------------ Safe Pay (demo bank app)
+// ------------------------------------------------------------------ Bank of Cyprus (demo bank app)
 function bankView(v) {
   P.querySelectorAll('.bk-view').forEach((x) => x.classList.toggle('on', x.dataset.v === v));
   P.querySelectorAll('.bk-tabs button').forEach((x) => x.classList.toggle('on', x.dataset.bv === v));
@@ -445,7 +449,7 @@ function renderAccount() {
   $('bkTx').innerHTML = acct.transactions.map((t) => {
     const d = new Date(t.ts);
     return `<button type="button" class="tx"><span>${esc(t.label)}<br><span class="td">${d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</span></span><span class="ta">−${eur(t.amount)}</span>
-      <span class="tm">${d.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })} · ${t.source === 'fylax' ? 'paid through Fylax Safe Pay' : 'demo history (synthetic)'}</span></button>`;
+      <span class="tm">${d.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })} · ${t.source === 'fylax' ? 'paid in the Bank of Cyprus app · checked by Lemon' : 'demo history (synthetic)'}</span></button>`;
   }).join('');
   $('bkTx').querySelectorAll('.tx').forEach((b) => b.onclick = () => b.classList.toggle('open'));
   renderCard();
@@ -463,7 +467,7 @@ async function freezeCard(on) {
   if (acct) acct.card_frozen = r.status === 'FROZEN'; else await loadAccount(true);
   renderCard();
   alert_(on ? 'ok' : 'warn', on ? `Card ${r.cardId} frozen` : `Card ${r.cardId} active again`, on ? 'Η κάρτα πάγωσε. No card payments until you unfreeze it.' : 'Η κάρτα ενεργοποιήθηκε.');
-  notify({ app: 'bank', kind: on ? 'ok' : '', title: on ? 'Card frozen · η κάρτα πάγωσε' : 'Card active · ενεργή', body: `card ${r.cardId} (mock)` });
+  notify({ app: 'bank', icon: 'bank', kind: on ? 'ok' : '', title: on ? 'Card frozen · η κάρτα πάγωσε' : 'Card active · ενεργή', body: `card ${r.cardId} (mock)` });
   return r;
 }
 $('bkFreeze').onclick = () => freezeCard(!acct?.card_frozen);
@@ -579,14 +583,14 @@ function onPaymentUpdate(m) {
   if (m.update === 'released') {
     showSca(m);
     el.insertAdjacentHTML('afterbegin', '<p class="ok">✓ A bank agent called you back and released the hold.</p>');
-    notify({ app: 'bank', kind: 'ok', title: 'Safe Pay', body: 'Hold released after the call-back.', sub: 'Approve the payment with the bank.' });
+    notify({ app: 'bank', icon: 'bank', kind: 'ok', title: 'Bank of Cyprus', body: 'Hold released after the call-back.', sub: 'Approve the payment with the bank.' });
     return;
   }
   if (m.update === 'completed') {
     el.className = 'bk-result t0';
     el.innerHTML = `<h3>✓ Paid · Πληρώθηκε</h3><p>${eur(p.amount)} → ${esc(p.name)}<br><span class="en">bank ref ${esc(p.ref)} · status CPLT</span></p><div class="btns"><button class="bk-btn" id="rHome" type="button">done</button></div>`;
     $('rHome').onclick = payHome;
-    notify({ app: 'bank', kind: 'ok', title: 'Safe Pay', body: `Paid ${eur(p.amount)} → ${p.name}`, sub: `ref ${p.ref}` });
+    notify({ app: 'bank', icon: 'bank', kind: 'ok', title: 'Bank of Cyprus', body: `Paid ${eur(p.amount)} → ${p.name}`, sub: `ref ${p.ref}` });
     loadAccount(true);
   }
   if (m.update === 'cancelled') {

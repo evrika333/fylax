@@ -56,7 +56,9 @@ body { min-height: 100%; padding: 0 12px calc(18px + env(safe-area-inset-bottom)
 .nudge .n-tag { font-size: 12px; color: var(--warn); letter-spacing: .1em; }
 .nudge .b-el { color: #ffe7a8; }
 
-/* Safe Pay */
+/* Bank of Cyprus (demo bank app) */
+/* the Lemon logo inline next to text (sprite: /static/lemon.svg) */
+svg.lemon-i { width: 1.25em; height: 1.25em; vertical-align: -.27em; border-radius: 22%; }
 .app { border: 1px solid var(--edge); background: var(--panel); padding: 12px; margin-top: 10px; }
 .app-head { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; border-bottom: 1px solid var(--faint); padding-bottom: 6px; margin-bottom: 10px; }
 .payees { display: grid; gap: 6px; margin: 8px 0 12px; }

@@ -1,4 +1,4 @@
-# Fylax risk configuration: every weight, threshold and rule lives here.
+# Lemon (formerly Fylax) risk configuration: every weight, threshold and rule lives here.
 # Weights are log-odds evidence: score = sigmoid(prior + sum(w_i * s_i)), s_i in [0, 1].
 # Values come from the report's simulator. They are illustrative, not trained.
 

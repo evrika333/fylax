@@ -1,4 +1,4 @@
-"""Fylax hackathon MVP: call centre + live check dashboard.
+"""Lemon (formerly Fylax) hackathon MVP: call centre + live check dashboard.
 
 Run: .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 3300
 """
@@ -107,8 +107,8 @@ async def guard(request: Request, call_next):
 
 
 LOCKED = """<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>fylax</title><body style="background:#000;color:#8a9a9f;font:16px ui-monospace,monospace;padding:24px">
-fylax <span style="color:#ff5f5f">· locked</span><br><br>open the link with <b style="color:#7fd3e0">?k=&lt;access key&gt;</b> once.
+<title>lemon</title><body style="background:#000;color:#8a9a9f;font:16px ui-monospace,monospace;padding:24px">
+lemon <span style="color:#ff5f5f">· locked</span><br><br>open the link with <b style="color:#7fd3e0">?k=&lt;access key&gt;</b> once.
 <br>(the key is in ~/fylax/data/access_key on the server)</body>"""
 
 app.mount("/static", StaticFiles(directory=WEB), name="static")
@@ -326,13 +326,14 @@ def client_ip(req: Request) -> str:
 @app.get("/api/account")
 async def account():
     """Bank-app home on the simulated phone: balance (the same cached BoC read the payment check uses,
-    so it costs at most one sandbox request per BOC_CACHE_S) + recent activity from the Fylax ledger (synthetic)."""
+    so it costs at most one sandbox request per BOC_CACHE_S) + recent activity from the Lemon ledger (synthetic)."""
     try:
         bal = await hub.boc.balance()
     except Exception:  # noqa: BLE001  BocError with fallback off
         bal = None
     src = hub.boc.source.get(f"balance:{hub.boc.account_id()}", "mock")
-    tx = [{"ts": e["ts"], "label": e["label"], "amount": e["amount"], "source": e.get("source", "seed")}
+    # entries saved before the rename carry the old default label: show the new name (data untouched)
+    tx = [{"ts": e["ts"], "label": "Lemon payment" if e["label"] == "Fylax payment" else e["label"], "amount": e["amount"], "source": e.get("source", "seed")}
           for e in hub.ledger.entries[-14:][::-1]]
     return {"name": CUSTOMER["name"], "iban": fmt_iban(CUSTOMER["iban"]), "account_id": hub.boc.account_id(),
             "balance": bal, "balance_source": src, "boc_mode": hub.boc.mode, "card_id": CUSTOMER["card_id"],
@@ -403,7 +404,7 @@ async def boc_callback(code: str = "", state: str = "", error: str = ""):
         return RedirectResponse("/dashboard", 303)
     res = await hub.sca_done(state, code)
     ok = "error" not in res
-    msg = ("✓ authorised · εγκρίθηκε<br><span class=dim>payment executed (CPLT). Return to the Fylax tab.</span>" if ok
+    msg = ("✓ authorised · εγκρίθηκε<br><span class=dim>payment executed (CPLT). Return to the Lemon tab.</span>" if ok
            else f"<span class=bad>authorisation failed</span>")
     return HTMLResponse(f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <link rel=stylesheet href="/static/style.css"><body class=sca><div class=sca-box>{msg}</div>

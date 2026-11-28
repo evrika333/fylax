@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#fbfaf5">
-<title>fylax · live demo</title>
-<link rel="icon" href="/favicon.svg">
+<title>lemon · live demo</title>
+<link rel="icon" href="/favicon.svg?v=2">
 <link rel="stylesheet" href="/static/style.css">
 <link rel="stylesheet" href="/static/live.css">
 <link rel="stylesheet" href="/static/lemon.css">
@@ -17,7 +17,7 @@
 <body class="live">
 
 <header id="top">
-  <span class="brand"><svg class="lemon-logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#fff"/><path d="M37 14c3-3 9-4 12-3-1 4-5 8-10 8z" fill="#3fa34d"/><ellipse cx="31" cy="36" rx="19" ry="15" transform="rotate(-32 31 36)" fill="#ffd43b" stroke="#f2b705" stroke-width="2"/><circle cx="46" cy="22" r="3" fill="#f2b705"/><ellipse cx="25" cy="33" rx="6" ry="3" transform="rotate(-32 25 33)" fill="#fff" opacity=".55"/></svg><b>lemon</b><span class="dim">· scam early-warning for Bank of Cyprus customers</span></span>
+  <span class="brand"><svg class="lemon-logo" viewBox="0 0 64 64" aria-hidden="true"><use href="/static/lemon.svg?v=1#lemon-app"/></svg><b>lemon</b><span class="dim">· scam early-warning for Bank of Cyprus customers</span></span>
   <span id="callchip" class="chip">○ no call</span>
   <span class="right">
     <span id="bocStat"></span><span id="live" class="bad">○ offline</span><span id="clock" class="dim"></span>
@@ -34,7 +34,7 @@
           <div class="ph-status">
             <span class="sb-left"><span id="sbTime">--:--</span><button id="phPill" class="sb-pill" type="button" hidden>☏ <span id="phPillT">00:00</span></button></span>
             <span class="island"></span>
-            <span class="sb-right"><button id="sbShare" class="sb-share" type="button" hidden>● sharing</button><span id="sbNet" class="sb-net" title="connection to the Fylax server"><i></i><i></i><i></i><i></i></span><span class="sb-bat"><i></i></span></span>
+            <span class="sb-right"><button id="sbShare" class="sb-share" type="button" hidden>● sharing</button><span id="sbNet" class="sb-net" title="connection to the Lemon server"><i></i><i></i><i></i><i></i></span><span class="sb-bat"><i></i></span></span>
           </div>
 
           <div class="ph-apps">
@@ -42,14 +42,14 @@
             <section class="app home on" data-app="home">
               <div class="hm-clock"><div id="hmTime">--:--</div><div id="hmDate"></div></div>
               <button class="hm-widget" type="button" data-open="fylax">
-                <span class="hm-shield"><svg viewBox="0 0 24 24"><path d="M12 2.5 4.5 5.4v5.8c0 4.6 3.1 8.8 7.5 10.3 4.4-1.5 7.5-5.7 7.5-10.3V5.4z"/><path class="ck" d="m8.6 12 2.4 2.4 4.6-4.8"/></svg></span>
-                <span class="hm-wtxt"><b>Fylax</b> <span class="ok">· protection on</span><br><span id="hmFy">no call · nothing to check</span></span>
+                <span class="hm-shield"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/static/lemon.svg?v=1#lemon-app"/></svg></span>
+                <span class="hm-wtxt"><b>Lemon</b> <span class="ok">· protection on</span><br><span id="hmFy">no call · nothing to check</span></span>
               </button>
               <div class="hm-grid">
                 <button class="icon" type="button" data-open="phone"><i class="ic ic-phone"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></i><span>Phone</span><b class="badge" id="phBadge" hidden>1</b></button>
                 <button class="icon" type="button" data-open="messages"><i class="ic ic-msg"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></i><span>Messages</span><b class="badge" id="msgBadge" hidden>1</b></button>
-                <button class="icon" type="button" data-open="bank"><i class="ic ic-bank"><svg viewBox="0 0 24 24"><path d="M12 2.5 2.5 7.5V9h19V7.5zM4.5 10.5h3V17h-3zm6 0h3V17h-3zm6 0h3V17h-3zM2.5 18.5h19V21h-19z"/></svg></i><span>Safe Pay</span></button>
-                <button class="icon" type="button" data-open="fylax"><i class="ic ic-fy"><svg viewBox="0 0 24 24"><path d="M12 2.5 4.5 5.4v5.8c0 4.6 3.1 8.8 7.5 10.3 4.4-1.5 7.5-5.7 7.5-10.3V5.4z"/><path class="ck" d="m8.6 12 2.4 2.4 4.6-4.8"/></svg></i><span>Fylax</span><b class="badge" id="fyBadge" hidden>!</b></button>
+                <button class="icon" type="button" data-open="bank"><i class="ic ic-bank"><svg viewBox="0 0 24 24"><path d="M12 2.5 2.5 7.5V9h19V7.5zM4.5 10.5h3V17h-3zm6 0h3V17h-3zm6 0h3V17h-3zM2.5 18.5h19V21h-19z"/></svg></i><span>BoC</span></button>
+                <button class="icon" type="button" data-open="fylax"><i class="ic ic-fy"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/static/lemon.svg?v=1#lemon"/></svg></i><span>Lemon</span><b class="badge" id="fyBadge" hidden>!</b></button>
                 <button class="icon" type="button" id="icRemote" hidden><i class="ic ic-remote"><svg viewBox="0 0 24 24"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/><path d="m9 8 3 2.5L9 13"/></svg></i><span>RemoteDesk</span></button>
               </div>
               <div class="hm-hint">to call this phone, open<br><b id="hmUrl"></b><br>on another phone</div>
@@ -70,22 +70,22 @@
                 <div id="clContact" class="cl-contact"></div>
                 <div id="clTimer" class="cl-timer">00:00</div>
               </div>
-              <div id="clFy" class="cl-fy checking"><span class="fy-dot"></span><span><b>Fylax</b> is checking this call with the bank…</span></div>
+              <div id="clFy" class="cl-fy checking"><span class="fy-dot"></span><span><b>Lemon</b> is checking this call with the bank…</span></div>
               <div id="clNudge" class="cl-nudge" hidden></div>
               <div class="cl-meter"><i id="clLvl"></i></div>
               <div id="clAudio" class="cl-audio"></div>
               <div class="cl-btns">
                 <button id="clMute" class="rb" type="button"><i><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i><span>mute</span></button>
-                <button class="rb" type="button" data-open="bank"><i><svg viewBox="0 0 24 24"><path d="M12 2.5 2.5 7.5V9h19V7.5zM4.5 10.5h3V17h-3zm6 0h3V17h-3zm6 0h3V17h-3zM2.5 18.5h19V21h-19z"/></svg></i><span>Safe Pay</span></button>
-                <button class="rb" type="button" data-open="fylax"><i><svg viewBox="0 0 24 24"><path d="M12 2.5 4.5 5.4v5.8c0 4.6 3.1 8.8 7.5 10.3 4.4-1.5 7.5-5.7 7.5-10.3V5.4z"/></svg></i><span>Fylax</span></button>
+                <button class="rb" type="button" data-open="bank"><i><svg viewBox="0 0 24 24"><path d="M12 2.5 2.5 7.5V9h19V7.5zM4.5 10.5h3V17h-3zm6 0h3V17h-3zm6 0h3V17h-3zM2.5 18.5h19V21h-19z"/></svg></i><span>BoC app</span></button>
+                <button class="rb rb-lemon" type="button" data-open="fylax"><i><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/static/lemon.svg?v=1#lemon"/></svg></i><span>Lemon</span></button>
               </div>
               <button id="clHang" class="rb red end" type="button" aria-label="hang up"><i><svg viewBox="0 0 24 24"><path d="M12 9c-2.4 0-4.7.4-6.9 1.2a1 1 0 0 0-.6.9v2.8a1 1 0 0 1-1 1H1.9a1 1 0 0 1-1-1v-1.7C.9 9.6 5.9 7 12 7s11.1 2.6 11.1 5.2v1.7a1 1 0 0 1-1 1h-1.6a1 1 0 0 1-1-1v-2.8a1 1 0 0 0-.6-.9C16.7 9.4 14.4 9 12 9z"/></svg></i></button>
               <div id="clConsent" class="cl-consent"></div>
             </section>
 
-            <!-- Safe Pay: demo bank app -->
+            <!-- Bank of Cyprus: demo bank app -->
             <section class="app bank" data-app="bank">
-              <header class="ah"><button class="back" type="button" data-open="home">‹</button><b>Safe Pay</b><span class="tag-demo">demo bank</span></header>
+              <header class="ah"><button class="back" type="button" data-open="home">‹</button><b>Bank of Cyprus</b><span class="tag-demo">demo bank</span></header>
               <div class="bk-body">
                 <div class="bk-view on" data-v="home">
                   <div class="bk-hello">Γεια σας, <span id="bkFirst">Andreas</span></div>
@@ -122,7 +122,7 @@
                 </div>
                 <div class="bk-view" data-v="card">
                   <div id="bkCard" class="bk-card">
-                    <div class="bc-top"><b>Safe Pay</b><span>debit</span></div>
+                    <div class="bc-top"><b>Bank of Cyprus</b><span>debit</span></div>
                     <div class="bc-chip"></div>
                     <div class="bc-num">•••• •••• •••• 4921</div>
                     <div class="bc-bot"><span id="bcName">ANDREAS MICHAEL</span><span>12/29</span></div>
@@ -130,15 +130,15 @@
                   </div>
                   <div id="bkCardSt" class="bk-cardst"></div>
                   <button id="bkFreeze" class="bk-btn" type="button">❄ freeze card · πάγωμα</button>
-                  <div class="bk-note">Freezing is instant. Fylax offers it straight away when it blocks a scam payment.</div>
+                  <div class="bk-note">Freezing is instant. Lemon offers it straight away when it blocks a scam payment.</div>
                 </div>
               </div>
               <nav class="bk-tabs"><button type="button" data-bv="home" class="on">home</button><button type="button" data-bv="pay">pay</button><button type="button" data-bv="card">card</button></nav>
             </section>
 
-            <!-- Fylax app -->
+            <!-- Lemon app -->
             <section class="app fylax" data-app="fylax">
-              <header class="ah"><button class="back" type="button" data-open="home">‹</button><b>◈ Fylax</b><span class="ok small">● protection on</span></header>
+              <header class="ah"><button class="back" type="button" data-open="home">‹</button><b><svg class="lemon-i" viewBox="0 0 64 64" aria-hidden="true"><use href="/static/lemon.svg?v=1#lemon-app"/></svg> Lemon</b><span class="ok small">● protection on</span></header>
               <div class="fy-body">
                 <div id="fyNow" class="fy-now"></div>
                 <button id="fyAsk" class="fy-ask" type="button">Is Bank of Cyprus calling me right now?<span>Με καλεί τώρα η Τράπεζα Κύπρου;</span></button>
@@ -152,9 +152,9 @@
                 </div>
                 <div id="fyTrusted" class="fy-trusted"></div>
                 <details class="fy-priv">
-                  <summary>what Fylax checks · τι ελέγχει</summary>
+                  <summary>what Lemon checks · τι ελέγχει</summary>
                   <ul>
-                    <li>Is the bank really calling? Fylax asks the bank's own call registry, not the caller ID (caller ID can be faked).</li>
+                    <li>Is the bank really calling? Lemon asks the bank's own call registry, not the caller ID (caller ID can be faked).</li>
                     <li>What the <b>caller</b> asks for: codes, a "safe account", remote-access apps, secrecy. Your own words are shown, not scored.</li>
                     <li>Every payment you make during a call: new payee, amount, name check, shared mule list.</li>
                     <li>No emotion or voice analysis. Audio stays in memory and is wiped when the call ends. Nothing is written to disk.</li>
@@ -180,16 +180,16 @@
             <div id="rgNum" class="rg-num"></div>
             <div id="rgContact" class="rg-contact"></div>
             <div class="rg-pulse"><span></span></div>
-            <div class="rg-fy">◈ Fylax checks with the bank when you answer</div>
+            <div class="rg-fy"><svg class="lemon-i" viewBox="0 0 64 64" aria-hidden="true"><use href="/static/lemon.svg?v=1#lemon-app"/></svg> Lemon checks with the bank when you answer</div>
             <div class="rg-btns">
               <button id="rgDecline" class="rb red" type="button"><i><svg viewBox="0 0 24 24"><path d="M12 9c-2.4 0-4.7.4-6.9 1.2a1 1 0 0 0-.6.9v2.8a1 1 0 0 1-1 1H1.9a1 1 0 0 1-1-1v-1.7C.9 9.6 5.9 7 12 7s11.1 2.6 11.1 5.2v1.7a1 1 0 0 1-1 1h-1.6a1 1 0 0 1-1-1v-2.8a1 1 0 0 0-.6-.9C16.7 9.4 14.4 9 12 9z"/></svg></i><span>decline · απόρριψη</span></button>
               <button id="rgAnswer" class="rb green" type="button"><i><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></i><span>answer · απάντηση</span></button>
             </div>
           </section>
 
-          <!-- Fylax T2+ warning during the call -->
+          <!-- Lemon T2+ warning during the call -->
           <section id="phInter" class="ph-inter" hidden>
-            <div class="in-tag">◈ fylax</div>
+            <div class="in-tag"><svg class="lemon-i" viewBox="0 0 64 64" aria-hidden="true"><use href="/static/lemon.svg?v=1#lemon-app"/></svg> lemon</div>
             <div class="in-el"></div><div class="in-en"></div>
             <div id="inNudge" class="in-nudge"></div>
             <ul id="inReasons" class="in-reasons"></ul>
@@ -201,7 +201,7 @@
 
           <!-- another screen holds the customer phone -->
           <section id="phBusy" class="ph-busy" hidden>
-            <div class="hm-shield big"><svg viewBox="0 0 24 24"><path d="M12 2.5 4.5 5.4v5.8c0 4.6 3.1 8.8 7.5 10.3 4.4-1.5 7.5-5.7 7.5-10.3V5.4z"/></svg></div>
+            <div class="hm-shield big"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/static/lemon.svg?v=1#lemon-app"/></svg></div>
             <div id="busyText" class="bz-t"></div>
             <div class="bz-s">Only one screen can be the demo phone at a time. The dashboard on the right still works.</div>
             <button id="busyTake" class="bk-btn pri" type="button">use this screen as the phone ▸</button>
@@ -286,7 +286,7 @@
 <!-- phones (touch screens): this page is made for a laptop; offer to be the caller instead -->
 <div id="mobile" hidden>
   <div class="mb-box">
-    <div class="mb-brand"><b class="acc">fylax</b> <span class="dim">live demo</span></div>
+    <div class="mb-brand"><svg class="lemon-i" viewBox="0 0 64 64" aria-hidden="true"><use href="/static/lemon.svg?v=1#lemon-app"/></svg> <b class="acc">lemon</b> <span class="dim">live demo</span></div>
     <p>This page is the customer's phone plus the live check dashboard. It's made for a laptop screen.</p>
     <a class="btn ok mb-call" href="/call">☏ call the demo phone</a>
     <p class="dim small">You play the caller: a real Bank of Cyprus agent, or a scammer who fakes the bank's number. The phone on the laptop rings.</p>

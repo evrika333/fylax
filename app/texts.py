@@ -4,8 +4,8 @@ NOT_CALLING = {"el": "Η Τράπεζα Κύπρου ΔΕΝ σας καλεί α
                "en": "Bank of Cyprus is NOT calling you right now"}
 VERIFIED = {"el": "Επαληθεύτηκε: σας καλεί η Τράπεζα Κύπρου",
             "en": "Verified: Bank of Cyprus is calling you"}
-CONSENT = {"el": "Αυτή η κλήση αναλύεται από το Fylax για προστασία από απάτες. Δεν αποθηκεύεται τίποτα.",
-           "en": "This call is analysed by Fylax for scam protection. Nothing is stored."}
+CONSENT = {"el": "Αυτή η κλήση αναλύεται από το Lemon για προστασία από απάτες. Δεν αποθηκεύεται τίποτα.",
+           "en": "This call is analysed by Lemon for scam protection. Nothing is stored."}
 DEMO_LABEL = {"el": "Επίδειξη: προσομοιωμένη κλήση μεταξύ μελών της ομάδας",
               "en": "Demo, simulated call between team members"}
 

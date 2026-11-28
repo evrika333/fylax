@@ -1,6 +1,6 @@
-"""Fylax payment ledger + demo address book.
+"""Lemon payment ledger + demo address book.
 
-The BoC statement has no time of day and no counterparty IBAN, so Fylax keeps its own
+The BoC statement has no time of day and no counterparty IBAN, so Lemon keeps its own
 ledger of payments: timestamp, amount and a *hashed* payee IBAN. It is seeded with
 6 months of synthetic history for the demo customer. Nothing from calls is stored here.
 """
@@ -172,7 +172,7 @@ class Ledger:
         near = sum(1 for h in hrs if min(abs(h - hour), 24 - abs(h - hour)) <= 1)
         return near / len(hrs)
 
-    def record(self, iban: str, amount: float, ts: datetime | None = None, label: str = "Fylax payment"):
+    def record(self, iban: str, amount: float, ts: datetime | None = None, label: str = "Lemon payment"):
         self.entries.append({"ts": (ts or datetime.now(TZ)).isoformat(), "amount": round(amount, 2),
                              "payee_hash": payee_hash(iban), "label": label, "source": "fylax"})
         self.save()

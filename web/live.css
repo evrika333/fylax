@@ -1,4 +1,4 @@
-/* fylax live demo: simulated customer phone (left) + live check dashboard (right). */
+/* lemon live demo: simulated customer phone (left) + live check dashboard (right). */
 :root { --fs: 14px; --ps: 1; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
   --bankc: #8fb4ff; --ph-bg: #05090b; --ph-card: #0e171b; --ph-line: #1b2a30; --ph-fg: #e9f0f2; --ph-dim: #8d9da2; }
 body.live { overflow: hidden; }
@@ -73,6 +73,8 @@ body.live { overflow: hidden; }
 .ah .back { background: none; border: 0; font-size: 30px; line-height: 1; padding: 0 0 4px; color: var(--accent) !important; }
 .ah-sub { padding: 0 18px 6px; color: var(--ph-dim); font-size: 13px; }
 .list { overflow-y: auto; scrollbar-width: none; }
+/* the Lemon logo inline next to text (sprite: /static/lemon.svg) */
+svg.lemon-i { width: 1.25em; height: 1.25em; vertical-align: -.27em; border-radius: 22%; }
 .tag-demo { font-size: 10.5px; color: var(--warn); border: 1px dashed rgba(255, 201, 77, .6); padding: 1px 6px; border-radius: 6px; letter-spacing: .04em; }
 
 /* home */
@@ -86,9 +88,9 @@ body.live { overflow: hidden; }
 .hm-widget.ok2 { border-color: var(--accent); }
 #hmFy { color: var(--ph-dim); }
 .hm-widget.bad #hmFy { color: #ffc2c2; }
-.hm-shield svg { width: 34px; height: 34px; fill: rgba(127, 211, 224, .18); stroke: var(--accent); stroke-width: 1.6; }
-.hm-shield svg .ck { fill: none; stroke-width: 2; }
-.hm-shield.big svg { width: 64px; height: 64px; }
+.hm-shield { flex: none; display: grid; }
+.hm-shield svg { width: 38px; height: 38px; border-radius: 10px; box-shadow: 0 3px 10px rgba(0, 0, 0, .4); }
+.hm-shield.big svg { width: 72px; height: 72px; border-radius: 18px; }
 .hm-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 8px; margin-top: 30px; }
 .icon { position: relative; background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; padding: 0; }
 .ic { width: 62px; height: 62px; border-radius: 16px; display: grid; place-items: center; box-shadow: 0 6px 16px rgba(0, 0, 0, .45); transition: transform .15s; }
@@ -98,9 +100,8 @@ body.live { overflow: hidden; }
 .ic-msg { background: linear-gradient(#6fe08a, #2bb24f); }
 .ic-msg svg { fill: #fff; }
 .ic-bank { background: linear-gradient(#5d7dff, #2c3fa8); }
-.ic-fy { background: radial-gradient(circle at 30% 25%, #1d5560, #04161b 70%); border: 1px solid rgba(127, 211, 224, .5); }
-.ic-fy svg { fill: rgba(127, 211, 224, .25); stroke: var(--accent); stroke-width: 1.6; }
-.ic-fy svg .ck { fill: none; stroke-width: 2; }
+.ic-fy { background: #fff; }
+.ic-fy svg { width: 62px; height: 62px; }
 .ic-remote { background: linear-gradient(#ff8a5f, #c4412a); }
 .ic-remote svg { fill: none; stroke: #fff; stroke-width: 1.8; }
 .badge { position: absolute; top: -6px; right: 4px; min-width: 22px; height: 22px; border-radius: 11px; background: #ff3b30; color: #fff; font-size: 13px;
@@ -145,6 +146,8 @@ body.live { overflow: hidden; }
 .rb i { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .14); transition: transform .12s, filter .12s; }
 .rb:hover i { filter: brightness(1.18); } .rb:active i { transform: scale(.92); }
 .rb svg { width: 32px; height: 32px; fill: #fff; }
+.rb.rb-lemon i { background: #fff; }
+.rb.rb-lemon svg { width: 46px; height: 46px; }
 .rb.red i { background: #ff3b30; } .rb.green i { background: #2fbf5f; }
 .rg-btns .rb.green i { animation: nudgeBtn 1.2s infinite; }
 @keyframes nudgeBtn { 50% { transform: translateY(-5px); } }
@@ -179,6 +182,7 @@ body.live { overflow: hidden; }
 .cl-btns { display: flex; justify-content: space-between; width: 100%; padding: 0 12px; margin-top: auto; }
 .cl-btns .rb i { width: 66px; height: 66px; }
 .cl-btns .rb svg { width: 28px; height: 28px; }
+.cl-btns .rb.rb-lemon svg { width: 44px; height: 44px; }
 .cl-btns .rb:first-child svg { fill: none; stroke: #fff; stroke-width: 1.8; }
 .cl-btns .rb:last-child svg { fill: rgba(127, 211, 224, .3); stroke: var(--accent); stroke-width: 1.5; }
 .rb.end { margin-top: 20px; }
@@ -193,6 +197,8 @@ body.live { overflow: hidden; }
 @keyframes noteIn { from { transform: translateY(-120%); opacity: 0; } }
 @keyframes noteOut { to { transform: translateY(-120%); opacity: 0; } }
 .note .ni { grid-row: 1 / span 3; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 15px; background: #04161b; color: var(--accent); border: 1px solid rgba(127, 211, 224, .5); }
+.note .ni.lemon { background: none; border: 0; } .note .ni.lemon svg { width: 30px; height: 30px; border-radius: 8px; }
+.note .ni.bank { background: linear-gradient(#5d7dff, #2c3fa8); border: 0; } .note .ni.bank svg { width: 18px; height: 18px; fill: #fff; }
 .note .ni.msg { background: #2bb24f; color: #fff; border: 0; } .note .ni.call { background: #2fbf5f; color: #fff; border: 0; }
 .note .nt { font-weight: 650; display: flex; justify-content: space-between; } .note .nt span { font-weight: 400; color: var(--ph-dim); font-size: 12px; }
 .note .nb2 { color: #dfe7ea; } .note .ns { color: var(--ph-dim); font-size: 12.5px; }
@@ -235,7 +241,7 @@ body.live { overflow: hidden; }
 .bk-btn:disabled { opacity: .4; cursor: not-allowed; }
 .ph-screen .ok { color: var(--accent); } .ph-screen .bad { color: #ff8f88; } .ph-screen .warn { color: var(--warn); }
 
-/* Safe Pay */
+/* Bank of Cyprus (demo bank app) */
 .app.bank .ah b { color: var(--bankc); }
 .bk-body { flex: 1; min-height: 0; position: relative; }
 .bk-view { position: absolute; inset: 0; padding: 4px 18px 16px; overflow-y: auto; scrollbar-width: none; display: none; }
@@ -303,9 +309,9 @@ body.live { overflow: hidden; }
 .bk-tabs button { background: none; border: 0; padding: 10px 0 4px; font-size: 13px; color: var(--ph-dim) !important; }
 .bk-tabs button.on { color: var(--bankc) !important; font-weight: 650; }
 
-/* Fylax app */
-.app.fylax { background: radial-gradient(100% 50% at 50% 0%, #0c2a31, var(--ph-bg) 65%); }
-.app.fylax .ah b { color: var(--accent); letter-spacing: .04em; }
+/* Lemon app */
+.app.fylax { background: radial-gradient(100% 50% at 50% 0%, #2a260c, var(--ph-bg) 65%); }
+.app.fylax .ah b { color: #ffd43b; letter-spacing: .04em; }
 .fy-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 18px 20px; scrollbar-width: none; }
 .fy-now { border-radius: 20px; padding: 14px 16px; border: 1.5px solid rgba(127, 211, 224, .3); background: rgba(127, 211, 224, .06); font-size: 14px; line-height: 1.4; }
 .fy-now.not_calling { border-color: var(--bad); background: rgba(255, 95, 95, .1); }
