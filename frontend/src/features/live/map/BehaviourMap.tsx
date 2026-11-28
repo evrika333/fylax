@@ -12,7 +12,7 @@ import { cn } from '@/ui/cn';
 import { curve, layoutMap, limitsFor, visibleSet, type Placed } from './layout';
 import { SOURCE_ICON } from './sourceIcon';
 
-const Map3D = lazy(() => import('./Map3D'));
+const Heatmap3D = lazy(() => import('./Heatmap3D'));
 
 const spring = { type: 'spring', stiffness: 170, damping: 24, mass: 0.9 } as const;
 
@@ -93,8 +93,8 @@ export function BehaviourMap({ session, mode }: { session: SessionModel; mode: '
   return (
     <div id="map" ref={box} data-size={size.H && (size.H < 340 || size.W < 640) ? 'sm' : 'md'} className="group/map relative min-h-[220px] flex-1 overflow-hidden">
       {mode === '3d' ? (
-        <Suspense fallback={<div className="grid h-full place-items-center text-sm text-muted">loading 3D…</div>}>
-          <Map3D session={session} onPick={setPop} />
+        <Suspense fallback={<div className="grid h-full place-items-center text-sm text-muted">loading the 3D heatmap…</div>}>
+          <Heatmap3D session={session} onPick={setPop} />
         </Suspense>
       ) : (
         <>

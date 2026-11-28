@@ -83,6 +83,7 @@ async function ack() { await sleep(500); await clearLemon(); if (await lap.evalu
 try {
   // ---- open both screens
   await lap.goto(`${BASE}/${K}`);
+  await lap.click('[data-mode="2d"]').catch(() => {});   // the network map (the 3D heatmap is the default)
   check('live page: dashboard socket live', await until(lap, () => document.getElementById('live').textContent.includes('live')));
   check('live page: simulated phone is online as the customer', await until(lap, () => document.getElementById('phCap').textContent.includes('online')));
   check('live page: call link shown', (await text(lap, '#callUrl')).endsWith('/call'));

@@ -10,6 +10,7 @@ const b = await chromium.launch({ args: ['--disable-gpu'] });
 const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
 const errs = []; p.on('pageerror', (e) => errs.push(e.message));
 await p.goto(BASE + '/'); await sleep(2500);
+await p.click('[data-mode="2d"]'); await sleep(400);   // the network map (the 3D heatmap is the default)
 await p.click('#reset'); await sleep(800);
 let total = 0;
 for (let l = 1; l <= 7; l++) {
