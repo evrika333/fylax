@@ -142,6 +142,5 @@ html, :where(.bg-canvas, .bg-surface, .bg-surface-2, .bg-level, .border-line, .t
 .ping-bad { box-shadow: inset 0 0 0 4px #ff3b30, inset 0 0 50px #ff3b3099; }
 @keyframes vc-bar { 0%, 100% { height: 10px; } 50% { height: 52px; } }
 @keyframes tap-ripple { from { transform: translate(-50%, -50%) scale(0.4); opacity: 1; } to { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
-@keyframes lemon-float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 6deg)); } }
 @keyframes lemon-nudge { 50% { box-shadow: 0 0 0 6px rgb(245 208 0 / 0.2); } }
 @keyframes ld-pulse { 50% { box-shadow: 0 0 0 6px rgb(255 59 48 / 0.28); } }

@@ -10,6 +10,7 @@ import { PhoneColumn } from '@/features/live/PhoneColumn';
 import { TopBar } from '@/features/live/TopBar';
 import { WipeToast } from '@/features/live/WipeToast';
 import { AmbientThreatGlow } from '@/ui/AmbientThreatGlow';
+import { LemonBackdrop } from '@/ui/LemonBackdrop';
 
 const isPhone = () => innerWidth <= 820 && matchMedia('(pointer: coarse)').matches;
 
@@ -25,7 +26,8 @@ export function LivePage() {
 
   if (landing) return <MobileLanding onAnyway={() => setLanding(false)} />;
   return (
-    <div className="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] gap-3 overflow-hidden px-4 pb-3 compact:gap-2 compact:pb-2">
+    <div className="relative isolate grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] gap-3 overflow-hidden px-4 pb-3 compact:gap-2 compact:pb-2">
+      <LemonBackdrop />
       <TopBar session={session} />
       <main id="stage" className="grid min-h-0 grid-cols-[minmax(340px,31%)_minmax(0,1fr)] gap-5">
         <PhoneColumn />
