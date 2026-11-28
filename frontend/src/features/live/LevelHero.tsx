@@ -8,7 +8,6 @@ import { InterventionBanner } from '@/ui/InterventionBanner';
 import { ThreatLevelBar } from '@/ui/ThreatLevelBar';
 import { cn } from '@/ui/cn';
 import { currentIntervention } from './intervention';
-import { PreventionRow } from './PreventionRow';
 
 const TIER_NAME: Record<string, string> = { T0: 'no action', T1: 'gentle nudge', T2: 'questions + cooling-off', T3: 'payment on hold', T4: 'payment blocked' };
 
@@ -58,7 +57,6 @@ export function LevelHero({ session }: { session: SessionModel }) {
           )}
         </div>
       </div>
-      <PreventionRow session={session} />
     </Card>
   );
 }

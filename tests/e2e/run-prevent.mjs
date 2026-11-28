@@ -1,7 +1,7 @@
 // End-to-end test of Lemon's prevention ladder: the split view (laptop) + the guardian's phone (/guardian).
 // Plays scenarios (they drive the phone): L4 warning notification, L5 caller on hold, L6 scripted AI voice
 // check, L7 guardian request answered on the guardian phone; then the stolen-phone scenario (owner match
-// drops → money locked → guardian). Also checks the prevention row on the right side.
+// drops → money locked → guardian). Also checks each step's status in the phone's Lemon app ladder.
 //   FYLAX_URL=http://127.0.0.1:3301 node run-prevent.mjs     (staging copy: it freezes the mock card)
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
@@ -19,7 +19,7 @@ async function until(page, fn, ms = 8000, arg) {
   return false;
 }
 const kind = () => { const e = document.getElementById('phLemon'); return e.hidden ? '' : e.dataset.kind; };
-const row = (id) => { const i = ['badge', 'warn', 'hold', 'voice', 'guardian'].indexOf(id); const li = document.querySelectorAll('#prevent li')[i]; return li ? li.className : ''; };
+const row = (id) => { const i = ['badge', 'warn', 'hold', 'voice', 'guardian'].indexOf(id); const li = document.querySelectorAll('#fyLadder .fl')[i]; return li ? li.className : ''; };
 
 const b = await chromium.launch({ args: ['--disable-gpu', '--autoplay-policy=no-user-gesture-required'] });
 const lap = await (await b.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
@@ -37,7 +37,7 @@ try {
   check('laptop: phone online', await until(lap, () => document.getElementById('phCap').textContent.includes('online')));
   lap.on('dialog', (d) => d.accept());
   await lap.click('#reset'); await sleep(1200);   // start from a blank state (a previous run may have left one)
-  check('prevention row has 5 steps (L1-3 badge first)', await until(lap, () => document.querySelectorAll('#prevent li').length === 5 && document.querySelector('#prevent li .pv-l').textContent === '1-3'));
+  check('phone ladder has 5 steps (L1-3 badge first)', await until(lap, () => document.querySelectorAll('#fyLadder .fl').length === 5 && document.querySelector('#fyLadder .fl .fl-l').textContent === '1-3'));
   check('owner match shows 97%', (await lap.textContent('#owner')).includes('97%'));
   check('status-bar badge: level 1 watching', (await lap.textContent('#lemBadge')).includes('watching'));
   await gd.goto(`${BASE}/guardian`);
@@ -84,7 +84,7 @@ try {
   await gd.click('#block');
   check('guardian blocks → phone shows "blocked"', await until(lap, () => document.getElementById('phLemon').classList.contains('r-block')));
   check('guardian page: done (blocked)', await until(gd, () => !document.getElementById('done').hidden && document.getElementById('done').classList.contains('bad')));
-  check('row: guardian blocked', await until(lap, () => /blocked/.test(document.getElementById('prevent').textContent)));
+  check('row: guardian blocked', await until(lap, () => /blocked \+ froze the card/.test(document.getElementById('feed').textContent)));
   check('card frozen by the guardian', await until(lap, async () => (await (await fetch('/api/account')).json()).card_frozen, 5000));
   await shot('5-blocked');
   await pbtn('ok').click();
