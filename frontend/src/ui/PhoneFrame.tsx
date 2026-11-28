@@ -4,7 +4,7 @@ import { AmbientThreatGlow } from './AmbientThreatGlow';
 import { cn } from './cn';
 
 /** The screen inside the frame is a 390 × 844 pt iPhone screen; the frame adds a 20 px bezel. */
-export const SCREEN = { w: 390, h: 844 };
+const SCREEN = { w: 390, h: 844 };
 const FRAME = { w: SCREEN.w + 40, h: SCREEN.h + 40 };
 
 /**

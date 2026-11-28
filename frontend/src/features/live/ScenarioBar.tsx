@@ -21,10 +21,10 @@ export function ScenarioBar({ session, player }: { session: SessionModel; player
             <span className="flex shrink-0 items-center gap-0.5">
               <button type="button" data-p className={icon} onClick={() => player.togglePause()} aria-label={player.paused ? 'play' : 'pause'}>{player.paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}</button>
               <button type="button" data-n className={icon} onClick={() => player.next()} aria-label="next step"><SkipForward className="h-4 w-4" /></button>
-              <button type="button" data-s className={icon} onClick={() => { player.stop(); session.narration = null; session.emit('change', undefined); }} aria-label="stop"><Square className="h-4 w-4" /></button>
+              <button type="button" data-s className={icon} onClick={() => { player.stop(); session.clearNarration(); }} aria-label="stop"><Square className="h-4 w-4" /></button>
             </span>
           ) : (
-            <button type="button" data-x className={cn(icon, 'shrink-0')} onClick={() => { session.narration = null; session.emit('change', undefined); }} aria-label="hide"><X className="h-4 w-4" /></button>
+            <button type="button" data-x className={cn(icon, 'shrink-0')} onClick={() => session.clearNarration()} aria-label="hide"><X className="h-4 w-4" /></button>
           )}
         </div>
       )}

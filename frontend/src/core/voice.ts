@@ -37,6 +37,7 @@ export function say(text: string, stillCurrent: () => boolean): Promise<void> {
   });
 }
 
+/** Stop any line being spoken. */
 export function stopSpeaking(): void {
   try { speechSynthesis.cancel(); } catch { /* none */ }
 }
@@ -44,6 +45,7 @@ export function stopSpeaking(): void {
 const YES = /^(yes|yeah|yep|yup|sure|correct|right|ναι|they did|i do|he did|she did)\b/i;
 const NO = /^(no|nope|nah|not|never|όχι|oxi|don't|didn't|i don't)\b/i;
 
+/** Does this browser have speech recognition (for the spoken yes / no)? */
 export const canListen = (): boolean => !!((window as unknown as { SpeechRecognition?: SRCtor }).SpeechRecognition
   || (window as unknown as { webkitSpeechRecognition?: SRCtor }).webkitSpeechRecognition);
 

@@ -11,7 +11,7 @@ import { consentBeep, ringer } from '../audio/tones';
 import { Emitter } from '../emitter';
 import { eur, firstName, hhmm, mmss } from '../format';
 import type {
-  Account, Banner, Bilingual, CallState, CustomerCommand, CustomerEvent, Device, GuardianInfo, Payee, PayeesResponse, PaymentCheck, Tier,
+  Account, Banner, Bilingual, CallState, CustomerCommand, DashboardCommand, CustomerEvent, Device, GuardianInfo, Payee, PayeesResponse, PaymentCheck, Tier,
 } from '../protocol';
 import { LiveSocket } from '../socket';
 import type { Overlay } from './overlay';
@@ -38,6 +38,7 @@ export type PayScreen =
   | { kind: 'cancelled' }
   | { kind: 'error'; text: string };
 
+/** what each risk tier means to the customer, English + Greek */
 export const TIER_LABEL: Record<Tier, Bilingual> = {
   T0: { en: 'all clear', el: 'όλα καλά' }, T1: { en: 'be careful', el: 'προσοχή' }, T2: { en: 'warning', el: 'προειδοποίηση' },
   T3: { en: 'payments on hold', el: 'πληρωμές σε αναμονή' }, T4: { en: 'blocked', el: 'μπλοκαρίστηκε' },
@@ -55,7 +56,7 @@ const SCAM_THREAD: Thread = {
 interface PhoneEvents extends Record<string, unknown> {
   change: void;
   /** the phone asks the dashboard socket to send something (device toggles, guardian, prevention reports) */
-  dash: import('../protocol').DashboardCommand;
+  dash: DashboardCommand;
   /** a short flash of the phone frame (ok / warn / bad) */
   ping: Exclude<Tone, ''>;
   /** the call ended: the prevention ladder closes its call-bound overlays */
@@ -181,7 +182,7 @@ export class PhoneModel extends Emitter<PhoneEvents> {
   }
 
   send(cmd: CustomerCommand): void { this.socket.send(cmd); }
-  dash(cmd: import('../protocol').DashboardCommand): void { this.emit('dash', cmd); }
+  dash(cmd: DashboardCommand): void { this.emit('dash', cmd); }
   changed(): void { this.emit('change', undefined); }
   inCall(): boolean { return this.call.state === 'connected'; }
 

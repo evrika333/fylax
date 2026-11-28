@@ -6,11 +6,10 @@ import { LEVEL, PATTERN, type SessionModel } from '@/core/session';
 import { useModel } from '@/stores/useModel';
 import { Card } from '@/ui/Card';
 import { LemonMark } from '@/ui/Logo';
-import { behaviourIcon, isMarked } from '@/ui/behaviourIcon';
+import { behaviourIcon, isMarked, LV_HEX } from '@/ui/behaviourIcon';
 import { CallerSaid } from './CallerSaid';
 import { ScenarioBar } from './ScenarioBar';
 
-const LV_HEX = ['#f5d000', '#f2b705', '#ee9f0a', '#e8820f', '#ec6a1f', '#e04a2a', '#c62828'];
 const PEN_GAP = 56;     // css px between the pen and the right edge (the level numbers)
 const MARK = 40;        // css px: a behaviour marker's size
 /** label colours: the yellow levels need a darker shade to read on a light background */
@@ -43,12 +42,17 @@ export function LemonView({ session, player }: { session: SessionModel; player: 
   /** one marker per behaviour: the trace column it appeared at (so it rides along with the line) */
   const marks = useRef(new Map<string, { col: number; el: HTMLElement | null }>());
   const cols = useRef({ total: 0, wipe: false });
+  // The chart is an imperative canvas loop (rAF, below) that reads these refs; render only feeds it.
+  // Marker columns are assigned during render on purpose: the markers' ref callbacks (which run before
+  // any effect) must find their entry. Refs are stable, so the effects need no ref dependencies.
+  /* oxlint-disable react/refs, react/exhaustive-effect-dependencies */
   for (const id of session.seen.keys()) if (isMarked(id) && !marks.current.has(id)) marks.current.set(id, { col: cols.current.total, el: null });
   useEffect(() => session.on('reset', () => { marks.current.clear(); cols.current.wipe = true; live.current.y = 0; }), [session]);
 
   // feed the line: target height and level
   live.current.target = heat(session);
   live.current.level = session.level;
+  /* oxlint-enable react/refs, react/exhaustive-effect-dependencies */
 
   useLayoutEffect(() => {
     const c = cv.current, el = box.current;
@@ -133,6 +137,7 @@ export function LemonView({ session, player }: { session: SessionModel; player: 
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
+  // oxlint-disable-next-line react/exhaustive-effect-dependencies -- only refs besides `reduce` (see above)
   }, [reduce]);
 
   const seen = PATTERNS.filter((p) => session.seen.has(p.id)).sort((a, b) => session.seen.get(b.id)!.rel - session.seen.get(a.id)!.rel);

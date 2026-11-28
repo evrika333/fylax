@@ -7,6 +7,7 @@ import { SCENARIOS } from '@/data/levels';
 import type { Scenario } from '@/data/types';
 import { LEVEL, PATTERN, type SessionModel } from './session';
 
+/** time between two scenario steps */
 export const STEP_MS = 2600;
 
 export class ScenarioPlayer {

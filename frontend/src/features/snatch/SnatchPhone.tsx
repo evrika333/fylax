@@ -15,7 +15,7 @@ import { cn } from '@/ui/cn';
  * one it is a display-only mirror (the laptop's phone frame and the bank view).
  */
 export function SnatchPhone({ view: v, model, taps = [], device = false }: { view: SnatchView; model?: SnatchModel; taps?: Array<{ id: number; x: number; y: number }>; device?: boolean }) {
-  const [now, setNow] = useState(new Date());
+  const [now, setNow] = useState(() => new Date());
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
   const m = model;
   const light = v.screen !== 'home' && !v.lockdown && !v.calling;
@@ -177,12 +177,14 @@ function Photos() {
 
 const TILES: Array<[BankView, string, typeof FileText]> = [['statement', 'Statement', FileText], ['transfer', 'Transfer', ArrowLeftRight], ['limits', 'Limits', Settings2], ['cards', 'Cards', CreditCard]];
 
+/** a bank form's result line (ok / refused) */
+const msg = (x: SnatchView['sendMsg'], id: string) => x && <p id={id} className={cn('msg rounded-[12px] p-3 text-[14px]', x.ok ? 'ok bg-[#fff6cc] text-[#6b5300]' : 'bg-[#fdecea] text-[#a3261b]')}>{x.text}</p>;
+
 function Bank({ v, m }: { v: SnatchView; m?: SnatchModel }) {
   const bankScroll = useMirrorScroll('bank-' + v.bankView, v, m);
   const field = (id: 'tName' | 'tIban' | 'tAmt', key: 'name' | 'iban' | 'amount', label: string, extra: Record<string, string> = {}) => (
     <FormField key={id} id={id} label={label} value={v.form[key]} focused={v.focus === id} extra={extra} m={m} fieldKey={key} />
   );
-  const msg = (x: SnatchView['sendMsg'], id: string) => x && <p id={id} className={cn('msg rounded-[12px] p-3 text-[14px]', x.ok ? 'ok bg-[#fff6cc] text-[#6b5300]' : 'bg-[#fdecea] text-[#a3261b]')}>{x.text}</p>;
   return (
     <section id="sBank" className="bank absolute inset-0 flex flex-col bg-[#f3f5fa] pt-[var(--top)] text-[#0f1a33]">
       {v.lockdown && <div className="ld-banner mx-4 mb-2 rounded-[14px] bg-[#ff3b30] p-2.5 text-center text-[14px] font-bold text-white animate-[ld-pulse_1.6s_ease-in-out_infinite]">🔒 Lemon lockdown · payments locked</div>}

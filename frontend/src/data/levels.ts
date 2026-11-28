@@ -1,5 +1,5 @@
 /**
- * Lemon's behaviour model, as data: the 7 threat levels, the 135 behaviour patterns, the "do this now"
+ * Lemon's behaviour model, as data: the 7 threat levels, the 144 behaviour patterns, the "do this now"
  * steps, the prevention ladder, the level-6 voice-check script and the 10 playable scenarios.
  * The UI draws everything from this file; to plug in new research, edit it here.
  *
@@ -12,6 +12,7 @@
  */
 import type { Level, Pattern, Source, SourceId, ActionStep, PreventStep, VoiceScript, Scenario } from './types';
 
+/** Where a pattern is observed: icon + name per source. */
 export const SOURCES: Record<SourceId, Source> = {
   "call": {
     "icon": "☎",
@@ -47,6 +48,7 @@ export const SOURCES: Record<SourceId, Source> = {
   }
 };
 
+/** The 7 threat levels, 1 Calm … 7 Loss: name (+ Greek), colour, one-line meaning. */
 export const LEVELS: Level[] = [
   {
     "n": 1,
@@ -106,6 +108,7 @@ export const LEVELS: Level[] = [
   }
 ];
 
+/** Every behaviour pattern Lemon knows, with its level, weight (`w`) and live signals. */
 export const PATTERNS: Pattern[] = [
   {
     "id": "investment_lure",
@@ -1606,6 +1609,7 @@ export const PATTERNS: Pattern[] = [
   }
 ];
 
+/** "Do this now" steps per level (what the customer should do). */
 export const ACTIONS: Record<number, ActionStep[]> = {
   "1": [
     {
@@ -1742,6 +1746,7 @@ export const ACTIONS: Record<number, ActionStep[]> = {
   ]
 };
 
+/** The prevention ladder's rungs: what Lemon does on the phone, by level range. */
 export const PREVENT: PreventStep[] = [
   {
     "id": "badge",
@@ -1795,6 +1800,7 @@ export const LEVEL_THRESHOLD: Record<number, number> = { 1: 0, 2: 0.5, 3: 0.6, 4
 /** owner match below this = "not the owner": money actions lock and the guardian is asked */
 export const OWNER_LOCK = 40;
 
+/** The level-6 voice check: what Lemon says, the yes/no questions, and its replies. */
 export const VOICE: VoiceScript = {
   "intro": "Hi {name}, it's Lemon. I've paused the call for a moment, because money is about to leave your account. This takes thirty seconds.",
   "questions": [
@@ -1829,6 +1835,7 @@ export const VOICE: VoiceScript = {
   "answer_s": 14
 };
 
+/** The playable scam stories: each step lights one pattern, with a line of narration. */
 export const SCENARIOS: Scenario[] = [
   {
     "id": "safe_account",
