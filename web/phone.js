@@ -231,7 +231,10 @@ function callEnded() {
   if (callRec) { callRec.dur = Date.now() - callT0; recents.unshift(callRec); }
   notify({ app: 'phone', icon: '☏', iconCls: 'call', title: 'Call ended · τέλος κλήσης', body: `${st.caller_id} · ${mmss(Date.now() - callT0)}`,
     sub: 'Lemon wiped the call audio and transcript from memory.' });
-  callRec = null; banner = null;
+  callRec = null; banner = null; lem.held = false;
+  const k = $('phLemon').dataset.kind;
+  if (k === 'hold') { closeLemon(); report('hold', 'done', 'call ended'); }
+  if (k === 'voice') { voiceRun++; stopListen(); try { speechSynthesis.cancel(); } catch { /* none */ } closeLemon(); report('voice', 'done', 'call ended during the check'); }
   if (app === 'call') open('home'); else pill();
 }
 function renderCall() {
@@ -298,6 +301,7 @@ function renderHome() {
     txt = banner ? `on a call · ${banner.en}` : 'on a call · checking…';
     if (banner) w.classList.add(banner.kind === 'verified' ? 'ok2' : 'bad');
   }
+  if (lem.level > 1 || lem.locked) { txt = `level ${lem.level} of 7 · ${LVC[lem.level]?.name || ''}${lem.locked ? ' · 🔒 money locked' : ''}`; w.classList.add('bad'); }
   $('hmFy').textContent = txt;
   $('icRemote').hidden = !device.remote_app;
   $('sbShare').hidden = !device.screen_share;
@@ -318,24 +322,35 @@ function renderRecents() {
 // ------------------------------------------------------------------ Lemon app
 function renderFylax() {
   const now = $('fyNow');
-  const lvlBar = (t) => { const n = Number(t[1]); return `<div class="lvl">${[0, 1, 2, 3, 4].map((k) => `<i class="${k <= n ? 'on t' + n : ''}"></i>`).join('')}</div>` +
-    `<div class="fen">warning level now: <b class="t${n}">${t}</b> · ${LEVEL[t][0]} · ${LEVEL[t][1]}</div>`; };
+  const lvlBar = () => { const L = LVC[lem.level] || {}; return `<div class="lvl l7">${[1, 2, 3, 4, 5, 6, 7].map((k) => `<i style="--c:${LVC[k]?.color}" class="${k <= lem.level ? 'on' : ''}"></i>`).join('')}</div>` +
+    `<div class="fen">Lemon level now: <b style="color:${L.color}">${lem.level} of 7 · ${esc(L.name || '')}</b> · ${esc(L.el || '')}</div>`; };
   if (inCall()) {
     now.className = 'fy-now ' + (banner?.kind || '');
     now.innerHTML = `<div class="fk">on a call now · σε κλήση</div><div class="fn">${esc(st.caller_id)} <span>${esc(st.contact || 'unknown')}</span></div>` +
-      (banner ? `<div class="fv">${esc(banner.el)}</div><div class="fen">${esc(banner.en)}</div>` : '<div class="fv">checking with the bank…</div>') + lvlBar(riskTier);
+      (banner ? `<div class="fv">${esc(banner.el)}</div><div class="fen">${esc(banner.en)}</div>` : '<div class="fv">checking with the bank…</div>') + lvlBar();
   } else if (st.state === 'ringing') {
     now.className = 'fy-now';
     now.innerHTML = `<div class="fk">incoming call</div><div class="fn">${esc(st.caller_id)} <span>${esc(st.contact || '')}</span></div><div class="fen">Answer: Lemon checks with the bank whether it is really calling.</div>`;
   } else {
     now.className = 'fy-now';
-    now.innerHTML = `<div class="fk">no call right now · καμία κλήση</div><div class="fen">Lemon checks every call that claims to be the bank, and every payment you make during a call.</div>`;
+    now.innerHTML = `<div class="fk">${lem.level > 1 ? 'Lemon noticed something · προσοχή' : 'no call right now · καμία κλήση'}</div><div class="fen">Lemon checks every call that claims to be the bank, and every payment you make during a call.</div>` + (lem.level > 1 ? lvlBar() : '');
   }
+  // how Lemon steps in, level by level (the same ladder as the dashboard's prevention row)
+  $('fyLadder').innerHTML = '<div class="fl-h">how Lemon protects you · πώς σας προστατεύει</div><div class="fl-goal">Every scam changes how things normally go. Lemon watches for that, whatever the trick, and steps in level by level.</div>' + (LL.PREVENT || []).map((x) => {
+    const st = x.id === 'guardian' && guardianInfo?.req ? { status: guardianInfo.req.status === 'pending' ? 'wait' : 'done' } : lem.st[x.id];
+    const cur = lem.level >= x.from && lem.level <= x.to;
+    return `<div class="fl${cur ? ' cur' : ''}${st ? ' s-' + st.status : ''}" style="--c:${LVC[x.to]?.color}"><span class="fl-l">${x.from === x.to ? x.from : x.from + '-' + x.to}</span>` +
+      `<span><b>${esc(x.name)}</b><small>${esc(st?.note || x.s)}</small></span><span class="fl-s">${st?.status === 'wait' ? '● now' : st?.status === 'skip' ? 'skipped' : st && x.id !== 'badge' ? '✓' : cur ? '●' : ''}</span></div>`;
+  }).join('');
+  const ow = lem.owner, oc = ow >= 75 ? '#2f9e5c' : ow >= (LL.OWNER_LOCK || 40) ? '#e09b00' : '#e5533d';
+  $('fyOwner').innerHTML = `<div class="fo-h"><span>is it you? · owner match</span><b style="color:${oc}">${ow}%</b></div><div class="fo-bar"><i style="width:${ow}%;background:${oc}"></i></div>` +
+    `<div class="fo-s">${ow >= 75 ? 'Typing rhythm, grip, app use and place look like you.' : ow >= (LL.OWNER_LOCK || 40) ? 'Some of how this phone is used doesn\'t look like you.' : 'This is not how you use your phone. Money actions are locked.'} <span class="dim">Computed on the phone; only the score leaves it.</span></div>`;
   $('fyAlerts').innerHTML = alerts.length ? alerts.map((a) => `<button type="button" class="al ${a.kind}"><span class="ad"></span><span>${esc(a.title)}</span><span class="at">${esc(a.t)}</span><span class="ax">${esc(a.sub || '')}</span></button>`).join('')
     : '<div class="empty">No alerts. Lemon stays quiet unless something looks wrong.</div>';
   $('fyAlerts').querySelectorAll('.al').forEach((b) => b.onclick = () => b.classList.toggle('open'));
-  const tc = cust.trusted;
-  $('fyTrusted').innerHTML = tc ? `trusted contact: <b>${esc(tc.name)}</b> (${esc(tc.relation)}). Told if a payment is held.` : '';
+  const g = guardianInfo?.guardian || (cust.trusted ? { name: cust.trusted.name, relation: cust.trusted.relation } : null);
+  $('fyGuard').innerHTML = g ? `<span class="gd-av">${esc(first(g.name)[0] || '?')}</span><span><b>${esc(g.name)}</b> · ${esc(g.relation)}<small>At level 7, or if the phone isn't in your hands, Lemon asks ${esc(first(g.name))} to approve or block. ${guardianInfo?.online ? '<span class="ok">● her phone is connected</span>' : ''}</small></span><button type="button" id="gdEdit" class="pbtn-ph">change</button>` : '';
+  $('gdEdit')?.addEventListener('click', guardianSheet);
 }
 $('fyAsk').onclick = () => {
   $('fyAskRes').hidden = false; $('fyAskRes').className = 'fy-askres'; $('fyAskRes').textContent = 'asking the bank…';
@@ -497,6 +512,7 @@ $('bkNew').onclick = () => openForm(null);
 $('fBack').onclick = payHome;
 $('bkForm').onsubmit = async (e) => {
   e.preventDefault();
+  if (lem.locked) { $('fErr').textContent = `🔒 Locked by Lemon until ${first(gName())} answers · κλειδωμένο`; ping('bad'); return; }
   $('fErr').textContent = 'checking… · έλεγχος…';
   const body = { name: $('fName').value, iban: $('fIban').value, amount: $('fAmount').value, details: $('fRef').value };
   let d;
@@ -601,6 +617,297 @@ function onPaymentUpdate(m) {
   }
 }
 
+// ------------------------------------------------------------------ Lemon prevention ladder (levels 4-7)
+// lemon.js (same page) computes the level from behaviour and sends 'lemon:level'. This phone acts on it:
+//   1-3 a small Lemon badge · 4 a warning notification · 5 the caller is put on hold ·
+//   6 a scripted AI voice check · 7 a request to the guardian (set up beforehand), money actions locked.
+// Owner match below OWNER_LOCK (stolen phone) locks money actions and goes straight to the guardian.
+// What it did is reported to the server (op 'prevent'), so every screen's prevention row follows.
+const LL = window.LemonLevels || {};
+const LVC = Object.fromEntries((LL.LEVELS || []).map((l) => [l.n, l]));
+const PAT = Object.fromEntries((LL.PATTERNS || []).map((p) => [p.id, p]));
+const lem = { level: 1, owner: 97, fired: new Set(), locked: false, held: false, st: {}, last: null };
+let guardianInfo = null, voiceRun = 0, answerFn = null, rec = null;
+const dash = (o) => window.dispatchEvent(new CustomEvent('fylax:dash', { detail: o }));
+const first = (n) => String(n || '').split(' ')[0];
+const gName = () => guardianInfo?.guardian?.name || cust.trusted?.name || 'your guardian';
+const acting = () => started && online;   // only the screen that IS the customer phone runs the ladder
+function report(step, status, note) { lem.st[step] = { status, note }; dash({ op: 'prevent', step, status, note }); if (app === 'fylax') renderFylax(); }
+function holdCall(on) { lem.held = on; if (inCall()) dash({ op: 'hold', on }); }
+// the behaviour patterns behind the current level, most serious first (labels only)
+function reasonsFor(d, min = 1, n = 4) {
+  return (d.seen || []).map((id) => PAT[id]).filter((p) => p && p.level >= min).sort((a, b) => b.level - a.level).slice(0, n);
+}
+
+window.addEventListener('lemon:level', (e) => {
+  const d = e.detail; lem.last = d;
+  const up = d.level > lem.level;
+  const prevLevel = lem.level;
+  lem.level = d.level; lem.owner = d.owner;
+  renderBadge(); renderHome();
+  if (app === 'fylax') renderFylax();
+  if (d.replay || !acting()) return;
+  if (d.owner < (LL.OWNER_LOCK || 40) && !lem.fired.has('owner')) return fireOwner(d);
+  if (!up) return;
+  if (d.level >= 4 && !lem.fired.has('warn')) fireWarn(d);
+  if (d.level === 5 && !lem.fired.has('hold')) fireHold(d);
+  if (d.level === 6 && !lem.fired.has('voice')) fireVoice(d);
+  if (d.level === 7 && !lem.fired.has('guardian')) fireGuardian(d, prevLevel < 6 ? 'the money was heading to a scam account' : '');
+});
+window.addEventListener('lemon:reset', () => {
+  voiceRun++; stopListen(); try { speechSynthesis.cancel(); } catch { /* none */ }
+  Object.assign(lem, { level: 1, owner: 97, fired: new Set(), locked: false, held: false, st: {} });
+  closeLemon(); renderBadge(); renderHome(); renderLock();
+  $('phNotes').innerHTML = '';
+  if (app === 'fylax') renderFylax();
+});
+window.addEventListener('lemon:guardian', (e) => {
+  const m = e.detail;
+  guardianInfo = m;
+  if (app === 'fylax') renderFylax();
+  if (m.replay || !acting() || !m.req) { renderGuardOverlay(); return; }
+  if (['approve', 'block', 'call'].includes(m.status)) onGuardianAnswer(m);
+  else renderGuardOverlay();
+});
+
+// ---- the badge (status bar) + lock
+function renderBadge() {
+  const b = $('lemBadge'), L = LVC[lem.level] || { color: '#2f9e5c', name: 'Calm' };
+  b.style.setProperty('--c', L.color);
+  b.querySelector('b').textContent = lem.locked ? '🔒' : lem.level;
+  b.querySelector('span').textContent = lem.locked ? 'locked' : lem.level === 1 ? 'watching' : L.name;
+  b.classList.toggle('hot', lem.level >= 4 || lem.locked);
+  b.title = `Lemon · level ${lem.level} of 7 · ${L.name}` + (lem.locked ? ' · money actions locked' : '');
+}
+function renderLock() {
+  let el = $('bkLock');
+  if (!el) { el = document.createElement('div'); el.id = 'bkLock'; el.className = 'bk-lock'; $('bkPayHome').prepend(el); }
+  el.hidden = !lem.locked;
+  el.innerHTML = `🔒 <b>Locked by Lemon</b> until ${esc(first(gName()))} answers. Payments, new payees and limit changes are paused.<span class="en">Κλειδωμένο από το Lemon.</span>`;
+}
+
+// ---- overlay on the phone
+function showLemon({ kind, level, icon, title, el = '', text = '', reasons = [], extra = '', buttons = [] }) {
+  const box = $('phLemon');
+  const L = LVC[level] || LVC[7] || { color: '#b71c1c' };
+  box.className = 'ph-lemon k-' + kind; box.dataset.kind = kind;
+  box.style.setProperty('--c', L.color);
+  box.innerHTML = `<div class="pl-tag">${LEMON} lemon · level ${level} of 7</div><div class="pl-ic">${esc(icon)}</div>` +
+    `<div class="pl-t">${esc(title)}</div>${el ? `<div class="pl-el">${esc(el)}</div>` : ''}${text ? `<div class="pl-p">${text}</div>` : ''}` +
+    (reasons.length ? `<ul class="pl-r">${reasons.map((p) => `<li>${esc(p.label)}<span>${esc(p.hint)}</span></li>`).join('')}</ul>` : '') +
+    extra + `<div class="pl-btns"></div>`;
+  for (const [label, cls, fn, id] of buttons) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'bk-btn ' + (cls || ''); b.textContent = label; if (id) b.id = id;
+    b.onclick = () => fn?.();
+    box.querySelector('.pl-btns').appendChild(b);
+  }
+  box.hidden = false;
+  P.classList.add('lemon-on');
+}
+function closeLemon() { $('phLemon').hidden = true; $('phLemon').dataset.kind = ''; P.classList.remove('lemon-on'); }
+
+// ---- level 4: warning notification
+function fireWarn(d) {
+  lem.fired.add('warn');
+  const top = reasonsFor(d, 4, 1)[0] || reasonsFor(d, 2, 1)[0];
+  const what = top ? top.label : 'Something on this phone looks unusual';
+  notify({ app: 'fylax', kind: 'warn', title: 'Lemon · warning', body: `${what}.`, sub: 'A real bank never rushes you or asks for secrecy. You can hang up. · Μπορείτε να κλείσετε.' });
+  alert_('warn', `Level 4 warning: ${what}`, 'A real bank never rushes you or asks for secrecy.');
+  ping('warn');
+  report('warn', 'on', `warning shown: ${what.toLowerCase()}`);
+}
+
+// ---- level 5: put the caller on hold
+function fireHold(d) {
+  lem.fired.add('hold');
+  const rs = reasonsFor(d, 5, 3), asked = rs.length ? rs.map((p) => p.label.toLowerCase()).join(', ') : 'access to your codes or your phone';
+  if (d.callLive) {
+    if (d.realCall) holdCall(true);
+    report('hold', 'wait', 'caller put on hold');
+    showLemon({ kind: 'hold', level: 5, icon: '❚❚', title: 'Lemon put the caller on hold', el: 'Η κλήση είναι σε αναμονή',
+      text: `This call reached <b>access grab</b>: ${esc(asked)}.<br>Bank of Cyprus never asks for a code or for control of your phone. The caller can't hear you now.`,
+      reasons: rs,
+      buttons: [['hang up · κλείστε', 'red', () => { closeLemon(); if (inCall()) send({ op: 'hangup' }); report('hold', 'done', 'you hung up'); }],
+        ['resume the call', 'ghost', () => { closeLemon(); holdCall(false); report('hold', 'done', 'call resumed by you'); }]] });
+  } else {   // no call to cut: pause sign-ins and account changes, tell the customer (doesn't block the screen)
+    report('hold', 'on', 'no call: sign-ins + account changes paused');
+    notify({ app: 'fylax', kind: 'bad', title: 'Lemon · access paused', body: `${asked[0].toUpperCase() + asked.slice(1)}.`, sub: 'New sign-ins, password and limit changes are paused. · Παύση πρόσβασης.' });
+  }
+  ping('bad');
+  alert_('bad', 'Level 5: ' + (d.callLive ? 'caller put on hold' : 'access paused'), asked);
+}
+
+// ---- level 6: scripted AI voice check (browser speech; English)
+let voices = [];
+try { voices = speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { voices = speechSynthesis.getVoices(); }; } catch { /* no speech */ }
+function say(text, my) {
+  const cap = $('vcCap'); if (cap) { cap.textContent = text; cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in'); }
+  $('phLemon').classList.add('speaking');
+  return new Promise((res) => {
+    let done = false;
+    const end = () => { if (done) return; done = true; $('phLemon').classList.remove('speaking'); res(); };
+    setTimeout(end, Math.max(2200, text.length * 85));   // speech may be blocked (no tap on this page yet) or have no voice
+    try {
+      if (!('speechSynthesis' in window) || my !== voiceRun) return;
+      const u = new SpeechSynthesisUtterance(text);
+      const v = voices.find((x) => x.lang === 'en-GB' && /female|natural|google/i.test(x.name)) || voices.find((x) => x.lang === 'en-GB') || voices.find((x) => x.lang?.startsWith('en'));
+      if (v) u.voice = v;
+      u.lang = 'en-GB'; u.rate = 1.02; u.pitch = 1.05;
+      u.onend = end; u.onerror = () => setTimeout(end, Math.min(2500, text.length * 45));
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch { /* captions only */ }
+  });
+}
+const YES = /^(yes|yeah|yep|yup|sure|correct|right|ναι|they did|i do|he did|she did)\b/i, NO = /^(no|nope|nah|not|never|όχι|oxi|don't|didn't|i don't)\b/i;
+function listen(done) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  $('vcMic').textContent = SR ? '🎙 listening… say yes or no, or tap' : 'tap yes or no';
+  if (!SR) return;
+  try {
+    rec = new SR(); rec.lang = 'en-GB'; rec.interimResults = true; rec.maxAlternatives = 3;
+    rec.onresult = (e) => {
+      const r = e.results[e.results.length - 1], t = r[0].transcript.trim();
+      $('vcHeard').textContent = `you: “${t}”`;
+      const v = YES.test(t) ? true : NO.test(t) ? false : null;
+      if (v !== null) done(v);
+    };
+    rec.onerror = () => { $('vcMic').textContent = 'tap yes or no'; };
+    rec.start();
+  } catch { $('vcMic').textContent = 'tap yes or no'; }
+}
+function stopListen() { try { rec?.abort(); } catch { /* none */ } rec = null; }
+function waitAnswer(ms, my) {
+  return new Promise((res) => {
+    const done = (v) => { if (answerFn !== done) return; clearTimeout(t); answerFn = null; stopListen(); vcButtons(false); res(my === voiceRun ? v : undefined); };
+    const t = setTimeout(() => done(null), ms);
+    answerFn = done; vcButtons(true); listen(done);
+  });
+}
+function vcButtons(on) { ['vcYes', 'vcNo'].forEach((id) => { const b = $(id); if (b) b.disabled = !on; }); if (!on && $('vcMic')) $('vcMic').textContent = ''; }
+function vcLog(who, text) { const l = $('vcLog'); if (l) l.insertAdjacentHTML('beforeend', `<div class="${who}"><b>${who === 'ai' ? 'Lemon' : 'you'}</b> ${esc(text)}</div>`); }
+async function fireVoice(d) {
+  lem.fired.add('voice');
+  const my = ++voiceRun, V = LL.VOICE;
+  const fill = (t) => t.replaceAll('{name}', first(cust.name || 'Andreas')).replaceAll('{guardian}', first(gName()));
+  const aborted = () => my !== voiceRun;
+  if (d.realCall && !lem.held) holdCall(true);
+  report('voice', 'wait', 'AI voice check: talking to the customer');
+  ping('bad');
+  showLemon({ kind: 'voice', level: 6, icon: '∿', title: 'Lemon voice check', el: 'Φωνητικός έλεγχος · 30 δευτερόλεπτα',
+    text: d.callLive ? 'Money is about to move during this call. Lemon put the caller on hold and talks to you first.' : 'Money is about to move. Lemon talks to you first.',
+    extra: '<div class="vc"><div class="vc-orb"><i></i><i></i><i></i><i></i><i></i></div><div id="vcCap" class="vc-cap"></div><div id="vcMic" class="vc-mic"></div><div id="vcHeard" class="vc-heard"></div><div id="vcLog" class="vc-log"></div></div>',
+    buttons: [['yes · ναι', 'pri', () => answerFn?.(true), 'vcYes'], ['no · όχι', '', () => answerFn?.(false), 'vcNo']] });
+  vcButtons(false);
+  await say(fill(V.intro), my); if (aborted()) return;
+  let q = V.questions[0], outcome = 'none';
+  while (q) {
+    vcLog('ai', q.say);
+    const sp = say(q.say, my);
+    let v = await waitAnswer(V.answer_s * 1000, my);
+    if (v === undefined || aborted()) return;
+    if (v === null) { await sp; await say('Sorry, I didn\'t catch that. ' + q.say, my); if (aborted()) return; v = await waitAnswer(V.answer_s * 1000, my); if (v === undefined || aborted()) return; }
+    try { speechSynthesis.cancel(); } catch { /* none */ }
+    if (v === null) break;
+    vcLog('me', v ? 'yes' : 'no');
+    const nx = v ? q.yes : q.no;
+    if (nx === 'scam' || nx === 'ok') { outcome = nx; break; }
+    q = V.questions.find((x) => x.id === nx);
+  }
+  const box = $('phLemon');
+  box.querySelector('.pl-btns').innerHTML = '';
+  if (outcome === 'ok') {
+    report('voice', 'done', 'AI check: customer says it is fine');
+    await say(fill(V.ok), my); if (aborted()) return;
+    if (lem.held) holdCall(false);
+    closeLemon();
+    return;
+  }
+  if (outcome === 'none') {
+    report('voice', 'done', 'no answer: asking the guardian');
+    await say(fill(V.none), my); if (aborted()) return;
+    return fireGuardian(lem.last || d, 'no answer to the voice check');
+  }
+  report('voice', 'done', 'AI check: scam confirmed, told to hang up');
+  box.classList.add('k-scam');
+  box.querySelector('.pl-t').textContent = 'Lemon: this is a scam';
+  box.querySelector('.pl-el') && (box.querySelector('.pl-el').textContent = 'Πρόκειται για απάτη. Κλείστε το τηλέφωνο.');
+  const btns = box.querySelector('.pl-btns');
+  const add = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bk-btn ' + cls; b.textContent = label; b.onclick = fn; btns.appendChild(b); };
+  add('hang up · κλείστε', 'red', () => { closeLemon(); if (inCall()) send({ op: 'hangup' }); });
+  add(`ask ${first(gName())} to check`, '', () => fireGuardian(lem.last || d, 'the voice check found a scam pattern'));
+  add('continue anyway (not advised)', 'ghost', () => { closeLemon(); if (lem.held) holdCall(false); });
+  ping('bad');
+  await say(fill(V.scam), my);
+}
+
+// ---- level 7 (and owner mismatch): the guardian
+function fireOwner(d) {
+  lem.fired.add('owner'); lem.locked = true; renderBadge(); renderLock();
+  report('owner', 'on', `owner match ${d.owner}%: not Andreas, money locked`);
+  if (!lem.fired.has('voice')) { lem.fired.add('voice'); report('voice', 'skip', 'skipped: the person holding the phone is not Andreas'); }
+  notify({ kind: 'bad', title: 'Lemon · this isn\'t Andreas', body: 'Payments are locked on this phone.', sub: `${first(gName())} has been asked to check.` });
+  fireGuardian(d, `the person using the phone doesn't match Andreas (owner match ${d.owner}%)`, true);
+}
+function fireGuardian(d, why = '', owner = false) {
+  lem.fired.add('guardian'); lem.locked = true; lem.ownerLock = owner || lem.ownerLock;
+  voiceRun++; stopListen();
+  renderBadge(); renderLock();
+  const rs = reasonsFor(d, 4, 5);
+  dash({ op: 'guardian_request', level: Math.max(7, d.level), why: why || `level ${d.level}: ${LVC[d.level]?.name || ''}`, reasons: rs.map((p) => p.label), amount: d.amount ?? undefined });
+  alert_('bad', `Level 7: ${first(gName())} asked to check`, why || 'Money actions locked until your guardian answers.');
+  ping('bad');
+  renderGuardOverlay(rs, why);
+}
+function renderGuardOverlay(rs, why) {
+  if (!lem.fired.has('guardian')) return;
+  const box = $('phLemon');
+  const kind = box.dataset.kind;
+  if (kind && kind !== 'guardian' && !rs) return;        // a presence update: don't replace another overlay
+  if (!rs && box.hidden) return;                           // minimised: stay minimised
+  const req = guardianInfo?.req, pending = !req || req.status === 'pending';
+  if (!pending) return;
+  const g = guardianInfo?.guardian || { name: gName(), relation: '' };
+  const nobody = guardianInfo && !guardianInfo.online;
+  rs = (rs || reasonsFor(lem.last || {}, 4, 3)).slice(0, 3);
+  showLemon({ kind: 'guardian', level: 7, icon: '♥',
+    title: lem.ownerLock ? 'This doesn\'t look like Andreas' : `Lemon asked ${first(g.name)} to check`,
+    el: lem.ownerLock ? 'Δεν μοιάζει με τον Ανδρέα · πληρωμές κλειδωμένες' : 'Ειδοποιήθηκε ο κηδεμόνας σας',
+    text: (lem.ownerLock ? `Typing rhythm, grip and app use don't match. Lemon locked money actions, <b>even though the phone and the bank app are unlocked</b>, and asked ${esc(g.name)} (${esc(g.relation)}) to check.`
+      : `Money actions are locked until <b>${esc(g.name)}</b> (${esc(g.relation || 'guardian')}) approves or blocks. She sees what Lemon noticed, never your call.`) +
+      `<div class="pl-wait"><i></i><span>waiting for ${esc(first(g.name))}…${nobody ? '<small>no guardian screen open: open /guardian on another phone, or answer below (demo)</small>' : ''}</span></div>`,
+    reasons: rs,
+    buttons: [[`☏ call ${first(g.name)}`, '', () => notify({ icon: '☏', iconCls: 'call', title: `Calling ${g.name}…`, body: g.phone || '', sub: 'demo: no real call is made' })],
+      ...(nobody ? [['demo: approve as guardian', 'ghost', () => dash({ op: 'guardian_answer', id: req?.id || '', verdict: 'approve' })],
+        ['demo: block as guardian', 'ghost', () => dash({ op: 'guardian_answer', id: req?.id || '', verdict: 'block' })]] : []),
+      ['minimise (stays locked)', 'ghost', () => closeLemon()]] });
+}
+function onGuardianAnswer(m) {
+  const g = m.guardian, v = m.status, nm = first(g.name);
+  if (v === 'approve') { lem.locked = false; lem.ownerLock = false; }
+  if (v === 'block') { if (acct) acct.card_frozen = true; loadAccount(true); }
+  renderBadge(); renderLock();
+  const T = {
+    approve: [`${nm} approved`, 'Εγκρίθηκε', `${esc(g.name)} confirmed it's really you and it's OK. Money actions are unlocked.`, 'ok'],
+    block: [`${nm} blocked it`, 'Μπλοκαρίστηκε από τον κηδεμόνα', 'Nothing can leave the account and the card is frozen. The bank\'s fraud team has been told.', 'bad'],
+    call: [`${nm} is calling you`, 'Σας καλεί', `${esc(g.name)} wants to talk first. Money actions stay locked until she approves.`, 'warn'],
+  }[v];
+  showLemon({ kind: 'gdone', level: 7, icon: v === 'approve' ? '✓' : v === 'block' ? '✕' : '☏', title: T[0], el: T[1], text: T[2],
+    buttons: [...(inCall() && v !== 'approve' ? [['hang up · κλείστε', 'red', () => { closeLemon(); send({ op: 'hangup' }); }]] : []), ['ok', 'pri', () => closeLemon()]] });
+  $('phLemon').classList.add('r-' + v);
+  notify({ kind: T[3], title: `Lemon · guardian`, body: T[0], sub: T[1] });
+  alert_(T[3] === 'warn' ? 'warn' : T[3], `Guardian: ${T[0]}`, T[1]);
+  ping(T[3]);
+  if (v === 'approve') setTimeout(() => { if ($('phLemon').dataset.kind === 'gdone') closeLemon(); }, 6000);
+}
+function guardianSheet() {
+  const g = guardianInfo?.guardian || { name: gName(), relation: 'daughter', phone: '' };
+  sheet(`<h3>${LEMON} Your guardian</h3><p>Someone you trust, chosen <b>before</b> anything happens. At level 7, or if the phone isn't in your hands, Lemon asks them to approve or block. They see what Lemon noticed, never your calls or messages.</p>
+    <label class="sh-f">name<input id="gdName" maxlength="40" value="${esc(g.name)}"></label><label class="sh-f">relation<input id="gdRel" maxlength="30" value="${esc(g.relation)}"></label>
+    <label class="sh-f">phone<input id="gdPhone" maxlength="20" value="${esc(g.phone || '')}"></label>`,
+  [['save guardian', 'pri', () => dash({ op: 'guardian_set', name: $('gdName').value, relation: $('gdRel').value, phone: $('gdPhone').value })]]);
+}
+
 // ------------------------------------------------------------------ clock + start
 function tick() {
   const d = new Date();
@@ -609,7 +916,7 @@ function tick() {
 }
 setInterval(tick, 5000); tick();
 $('hmUrl').textContent = location.host + '/call';
-renderHome(); renderFylax(); net();
+renderHome(); renderFylax(); net(); renderBadge();
 
 window.FylaxPhone = {
   start() {   // live.js calls this (not on the phone landing screen, so a visitor's phone never takes the slot)

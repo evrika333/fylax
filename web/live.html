@@ -13,12 +13,13 @@
 <script src="/static/aec.js"></script>
 <script type="module" src="/static/phone.js"></script>
 <script src="/static/levels.js"></script>
+<script src="/static/mirror.js" defer></script>
 <script type="module" src="/static/lemon.js"></script>
 </head>
 <body class="live">
 
 <header id="top">
-  <span class="brand"><svg class="lemon-logo" viewBox="0 0 64 64" aria-hidden="true"><use href="/static/lemon.svg?v=1#lemon-app"/></svg><b>lemon</b><span class="dim">· scam early-warning for Bank of Cyprus customers</span></span>
+  <span class="brand"><svg class="lemon-logo" viewBox="0 0 64 64" aria-hidden="true"><use href="/static/lemon.svg?v=1#lemon-app"/></svg><b>lemon</b><span class="dim tagline" title="Scammers and security teams are stuck in an endless race: every new trick gets a new defence, and the scammers move on. Lemon ends the race. Whatever the scam is, it leaves an anomaly in behaviour (the call, typing rhythm, grip, app use, payments). Lemon tracks it on 7 threat levels and steps in at each one, so new tricks, remote-access tools or a stolen, unlocked phone are still caught.">· ends the scam race: every scam leaves a behaviour anomaly, and Lemon steps in level by level</span></span>
   <span id="callchip" class="chip">○ no call</span>
   <span class="right">
     <span id="bocStat"></span><span id="live" class="bad">○ offline</span><span id="clock" class="dim"></span>
@@ -33,7 +34,7 @@
       <div id="phone" data-tier="T0">
         <div class="ph-screen">
           <div class="ph-status">
-            <span class="sb-left"><span id="sbTime">--:--</span><button id="phPill" class="sb-pill" type="button" hidden>☏ <span id="phPillT">00:00</span></button></span>
+            <span class="sb-left"><span id="sbTime">--:--</span><button id="phPill" class="sb-pill" type="button" hidden>☏ <span id="phPillT">00:00</span></button><button id="lemBadge" class="lem-badge" type="button" data-open="fylax" title="Lemon level"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="/static/lemon.svg?v=1#lemon"/></svg><b>1</b><span>watching</span></button></span>
             <span class="island"></span>
             <span class="sb-right"><button id="sbShare" class="sb-share" type="button" hidden>● sharing</button><span id="sbNet" class="sb-net" title="connection to the Lemon server"><i></i><i></i><i></i><i></i></span><span class="sb-bat"><i></i></span></span>
           </div>
@@ -142,6 +143,8 @@
               <header class="ah"><button class="back" type="button" data-open="home">‹</button><b><svg class="lemon-i" viewBox="0 0 64 64" aria-hidden="true"><use href="/static/lemon.svg?v=1#lemon-app"/></svg> Lemon</b><span class="ok small">● protection on</span></header>
               <div class="fy-body">
                 <div id="fyNow" class="fy-now"></div>
+                <div id="fyLadder" class="fy-ladder"></div>
+                <div id="fyOwner" class="fy-owner"></div>
                 <button id="fyAsk" class="fy-ask" type="button">Is Bank of Cyprus calling me right now?<span>Με καλεί τώρα η Τράπεζα Κύπρου;</span></button>
                 <div id="fyAskRes" class="fy-askres" hidden></div>
                 <div class="fy-h">alerts · ειδοποιήσεις</div>
@@ -151,7 +154,8 @@
                   <button id="fyCb" type="button">☏ call-back from the bank<small>inside the app · μέσα από την εφαρμογή</small></button>
                   <button id="fyFreeze" type="button">❄ freeze my card<small>πάγωμα κάρτας</small></button>
                 </div>
-                <div id="fyTrusted" class="fy-trusted"></div>
+                <div class="fy-h">your guardian · ο κηδεμόνας σας</div>
+                <div id="fyGuard" class="fy-guard"></div>
                 <details class="fy-priv">
                   <summary>what Lemon checks · τι ελέγχει</summary>
                   <ul>
@@ -197,6 +201,9 @@
             <div class="in-btns"><button id="inHang" class="bk-btn red" type="button">hang up · κλείστε</button><button id="inOk" class="bk-btn" type="button">I understand · κατάλαβα</button></div>
           </section>
 
+          <!-- Lemon prevention: L5 call on hold · L6 AI voice check · L7 guardian (filled by phone.js) -->
+          <section id="phLemon" class="ph-lemon" hidden></section>
+
           <!-- bottom sheet -->
           <div id="phSheet" class="ph-sheet" hidden><div class="sh-box"><div id="shBody"></div><div id="shBtns" class="sh-btns"></div></div></div>
 
@@ -222,8 +229,12 @@
         <div id="lvBadge" class="lv-badge"><b id="lvNum">1</b><small>of 7</small></div>
         <div class="lv-txt"><div id="lvName" class="lv-name">Calm</div><div id="lvLine" class="lv-line"></div></div>
         <ol id="ladder" class="ladder" aria-label="the 7 levels"></ol>
-        <div id="bankRisk" class="bank-risk" title="the bank's own risk model (details in the bank view)"></div>
+        <div class="lv-side">
+          <div id="owner" class="owner"></div>
+          <div id="bankRisk" class="bank-risk" title="the bank's own risk model (details in the bank view)"></div>
+        </div>
       </div>
+      <div class="pv-row"><span class="pv-k">Lemon steps in<small>on the phone</small></span><ol id="prevent" class="prevent" aria-label="what Lemon does on the phone at each level"></ol></div>
     </section>
 
     <section id="mapBox" class="card">
@@ -243,6 +254,8 @@
     <section id="ctl" class="ctl">
       <div class="ctl-row">
         <span class="ctl-call">call this phone: <b id="callUrl"></b> <button id="copyUrl" type="button" class="pbtn sm">copy</button></span>
+        <span class="ctl-call" title="open this on a second phone: it plays the guardian Lemon asks at level 7">guardian: <a id="gdUrl" href="/guardian" target="_blank" rel="noopener"></a> <span id="gdOnline" class="dim">○ not open</span></span>
+        <span class="ctl-call" title="open this on your phone (iPhone Safari): a stolen-phone demo with the real gyro, accelerometer and typing">snatch demo: <a id="snUrl" href="/snatch" target="_blank" rel="noopener"></a></span>
         <span id="phones" class="ctl-phones"></span>
         <span class="ctl-sp"></span>
         <span class="seg" id="scen"><button type="button" data-s="A" class="pbtn sm">A · real bank agent</button><button type="button" data-s="B" class="pbtn sm">B · scammer</button></span>
@@ -291,6 +304,8 @@
     <p>This page is the customer's phone plus the live check dashboard. It's made for a laptop screen.</p>
     <a class="btn ok mb-call" href="/call">☏ call the demo phone</a>
     <p class="dim small">You play the caller: a real Bank of Cyprus agent, or a scammer who fakes the bank's number. The phone on the laptop rings.</p>
+    <a class="btn mb-call mb-snatch" href="/snatch">📱 stolen-phone demo (real sensors)</a>
+    <p class="dim small">Your phone gets "snatched": Lemon reads the real gyro, accelerometer and typing, and the laptop shows it live.</p>
     <button id="mbAnyway" class="btn" type="button">show the demo screen anyway</button>
   </div>
 </div>

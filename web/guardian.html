@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fbfaf5">
+<title>lemon · guardian</title>
+<link rel="icon" href="/favicon.svg?v=2">
+<link rel="stylesheet" href="/static/guardian.css">
+<script type="module" src="/static/guardian.js"></script>
+</head>
+<body>
+<header class="gh">
+  <span class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><use href="/static/lemon.svg?v=1#lemon-app"/></svg><b>lemon</b><span class="dim">guardian</span></span>
+  <span id="net" class="bad">○ offline</span>
+</header>
+<main>
+  <section class="who" id="who"></section>
+
+  <section id="idle" class="card idle">
+    <div class="pulse ok"><span></span></div>
+    <h2>All quiet</h2>
+    <p id="idleTxt">Lemon rings this phone if your family member needs a second opinion.</p>
+    <button id="sound" class="btn" type="button">🔔 turn on the ringer</button>
+  </section>
+
+  <section id="req" class="card req" hidden>
+    <div class="rq-top"><span class="lv">7</span><span><b>Lemon needs you</b><small id="rqAgo"></small></span></div>
+    <h2 id="rqTitle"></h2>
+    <p id="rqWhy" class="why"></p>
+    <div id="rqAmt" class="amt" hidden></div>
+    <div class="rq-h">what Lemon noticed</div>
+    <ul id="rqReasons" class="reasons"></ul>
+    <div id="rqCalling" class="calling" hidden></div>
+    <div class="btns">
+      <button id="approve" class="btn big ok" type="button">✓ It's OK, approve<small>it really is him, let him continue</small></button>
+      <button id="block" class="btn big bad" type="button">✕ Block + freeze his card<small>nothing leaves the account</small></button>
+      <button id="call" class="btn big" type="button">☏ I'll call him first<small>stays locked until you decide</small></button>
+    </div>
+  </section>
+
+  <section id="done" class="card done" hidden></section>
+
+  <section class="card hist" id="histBox" hidden><div class="rq-h">earlier today</div><div id="hist"></div></section>
+
+  <p class="priv">You only see what Lemon noticed (behaviour patterns and the amount), never his calls, messages or balance.
+    You were chosen as guardian before anything happened.</p>
+</main>
+</body>
+</html>

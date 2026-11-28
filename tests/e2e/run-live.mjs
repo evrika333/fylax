@@ -51,11 +51,32 @@ const shot = async (name) => {
 };
 // a new signal can raise the call tier: Fylax then covers the phone with its warning, which a person acknowledges
 // tap on the simulated phone; a Fylax warning that popped up meanwhile (live cues) is acknowledged first
+// Lemon's prevention overlays (L5 caller on hold, L6 voice check, L7 guardian) are handled like a presenter would:
+// resume the call, answer the voice check so it lets the payment go on, approve as guardian (demo), ok.
+const lemonSeen = new Set();
+const lbtn = (t) => lap.locator('#phLemon .pl-btns button', { hasText: t });
+async function clearLemon() {
+  for (let i = 0; i < 160; i++) {
+    const k = await lap.evaluate(() => { const e = document.getElementById('phLemon'); return e.hidden ? '' : e.dataset.kind + (e.classList.contains('k-scam') ? '-scam' : ''); });
+    if (!k) return;
+    lemonSeen.add(k.replace('-scam', ''));
+    try {
+      if (k === 'hold') await lbtn('resume').click({ timeout: 2000 });
+      else if (k === 'voice') {
+        if (await lap.evaluate(() => document.getElementById('vcYes') && !document.getElementById('vcYes').disabled)) await lap.click(/know the person/.test(await text(lap, '#vcCap')) ? '#vcYes' : '#vcNo');
+      } else if (k === 'voice-scam') await lbtn('continue anyway').click({ timeout: 2000 });
+      else if (k === 'guardian') await lbtn('approve as guardian').click({ timeout: 2000 });
+      else if (k === 'gdone') await lbtn('ok').click({ timeout: 2000 });
+    } catch { /* the overlay changed under us: look again */ }
+    await sleep(250);
+  }
+}
 async function tap(sel) {
+  await clearLemon();
   if (sel !== '#inOk' && sel !== '#inHang' && await lap.evaluate(isVisible, '#phInter')) await tap('#inOk');
   await phone(sel).click();
 }
-async function ack() { await sleep(500); if (await lap.evaluate(isVisible, '#phInter')) { await tap('#inOk'); return true; } return false; }
+async function ack() { await sleep(500); await clearLemon(); if (await lap.evaluate(isVisible, '#phInter')) { await tap('#inOk'); return true; } return false; }
 
 try {
   // ---- open both screens
@@ -122,6 +143,7 @@ try {
   check('€2,700 to the mule account → T4 BLOCK', await until(lap, () => document.getElementById('bkResult').className.includes('t4')));
   check('map: "Known scam account" lit → level 7 (Loss)', await until(lap, () => !!document.querySelector('.m-leaf[data-p="mule"].on') && document.getElementById('lvNum').textContent === '7'));
   check('level 7 actions: freeze card first', await until(lap, () => document.querySelector('#actions .act.top [data-do]')?.dataset.do === 'freeze'));
+  check('Lemon stepped in on the phone during Call B (voice check + guardian)', ['voice', 'guardian'].every((k) => lemonSeen.has(k)) || (await clearLemon(), ['voice', 'guardian'].every((k) => lemonSeen.has(k))), [...lemonSeen].join(','));
   await tap('#rFreeze');
   check('card frozen from the block screen', await until(lap, () => document.getElementById('frz').textContent.includes('frozen')));
   await tap('.bk-tabs [data-bv="card"]');

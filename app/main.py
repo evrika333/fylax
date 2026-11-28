@@ -6,11 +6,14 @@ from __future__ import annotations
 
 import asyncio
 import hmac
+import json
 import logging
 import os
+import math
 import re
 import secrets
 import threading
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -158,6 +161,18 @@ async def call_page(role: str):
     return page("call.html")
 
 
+@app.get("/guardian")
+async def guardian_page():
+    """The guardian's phone (Lemon level 7): approve, block or call when Lemon asks."""
+    return page("guardian.html")
+
+
+@app.get("/snatch")
+async def snatch_page():
+    """Stolen-phone demo on a real phone: gyro + accelerometer + touch, shown live on the split view."""
+    return page("snatch.html")
+
+
 @app.get("/favicon.svg")
 async def favicon():
     return FileResponse(WEB / "favicon.svg")
@@ -173,6 +188,9 @@ async def ws_dashboard(ws: WebSocket):
     c = Client(ws, "dashboard")
     hub.dashboards.add(c)
     c.send(hub.snapshot())
+    ml = getattr(hub, "mirror_last", None)
+    if ml and time.time() - ml["t"] < 30:   # a mirror opened late gets the phone's current screen at once
+        c.send(ml)
     try:
         while True:
             msg = await ws.receive_json()
@@ -206,7 +224,41 @@ async def dashboard_cmd(m: dict):
                     ev[k] = str(m[k])[:n]
             hub.emit(ev)
             hub.logline(f"demo: behaviour pattern {pid} {'simulated' if on else 'cleared'} (display only, not scored)")
+    elif op == "motion":    # /snatch: live phone sensors for the split view's graph (relayed, never stored)
+        ev = {"type": "motion", "t": round(time.time(), 3)}
+        for k in ("a", "r", "b", "g", "steps"):
+            v = m.get(k)
+            if isinstance(v, (int, float)) and math.isfinite(v):
+                ev[k] = round(max(-9999.0, min(9999.0, float(v))), 2)
+        ev["phase"] = str(m.get("phase", ""))[:40]
+        for d in list(hub.dashboards):
+            d.send(ev)
+    elif op == "mirror":    # /snatch: the real phone's screen state, for the laptop's mirror (relayed; last one kept in RAM)
+        st = m.get("state")
+        if isinstance(st, dict) and len(json.dumps(st)) <= 8000:
+            ev = {"type": "mirror", "state": st, "t": round(time.time(), 3)}
+            hub.mirror_last = ev
+            for d in list(hub.dashboards):
+                d.send(ev)
+    elif op == "mirror_tap":
+        x, y = m.get("x"), m.get("y")
+        if all(isinstance(v, (int, float)) and 0 <= v <= 1 for v in (x, y)):
+            for d in list(hub.dashboards):
+                d.send({"type": "mirror_tap", "x": x, "y": y})
+    elif op == "prevent":   # the phone reports a Lemon prevention step (row on every screen)
+        hub.prevent(str(m.get("step", "")), str(m.get("status", "")), str(m.get("note", "")))
+    elif op == "hold":      # Lemon (on the phone) puts the caller on hold / resumes
+        hub.set_hold(bool(m.get("on")), "Lemon")
+    elif op == "guardian_request":
+        amt = m.get("amount")
+        hub.guardian_request(int(m.get("level") or 7), m.get("reasons") if isinstance(m.get("reasons"), list) else [],
+                             str(m.get("why", "")), amt if isinstance(amt, (int, float)) else None)
+    elif op == "guardian_answer":   # demo fallback when no guardian screen is open
+        hub.guardian_answer(str(m.get("id", "")), str(m.get("verdict", "")), "demo (answered on the dashboard)")
+    elif op == "guardian_set":
+        hub.guardian_set(str(m.get("name", "")), str(m.get("relation", "")), str(m.get("phone", "")))
     elif op == "reset":
+        hub.mirror_last = None
         await hub.reset()
     elif op == "end":
         await hub.end_call("dashboard")
@@ -243,6 +295,30 @@ async def sme_cmd(m: dict):
     elif act == "reset":
         sme.reset()
         hub.logline("SME batch reset")
+
+
+@app.websocket("/ws/guardian")
+async def ws_guardian(ws: WebSocket):
+    """The guardian's phone: gets Lemon's level-7 requests (pattern labels only, never call words) and answers them."""
+    if not authed(ws):
+        await ws.close(4401)
+        return
+    await ws.accept()
+    c = Client(ws, "guardian")
+    hub.guardians.add(c)
+    c.send({"type": "guardian", "status": "hello", **hub.guardian_public()})
+    hub.guardian_push("presence")
+    try:
+        while True:
+            m = await ws.receive_json()
+            if m.get("op") == "answer":
+                hub.guardian_answer(str(m.get("id", "")), str(m.get("verdict", "")))
+    except (WebSocketDisconnect, RuntimeError, ValueError):
+        pass
+    finally:
+        hub.guardians.discard(c)
+        c.close()
+        hub.guardian_push("presence")
 
 
 @app.websocket("/ws/call/{role}")

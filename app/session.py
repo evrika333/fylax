@@ -114,6 +114,11 @@ class Hub:
         self.clock_override: int | None = None  # demo clock hour (Europe/Nicosia)
         self.s = CallState.blank()
         self.sme = Sme(self)
+        # guardian (Lemon level 7): someone the customer chose BEFORE anything happened; they approve or
+        # block from their own phone (/guardian). Requests carry pattern labels only, never call words.
+        self.guardian = {"name": CUSTOMER["trusted_contact"]["name"], "relation": "daughter", "phone": "+357 99 654321"}
+        self.guardian_req: dict | None = None
+        self.guardians: set[Client] = set()
 
     # ---- events ---------------------------------------------------------------------
     def rel(self) -> float:
@@ -160,7 +165,8 @@ class Hub:
                 "stt": {"ready": self.engine.ready, "label": self.engine.label(), "error": self.engine.error},
                 "llm": {"enabled": self.judge.enabled, "model": self.judge.model},
                 "device": self.s.device, "clock": self.clock_override,
-                "payments": [p.public() for p in self.s.payments.values()], "sme": self.sme.public()}
+                "payments": [p.public() for p in self.s.payments.values()], "sme": self.sme.public(),
+                "guardian": self.guardian_public()}
 
     def public_state(self) -> dict:
         s = self.s
@@ -188,6 +194,7 @@ class Hub:
             await self.end_call("re-armed")
         self.s = CallState.blank()
         self.history.clear()
+        self.guardian_clear()
         self.s.id = "call-" + uuid.uuid4().hex[:8]
         self.s.scenario, self.s.caller_id, self.s.lang = scenario, caller_id.strip() or "22128000", lang
         self.s.route = "boc_trunk" if scenario == "A" else "intl_gateway"
@@ -290,7 +297,7 @@ class Hub:
             return
         other = "customer" if role == "caller" else "caller"
         c = self.phones.get(other)
-        if c:
+        if c and not s.hold:   # on hold (Lemon level 5/6): the parties can't hear each other, Lemon still listens
             c.send(data)
         s.relay_bytes += len(data)
         st = s.streams.get(role)
@@ -707,13 +714,88 @@ class Hub:
         mocks.unfreeze_card(CUSTOMER["card_id"])
         self.s = CallState.blank()
         self.history.clear()
+        self.guardian_clear()
         self.registry.clear()
         self.clock_override = None
         self.logline("demo reset: blank state, card unfrozen")
-        snap = self.snapshot()
+        snap = {**self.snapshot(), "reset": True}   # tells the phone to drop Lemon's overlays + lock
         for d in list(self.dashboards):
             d.send(snap)
         self.phones_all({"type": "state", "state": self.phone_state()})
+
+    # ---- Lemon prevention ladder (L4 warning · L5 call on hold · L6 AI voice check · L7 guardian) ----
+    PREVENT_STEPS = ("badge", "warn", "hold", "voice", "guardian", "owner")
+    PREVENT_STATUS = ("on", "wait", "done", "skip")
+
+    def prevent(self, step: str, status: str, note: str = ""):
+        """The phone reports what Lemon did on it, so every screen's prevention row follows."""
+        if step not in self.PREVENT_STEPS or status not in self.PREVENT_STATUS:
+            return
+        self.emit({"type": "prevent", "step": step, "status": status, "note": note[:140]})
+        if status in ("on", "wait"):
+            self.timeline(f"Lemon {step}: {note or status}"[:160], "bad" if step in ("hold", "voice", "guardian", "owner") else "info")
+
+    def set_hold(self, on: bool, by: str = "Lemon"):
+        s = self.s
+        if s.state != "connected" or s.hold == on:
+            return
+        s.hold = on
+        self.timeline(("⏸ Lemon put the caller on hold (Lemon keeps listening)" if on else "▶ call resumed") + f" · by {by}", "bad" if on else "info")
+        self.logline(f"call {'on hold' if on else 'resumed'} ({by}): audio relay {'paused' if on else 'on'}, speech checks continue")
+        self.phone("caller", {"type": "hold", "on": on})
+        self.emit({"type": "hold", "on": on})
+
+    def guardian_public(self) -> dict:
+        return {"guardian": self.guardian, "req": self.guardian_req, "online": len(self.guardians),
+                "customer": CUSTOMER["name"]}
+
+    def guardian_push(self, status: str):
+        g = {"type": "guardian", "status": status, **self.guardian_public()}
+        self.emit(g)
+        for c in list(self.guardians):
+            c.send(g)
+
+    def guardian_set(self, name: str, relation: str, phone: str = ""):
+        name = " ".join(name.split())[:40]
+        if not name:
+            return
+        self.guardian = {"name": name, "relation": " ".join(relation.split())[:30] or "family",
+                         "phone": " ".join(phone.split())[:20] or self.guardian.get("phone", "")}
+        self.logline(f"guardian set: {self.guardian['name']} ({self.guardian['relation']})")
+        self.guardian_push("set")
+
+    def guardian_request(self, level: int, reasons: list, why: str = "", amount: float | None = None):
+        if self.guardian_req and self.guardian_req["status"] == "pending":
+            return
+        self.guardian_req = {"id": "g-" + uuid.uuid4().hex[:6], "t": round(time.time(), 1), "status": "pending",
+                             "level": max(1, min(7, int(level or 7))), "why": str(why)[:160],
+                             "reasons": [str(r)[:80] for r in (reasons or [])][:6],
+                             "amount": round(float(amount), 2) if isinstance(amount, (int, float)) else None}
+        self.timeline(f"Lemon asked the guardian ({self.guardian['name']}) to approve or block", "bad")
+        self.logline(f"guardian request → {self.guardian['name']}: {self.guardian_req['why'] or 'level 7'} "
+                     f"({len(self.guardians)} guardian screen(s) open)", "warn")
+        self.guardian_push("pending")
+
+    def guardian_answer(self, rid: str, verdict: str, by: str = "guardian"):
+        r = self.guardian_req
+        if not r or r["status"] != "pending" or (rid and rid != r["id"]) or verdict not in ("approve", "block", "call"):
+            return
+        if verdict == "call":   # stays open: the guardian talks to the customer first, then approves or blocks
+            r["calling"] = True
+            self.timeline(f"guardian {self.guardian['name']} is calling the customer", "info")
+            self.guardian_push("call")
+            return
+        r["status"], r["by"], r["answered"] = verdict, by, round(time.time(), 1)
+        if verdict == "block":
+            mocks.freeze_card(CUSTOMER["card_id"])
+        self.timeline(f"guardian {self.guardian['name']}: " + {"approve": "approved ✓", "block": "BLOCKED + card frozen"}[verdict], "ok")
+        self.guardian_push(verdict)
+
+    def guardian_clear(self):
+        if self.guardian_req:
+            self.guardian_req = None
+            for c in list(self.guardians):
+                c.send({"type": "guardian", "status": "clear", **self.guardian_public()})
 
     async def registry_check(self):
         """The customer asks the Lemon app "is BoC calling me right now?": the same registry lookup as on answer."""
@@ -832,6 +914,7 @@ class CallState:
     last_top: list = field(default_factory=list)
     payments: dict = field(default_factory=dict)
     relay_bytes: int = 0
+    hold: bool = False
     llm: Any = None
     judge_task: Any = None
 

@@ -34,10 +34,20 @@ function connect() {
     if (e.data instanceof ArrayBuffer) { if (audio) audio.player.port.postMessage(e.data, [e.data]); return; }
     const m = JSON.parse(e.data);
     ({ state: onState, banner: (x) => showBanner(x.banner), consent: onConsent, nudge: showNudge,
-       interstitial: showInter, payment: onPaymentUpdate })[m.type]?.(m);
+       interstitial: showInter, payment: onPaymentUpdate, hold: (x) => showHold(x.on) })[m.type]?.(m);
   };
 }
 const send = (o) => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
+// Lemon (on the customer's phone) put this call on hold: the customer can't hear the caller any more
+function showHold(on) {
+  let el = $('holdNote');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'holdNote'; el.className = 'notice hold-note';
+    el.innerHTML = '<span class="dot"></span><span><b>On hold.</b> Lemon on the customer\'s phone paused this call: they can\'t hear you right now.</span>';
+    ($('callerLive') || document.body).prepend(el);
+  }
+  el.hidden = !on;
+}
 $('takeover').onclick = () => { take = true; connect(); };
 
 // ---------------------------------------------------------------- audio
@@ -85,6 +95,7 @@ function setMute(btn) { muted = !muted; audio?.cap.port.postMessage({ mute: mute
 // ---------------------------------------------------------------- state
 function onState(m) {
   const prev = st.state; st = m.state;
+  if (st.state !== 'connected') showHold(false);
   $('demo').textContent = `${st.demo_label?.el || ''} · ${st.demo_label?.en || ''}`;
   if (role === 'caller') renderCaller(prev); else renderCustomer(prev);
   if (st.state === 'connected' && !timerT) {

@@ -2,7 +2,7 @@
 // as things happen, and "do this now". Fed by the same /ws/dashboard stream as the bank view.
 // Levels, patterns and actions are data in levels.js. No browser storage is used; caller quotes
 // live only in this page's memory and are dropped on the wipe event.
-const { LEVELS, PATTERNS, ACTIONS, SOURCES, SCENARIOS = [] } = window.LemonLevels;   // levels.js, a plain <script> stamped with ?v= by the server
+const { LEVELS, PATTERNS, ACTIONS, SOURCES, SCENARIOS = [], PREVENT = [], OWNER_LOCK = 40 } = window.LemonLevels;   // levels.js, a plain <script> stamped with ?v= by the server
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -27,8 +27,14 @@ const quotes = {};                // signal code -> latest caller quote (RAM onl
 const done = new Set();           // action keys the user already did
 const feed = [];
 let lastSaid = '', narr = null;   // narr = the scenario line shown on every screen
-function resetCall() {
+const prevent = {};               // prevention step -> { status: on|wait|done|skip, note, rel } (reported by the phone)
+let guardian = null, owner = 97, held = false;
+function resetCall(why) {
   if (!play) { narr = null; renderScnBar(); }   // a scenario that's starting keeps its line
+  for (const k in prevent) delete prevent[k];
+  held = false; owner = 97;
+  if (guardian) guardian = { ...guardian, req: null };
+  if (why) emit('lemon:reset', { why });   // the phone clears its Lemon overlays + lock
   riskCodes.clear(); simulated.clear(); fromScenario.clear(); scnT0 = 0; seen.clear(); done.clear(); feed.length = 0; payments = {}; registry = null; risk = null; maxTier = 'T0'; device = {};
   for (const k in quotes) delete quotes[k];
   lastSaid = ''; $('said').hidden = true; $('wipe').hidden = true; showAllActs = false;
@@ -78,8 +84,17 @@ function evaluate(replay, ev) {
   if (tierN(maxTier) >= 4) lv = 7;
   if (lv > level && !replay) addFeed({ rel: relNow(ev), lv, text: `level ${lv} · ${LV[lv].name}`, up: true });
   level = lv;
+  let own = 97;
+  for (const id of seen.keys()) own -= P[id].own || 0;
+  own = Math.max(3, Math.min(99, own));
+  if (own < OWNER_LOCK && owner >= OWNER_LOCK && !replay) addFeed({ rel: relNow(ev), lv: Math.max(5, level), text: `owner match ${own}%: not Andreas`, up: true });
+  owner = own;
   render(replay);
+  // the phone (same page) runs the prevention ladder from this
+  emit('lemon:level', { level, owner, replay: !!replay, seen: [...seen.keys()], callLive: liveSignals().has('call_live'),
+    realCall: callState.state === 'connected', scenario: !!(narr && !narr.done), amount: lastAmount() });
 }
+const lastAmount = () => { const ps = Object.values(payments); return ps.length ? ps.at(-1).amount : null; };
 
 // ------------------------------------------------------------------ render: level bar
 function renderLevel(replay) {
@@ -93,6 +108,27 @@ function renderLevel(replay) {
   $('ladder').innerHTML = LEVELS.map((l) => `<li style="--c:${l.color}" title="${l.n} · ${esc(l.name)} · ${esc(l.el)}" class="${l.n < level ? 'reached' : l.n === level ? 'current' : l.n === level + 1 ? 'next' : ''}">` +
     `${l.n}<span>${esc(l.name)}</span></li>`).join('');
   $('bankRisk').innerHTML = risk ? `<b>bank risk ${risk.score.toFixed(2)} · ${esc(risk.tier)}</b>${esc(TIERNAME[risk.tier] || '')}` : '';
+  const oc = owner >= 75 ? '#2f9e5c' : owner >= OWNER_LOCK ? '#e09b00' : '#b71c1c';
+  $('owner').style.setProperty('--oc', oc);
+  $('owner').innerHTML = `<span class="ow-k">owner match</span><b>${owner}%</b><i><u style="width:${owner}%"></u></i><span class="ow-v">${owner >= 75 ? 'it\'s Andreas' : owner >= OWNER_LOCK ? 'not sure' : 'NOT Andreas · locked'}</span>`;
+  $('owner').title = 'Is the person holding the phone Andreas? Typing rhythm, grip and tilt (gyro), how the apps are used, place and time.\nComputed on the phone; only this score leaves it. Below ' + OWNER_LOCK + '% Lemon locks money actions and asks the guardian.';
+  renderPrevent();
+}
+// ------------------------------------------------------------------ render: prevention row (what Lemon did)
+function renderPrevent() {
+  const g = guardian?.req;
+  $('prevent').innerHTML = PREVENT.map((x) => {
+    let st = prevent[x.id], note = st?.note || x.s;
+    if (x.id === 'badge') st = st || { status: 'on' };
+    if (x.id === 'guardian' && g) { st = { status: g.status === 'pending' ? 'wait' : 'done' }; note = g.status === 'pending' ? (g.calling ? `${guardian.guardian.name.split(' ')[0]} is calling him` : `waiting for ${guardian.guardian.name.split(' ')[0]}`) : `${guardian.guardian.name.split(' ')[0]}: ${{ approve: 'approved ✓', block: 'blocked + card frozen', call: 'is calling him' }[g.status] || g.status}`; }
+    if (x.id === 'hold' && held && (!st || st.status !== 'wait')) st = { status: 'wait' }, note = 'caller can\'t hear you';
+    const cur = level >= x.from && level <= x.to;
+    const cls = [st ? 's-' + st.status : '', cur ? 'cur' : '', level > x.to && !st && x.id !== 'badge' ? 'past' : ''].join(' ');
+    const lv = x.from === x.to ? `${x.from}` : `${x.from}-${x.to}`;
+    return `<li class="${cls}" style="--c:${LV[x.to].color}" title="level ${lv}: ${esc(x.s)}${st?.note ? '\n' + esc(st.note) : ''}">` +
+      `<span class="pv-i">${esc(x.icon)}</span><span class="pv-t"><b><span class="pv-l">${lv}</span>${esc(x.name)}</b><small>${esc(note)}</small></span>` +
+      `<span class="pv-s">${st?.status === 'wait' ? '● now' : st?.status === 'done' ? '✓' : st?.status === 'skip' ? 'skipped' : st?.status === 'on' && x.id !== 'badge' ? '✓' : ''}</span></li>`;
+  }).join('');
 }
 
 // ------------------------------------------------------------------ render: behaviour map (grows)
@@ -233,7 +269,7 @@ function renderMap() {
     el.classList.toggle('sim', simulated.has(p.id) && !fromScenario.has(p.id));
     el.classList.toggle('next', !st && p.level === level + 1);
     if (st?.fresh) { st.fresh = false; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 1300); }
-    el.title = `level ${p.level} · ${LV[p.level].name} · ${SOURCES[p.src]?.name || p.src}\n${p.label}: ${p.hint}` +
+    el.title = `level ${p.level} · ${LV[p.level].name} · ${SOURCES[p.src]?.name || p.src}\n${p.label}: ${p.hint}` + (p.ref ? `\nresearch: ${p.ref}` : '') +
       (st ? `\nseen at ${fmtRel(st.rel)}${st.live ? '' : ' · no longer active'}` : !p.signals ? '\n(placeholder: not wired to a live source yet)' : '') + (q ? `\ncaller: “${q}”` : '');
   }
   layoutMap();
@@ -254,7 +290,7 @@ function renderPop() {
       const right = st && !simulated.has(p.id) ? `<span class="tag on">${st.live ? '● now' : '✓ seen'}</span>`
         : live ? '<span class="tag">live signal</span>'
         : `<button type="button" class="pbtn xs" data-sim="${p.id}">${simulated.has(p.id) ? 'clear' : 'simulate'}</button>`;
-      return `<div class="pr${st ? ' on' : ''}"><span class="si">${icon(p)}</span><span><b>${esc(p.label)}</b><small>${esc(p.hint)}</small></span>${right}</div>`;
+      return `<div class="pr${st ? ' on' : ''}"><span class="si">${icon(p)}</span><span><b>${esc(p.label)}</b><small>${esc(p.hint)}${p.ref ? ` <em class="ref">${esc(p.ref)}</em>` : ''}</small></span>${right}</div>`;
     }).join('') +
     `<div class="srcs">${Object.values(SOURCES).map((s) => `${s.icon} ${esc(s.name)}`).join(' · ')}<br>"simulate" = demo of a pattern that isn't wired to a live source yet (shown, not scored).</div>`;
   pop.querySelector('[data-x]').onclick = () => { popLevel = 0; renderPop(); };
@@ -292,15 +328,23 @@ function startScenario(id) {
   play.timer = setTimeout(stepScenario, 900);   // give the reset snapshot time to arrive
   narrate({ scenario: sc.name, step: 0, of: sc.steps.length, note: sc.blurb, lv: 1 });
 }
-function stepScenario() {
+const phoneWaiting = () => Object.values(prevent).some((x) => x.status === 'wait') || guardian?.req?.status === 'pending';
+function scnWaitCheck() {
+  if (!play || play.paused) return;
+  if (phoneWaiting()) { if (!play.waiting) { play.waiting = true; clearTimeout(play.timer); renderScnBar(); } }
+  else if (play.waiting) { play.waiting = false; clearTimeout(play.timer); play.timer = setTimeout(stepScenario, 1400); renderScnBar(); }
+}
+function stepScenario(force) {
   if (!play) return;
   clearTimeout(play.timer);
+  if (!force && phoneWaiting()) { play.waiting = true; renderScnBar(); return; }   // resumes when the phone is done
   const { s: sc } = play;
   if (play.i >= sc.steps.length) { finishScenario(); return; }
   const [id, note] = sc.steps[play.i++];
   send({ op: 'pattern', id, on: true, note, scenario: sc.name, step: play.i, of: sc.steps.length });
   if (!play.paused) play.timer = setTimeout(stepScenario, STEP_MS);
 }
+
 function finishScenario() {
   const sc = play.s; play = null;
   narrate({ scenario: sc.name, step: sc.steps.length, of: sc.steps.length, note: `Finished at level ${level} · ${LV[level].name}. "Do this now" shows how Lemon would protect the customer.`, lv: level, done: true });
@@ -313,13 +357,13 @@ function renderScnBar() {
   const mine = !!play, pct = narr.of ? Math.round((narr.step / narr.of) * 100) : 0;
   bar.style.setProperty('--c', LV[narr.lv]?.color || 'var(--lc)');
   bar.innerHTML = `<span class="sb-k">${narr.done ? '✓' : '▶'} ${esc(narr.scenario)}</span><span class="sb-s">${narr.step ? `step ${narr.step}/${narr.of}` : 'starting'}</span>` +
-    `<span class="sb-n">${esc(narr.note || '')}</span>` +
+    `<span class="sb-n">${esc(narr.note || '')}${play?.waiting ? ' <em class="sb-w">· waiting for the phone (Lemon is asking the customer)</em>' : ''}</span>` +
     (mine ? `<span class="sb-c"><button type="button" class="pbtn xs" data-p>${play.paused ? '▶ play' : '❚❚ pause'}</button><button type="button" class="pbtn xs" data-n>next ▸</button><button type="button" class="pbtn xs" data-s>■ stop</button></span>`
       : `<span class="sb-c"><button type="button" class="pbtn xs" data-x title="hide">✕</button></span>`) +
     `<i class="sb-bar" style="width:${pct}%"></i>`;
   bar.hidden = false;
   bar.querySelector('[data-p]')?.addEventListener('click', () => { play.paused = !play.paused; clearTimeout(play.timer); if (!play.paused) play.timer = setTimeout(stepScenario, 400); renderScnBar(); });
-  bar.querySelector('[data-n]')?.addEventListener('click', () => stepScenario());
+  bar.querySelector('[data-n]')?.addEventListener('click', () => { play.waiting = false; stepScenario(true); });
   bar.querySelector('[data-s]')?.addEventListener('click', () => { stopScenario(); narr = null; renderScnBar(); });
   bar.querySelector('[data-x]')?.addEventListener('click', () => { narr = null; renderScnBar(); });
 }
@@ -451,6 +495,22 @@ function onDevice(d, replay) {
   emit('fylax:device', d);
   evaluate(replay, d);
 }
+function onPrevent(m, replay) {
+  const was = prevent[m.step]?.status;
+  prevent[m.step] = { status: m.status, note: m.note || '', rel: m.rel };
+  if (!replay && m.status !== was && m.note) addFeed({ rel: relNow(m), lv: { warn: 4, hold: 5, voice: 6, guardian: 7, owner: 5 }[m.step] || level, text: `Lemon: ${m.note}`, ok: m.status === 'done' });
+  renderPrevent(); renderFeed();
+  scnWaitCheck();
+}
+function onGuardian(m, replay) {
+  guardian = { guardian: m.guardian, req: m.req, online: m.online, customer: m.customer };
+  $('gdOnline').textContent = m.online ? `● ${m.online} open` : '○ not open';
+  $('gdOnline').className = m.online ? 'ok' : 'dim';
+  if (!replay && m.req && ['approve', 'block', 'call'].includes(m.status)) addFeed({ rel: relNow(m), lv: 7, text: `guardian ${m.guardian.name}: ${{ approve: 'approved', block: 'blocked + froze the card', call: 'is calling Andreas' }[m.status]}`, ok: true });
+  renderPrevent(); renderFeed();
+  emit('lemon:guardian', { ...m, replay: !!replay });
+  scnWaitCheck();
+}
 function onWipe(w) {
   for (const k in quotes) delete quotes[k];
   lastSaid = ''; showSaid(); renderMap();
@@ -472,8 +532,9 @@ function syncClock(h) { document.querySelectorAll('#clk .pbtn').forEach((b) => b
 
 // ------------------------------------------------------------------ snapshot + dispatch
 function onSnapshot(s) {
-  resetCall();
+  resetCall(s.reset || !(s.history || []).length ? 'fresh' : '');   // a reconnect mid-call keeps the phone's Lemon state
   callState = {}; device = s.device || {};
+  if (s.guardian) onGuardian({ type: 'guardian', status: 'snapshot', ...s.guardian }, true);
   for (const id in s.nodes || {}) onNode(s.nodes[id], true);
   for (const ev of s.history || []) dispatch(ev, true);
   if (s.risk) onRisk(s.risk, true);
@@ -492,15 +553,55 @@ function dispatch(ev, replay) {
     case 'transcript': return onTranscript(ev);
     case 'cue': return onCue(ev, replay);
     case 'pattern': return onPattern(ev, replay);
+    case 'prevent': return onPrevent(ev, replay);
+    case 'guardian': return onGuardian(ev, replay);
+    case 'hold': held = !!ev.on; renderPrevent(); return emit('lemon:hold', { on: held });
     case 'state':
-      if (!replay && ev.state.state === 'armed' && callState.state !== 'armed') resetCall();
+      if (!replay && ev.state.state === 'armed' && callState.state !== 'armed') resetCall('arm');
+      if (ev.state.state !== 'connected') held = false;
       return onState(ev.state, replay);
     case 'wipe': return replay ? null : onWipe(ev);
     case 'payment': return onPayment(ev.payment, replay);
     case 'device': return onDevice(ev.device, replay);
     case 'clock': return syncClock(ev.hour);
     case 'boc': return bocStatus(ev);
+    case 'motion': return onMotion(ev);
   }
+}
+
+// ------------------------------------------------------------------ live sensors from a real phone on /snatch
+const motion = { pts: [], last: 0, el: null, timer: 0 };
+function onMotion(m) {
+  if (!motion.el) {
+    motion.el = document.createElement('div');
+    motion.el.id = 'motion'; motion.el.className = 'motion';
+    motion.el.innerHTML = '<div class="mo-h"><b>◎ real phone sensors</b><span class="mo-ph"></span></div><canvas width="900" height="110"></canvas>' +
+      '<div class="mo-v"><span class="mo-a">movement <b></b> m/s²</span><span class="mo-r">spin <b></b> °/s</span><span class="mo-t">tilt <b></b></span><span class="mo-s">steps <b></b>/s</span></div>';
+    $('map').before(motion.el);   // a strip above the map: the map shrinks instead of being covered
+  }
+  motion.el.hidden = false; motion.last = Date.now();
+  motion.pts.push({ a: m.a || 0, r: m.r || 0 });
+  if (motion.pts.length > 120) motion.pts.shift();   // ~10 s at 12/s
+  const q = (c) => motion.el.querySelector(c);
+  q('.mo-ph').textContent = { learn: 'learning the owner\'s grip', armed: 'on the table · waiting for a grab', snatched: 'SNATCHED', 'thief in the bank app': 'thief in the bank app' }[m.phase] || m.phase || '';
+  q('.mo-ph').classList.toggle('bad', m.phase === 'snatched' || m.phase === 'thief in the bank app');
+  q('.mo-a b').textContent = (m.a || 0).toFixed(1);
+  q('.mo-r b').textContent = Math.round(m.r || 0);
+  q('.mo-t b').textContent = m.b != null ? `${Math.round(m.b)}° / ${Math.round(m.g || 0)}°` : '–';
+  q('.mo-s b').textContent = (m.steps || 0).toFixed(1);
+  const cv = q('canvas'), c = cv.getContext('2d'), W = cv.width, H = cv.height;
+  c.clearRect(0, 0, W, H);
+  c.strokeStyle = 'rgba(0,0,0,.08)'; c.lineWidth = 1;
+  for (const y of [0.25, 0.5, 0.75]) { c.beginPath(); c.moveTo(0, H * y); c.lineTo(W, H * y); c.stroke(); }
+  const line = (key, max, color) => {
+    c.beginPath(); c.strokeStyle = color; c.lineWidth = 3; c.lineJoin = 'round';
+    motion.pts.forEach((p, i) => { const x = (i / 119) * W, y = H - 4 - Math.min(1, p[key] / max) * (H - 8); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+    c.stroke();
+  };
+  line('r', 600, '#e09b00');
+  line('a', 25, '#de4b2b');
+  clearTimeout(motion.timer);
+  motion.timer = setTimeout(() => { if (Date.now() - motion.last > 9000 && motion.el) motion.el.hidden = true; }, 10000);
 }
 
 // ------------------------------------------------------------------ socket + controls
@@ -525,6 +626,8 @@ document.querySelectorAll('#dev input').forEach((i) => i.onchange = () => send({
 document.querySelectorAll('#clk .pbtn').forEach((b) => b.onclick = () => send({ op: 'clock', hour: b.dataset.h === '' ? null : Number(b.dataset.h) }));
 $('bocStat').addEventListener('click', (e) => { if (e.target.tagName !== 'A') send({ op: 'boc_probe' }); });
 $('callUrl').textContent = location.host + '/call';
+$('gdUrl').textContent = location.host + '/guardian';
+if ($('snUrl')) $('snUrl').textContent = location.host + '/snatch';
 $('copyUrl').onclick = async () => {
   try { await navigator.clipboard.writeText(location.origin + '/call'); $('copyUrl').textContent = 'copied ✓'; }
   catch { $('copyUrl').textContent = 'select + copy'; }

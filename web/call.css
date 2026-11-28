@@ -93,3 +93,5 @@ svg.lemon-i { width: 1.25em; height: 1.25em; vertical-align: -.27em; border-radi
 .ov-box { max-width: 520px; width: 100%; border: 2px solid var(--bad); background: rgba(10, 2, 2, .95); padding: 16px; box-shadow: 0 0 40px rgba(255, 95, 95, .3); animation: paneIn .35s; }
 .ov-title .b-el { font-size: 1.35em; color: var(--bad); font-weight: bold; }
 .ov-nudge { margin: 10px 0; color: #ffe7a8; }
+.hold-note { border-color: rgba(255, 201, 77, .6); background: rgba(255, 201, 77, .1); margin: 0 0 12px; text-align: left; }
+.hold-note .dot { background: #ffc94d; box-shadow: 0 0 10px #ffc94d; }

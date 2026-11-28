@@ -13,8 +13,9 @@ import os
 
 log = logging.getLogger("fylax.judge")
 
-SYSTEM = """You check live phone-call transcripts for bank-impersonation and authorised-push-payment scam scripts in Cyprus (Greek, English, Russian; transcripts come from speech recognition and contain errors).
-Judge ONLY what the caller is asking the customer to do or reveal: one-time codes, PINs or passwords; moving money to a "safe" or "protected" account; installing AnyDesk/TeamViewer or sharing the screen; secrecy; artificial urgency; police, PayPal, courier, fine or "suspicious transaction" pretexts; claiming to be the bank.
+SYSTEM = """You are one signal inside Lemon. Lemon's goal is to end the endless race between scammers and security teams: instead of chasing specific scam tricks, it acts on the behaviour anomaly that every scam causes. So judge the behaviour the caller pushes for, even when the story or pretext is one you have never seen.
+You check live phone-call transcripts for bank-impersonation and authorised-push-payment scam scripts in Cyprus (Greek, English, Russian; transcripts come from speech recognition and contain errors).
+Judge ONLY what the caller is asking the customer to do or reveal: one-time codes, PINs or passwords; moving money to a "safe" or "protected" account; installing AnyDesk/TeamViewer or sharing the screen; secrecy; artificial urgency; police, PayPal, courier, fine or "suspicious transaction" pretexts; claiming to be the bank; or any other request that pulls the customer away from how a normal bank call goes (stay on the line, act now, move money or give access to someone new).
 Do NOT judge emotion, stress, tone, voice, accent, or who the speaker is. Do not guess identities.
 A real bank agent never asks for codes, PINs, remote access or transfers to a safe account; reminding the customer of that is benign.
 Write explanation_el in simple Greek and explanation_en in simple English (one sentence each, plain language for the customer)."""
