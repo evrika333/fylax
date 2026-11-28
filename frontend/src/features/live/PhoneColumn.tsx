@@ -50,7 +50,7 @@ export function PhoneColumn() {
           ) : <PhoneScreen phone={phone} ladder={ladder} />}
         </PhoneFrame>
       </FitPhone>
-      <p id="phCap" className="ph-cap text-sm text-muted">
+      <p id="phCap" className="sr-only">
         {mirror ? <>mirroring the real phone on <b className="text-ink">{location.host}/snatch</b></> : <>
           the customer's phone · <b className="text-ink">{phone.customer.name || 'Andreas Michael'}</b> · {phone.online ? <span className="font-semibold text-ok">● online</span> : <span className="text-danger">○ offline</span>} · click anything
         </>}
