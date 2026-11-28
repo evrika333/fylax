@@ -70,7 +70,6 @@ check('using the apps did not count as anything suspicious', !(await lap.evaluat
 // ---- false alarms: walking with the phone swinging in the hand, a bump on the table
 await feed(6000, (t) => { const ph = (t % 560) / 560; return ph < 0.25 ? { a: 17, r: 380, b: 20, g: 30 } : { a: 2.5, r: 140, b: 60, g: 10 }; });   // arm swing at walking pace
 check('walking with the phone swinging in the hand: NO snatch', !(await snatchLit()));
-check('laptop motion strip says the swings are ignored', await until(lap, () => /ignored/.test(document.getElementById('motion')?.textContent || '')));
 await feed(1500, () => ({ a: 0.1, r: 2, b: 0, g: 0 }));    // put down, still
 await feed(1200, (t) => (t < 120 ? { a: 20, r: 300, b: 0, g: 0 } : { a: 0.1, r: 2, b: 0, g: 0 }));   // a bump on the table, then still
 check('a bump on the table (no movement after): NO snatch', !(await snatchLit()));

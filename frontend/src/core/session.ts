@@ -146,6 +146,8 @@ export class SessionModel extends Emitter<SessionEvents> {
     let lv = 1;
     for (const l of LEVELS) if (l.n > 1 && (evidence[l.n] || 0) >= LEVEL_THRESHOLD[l.n] - 1e-9) lv = Math.max(lv, l.n);
     if (tierN(this.maxTier) >= 3) lv = Math.max(lv, 6);
+    const ownerNow = Math.max(3, Math.min(99, 97 - [...this.seen.keys()].reduce((s, id) => s + (PATTERN[id].own || 0), 0)));
+    if (ownerNow < OWNER_LOCK) lv = Math.max(lv, 5);   // not the owner holding the phone: access grab at least
     if (tierN(this.maxTier) >= 4) lv = 7;
     if (lv > this.level && !replay) this.addFeed({ rel: this.relNow(ev), lv, text: `level ${lv} · ${LEVEL[lv].name}`, up: true });
     this.level = lv;

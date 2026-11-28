@@ -16,7 +16,7 @@ import type {
 import { LiveSocket } from '../socket';
 import type { Overlay } from './overlay';
 
-export type AppId = 'home' | 'phone' | 'call' | 'bank' | 'lemon' | 'messages';
+export type AppId = 'home' | 'phone' | 'call' | 'bank' | 'lemon' | 'messages' | 'news';
 export type BankView = 'home' | 'pay' | 'card';
 export type Tone = '' | 'ok' | 'warn' | 'bad';
 
@@ -103,6 +103,17 @@ export class PhoneModel extends Emitter<PhoneEvents> {
   registryAnswer: { pending: true } | { pending: false; yes: boolean; text: Bilingual; agent?: string } | null = null;
   callbackRequested = false;
 
+  // ---- the investment-article story (News app)
+  private newsLeftAt = 0;
+  private lureSent = new Set<string>();
+  private lurePattern(id: string, note: string): void {
+    if (this.lureSent.has(id)) return;
+    this.lureSent.add(id);
+    this.dash({ op: 'pattern', id, on: true, note, scenario: 'Investment article · demo phone', step: this.lureSent.size, of: 2 });
+  }
+  /** a reset clears the story */
+  resetStory(): void { this.lureSent.clear(); this.newsLeftAt = 0; }
+
   // ---- bank app
   bankView: BankView = 'home';
   pay: PayScreen = { kind: 'list' };
@@ -171,6 +182,8 @@ export class PhoneModel extends Emitter<PhoneEvents> {
   // ------------------------------------------------------------------ navigation
   open(a: AppId): void {
     if (a === 'call' && !this.inCall()) a = 'home';
+    if (this.app === 'news' && a !== 'news') this.newsLeftAt = Date.now();
+    if (a === 'news') this.lurePattern('investment_lure', 'He opens an investment article: "send €200, get €350 back in 10 days". For any normal security check, nothing is wrong yet.');
     this.app = a;
     if (a === 'bank') { this.touchedApp(); void this.loadAccount(); }
     if (a === 'messages') this.threadOpen = null;
@@ -432,6 +445,8 @@ export class PhoneModel extends Emitter<PhoneEvents> {
 
   openForm(p: Payee | null): void {
     this.touchedApp();
+    const since = this.newsLeftAt ? Date.now() - this.newsLeftAt : Infinity;
+    if (!p && since < 120_000) this.lurePattern('lure_to_payment', `${Math.max(1, Math.round(since / 1000))} s after reading the investment article he starts a payment to a new payee. The amount is small; the behaviour is not.`);
     this.pay = { kind: 'form', error: '', focus: p ? 'amount' : 'name', prefill: p ? { name: p.name, iban: p.iban, amount: '', details: p.label.split(' /')[0] } : {} };
     this.changed();
   }

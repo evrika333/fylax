@@ -75,6 +75,7 @@ export class PreventionLadder {
     this.fired.clear(); this.held = false; this.ownerLock = false;
     for (const k of Object.keys(this.status) as PreventStepId[]) delete this.status[k];
     Object.assign(this.phone, { level: 1, owner: 97, locked: false, overlay: null, notes: [] });
+    this.phone.resetStory();
     this.phone.changed();
   }
 

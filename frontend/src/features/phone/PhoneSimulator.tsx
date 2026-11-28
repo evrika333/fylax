@@ -21,6 +21,7 @@ import { CallScreen, useCallTimer } from './screens/CallScreen';
 import { HomeScreen, useClock } from './screens/HomeScreen';
 import { LemonApp } from './screens/LemonApp';
 import { MessagesScreen } from './screens/MessagesScreen';
+import { NewsScreen } from './screens/NewsScreen';
 import { RecentsScreen } from './screens/RecentsScreen';
 
 const NOTE_ICON = {
@@ -39,7 +40,7 @@ export function PhoneScreen({ phone, ladder }: { phone: PhoneModel; ladder: Prev
   const [flash, setFlash] = useState<{ kind: Exclude<Tone, ''>; n: number } | null>(null);
   useEffect(() => phone.on('ping', (kind) => setFlash((f) => ({ kind, n: (f?.n || 0) + 1 }))), [phone]);
   const L = LEVEL[phone.level];
-  const lightApps = ['bank', 'lemon', 'messages', 'phone'].includes(phone.app) && !phone.overlay && !phone.interstitial && phone.call.state !== 'ringing';
+  const lightApps = ['bank', 'lemon', 'messages', 'phone', 'news'].includes(phone.app) && !phone.overlay && !phone.interstitial && phone.call.state !== 'ringing';
   const tone = lightApps ? 'dark' : 'light';
 
   return (
@@ -50,6 +51,7 @@ export function PhoneScreen({ phone, ladder }: { phone: PhoneModel; ladder: Prev
       <BankScreen phone={phone} />
       <LemonApp phone={phone} ladder={ladder} />
       <MessagesScreen phone={phone} />
+      <NewsScreen phone={phone} />
 
       <StatusBar
         tone={tone}

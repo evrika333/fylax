@@ -6,7 +6,6 @@ import { LEVEL, PATTERN, type SessionModel } from '@/core/session';
 import { useModel } from '@/stores/useModel';
 import { Card, CardHeader } from '@/ui/Card';
 import { CallerSaid } from './CallerSaid';
-import { MotionStrip } from './MotionStrip';
 import { ScenarioBar } from './ScenarioBar';
 
 const LV_HEX = ['#f5d000', '#f2b705', '#ee9f0a', '#e8820f', '#ec6a1f', '#e04a2a', '#c62828'];
@@ -115,8 +114,8 @@ export function LemonView({ session, player }: { session: SessionModel; player: 
   return (
     <Card id="lemonView" className="flex min-h-0 flex-col">
       <CardHeader title="Lemon view" />
-      <ScenarioBar session={session} player={player} />
-      <MotionStrip session={session} />
+      {/* the scenario player's line stays in the page (its controls work), not shown */}
+      <div hidden><ScenarioBar session={session} player={player} /></div>
       <div ref={box} className="relative mx-4 min-h-[180px] flex-1 overflow-hidden rounded-2xl bg-surface-2">
         <canvas ref={cv} className="absolute inset-0 h-full w-full" aria-label={`level line: level ${session.level}, ${L.name}`} />
       </div>

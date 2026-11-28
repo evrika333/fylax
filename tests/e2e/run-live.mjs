@@ -251,10 +251,10 @@ try {
   check('scenario picker lists the scenarios', await until(lap, () => document.querySelectorAll('#scnPop .scn-item').length >= 6));
   await lap.click('#scnPop [data-scn="sim_swap"]');
   check('scenario bar shows the first step on its own', await until(lap, () => /step 1\/9/.test(document.getElementById('scnBar').textContent) && !!document.querySelector('[data-p="sms_link"'], 6000));
-  for (let i = 0; i < 8; i++) { await lap.click('#scnBar [data-n]'); await sleep(250); }
+  for (let i = 0; i < 8; i++) { await lap.evaluate(() => document.querySelector('#scnBar [data-n]')?.click()); await sleep(250); }
   check('stepping through "SIM swap" ends at level 7', await until(lap, () => document.getElementById('lvNum').textContent === '7' && !!document.querySelector('[data-p="mule_velocity"']));
   await sleep(800); await shot('9c-scenario');
-  await lap.click('#scnBar [data-n]');
+  await lap.evaluate(() => document.querySelector('#scnBar [data-n]')?.click());
   check('scenario finishes with a summary line', await until(lap, () => document.getElementById('scnBar').textContent.includes('Finished at level 7')));
   await lap.click('#reset');
   check('reset after a scenario: level 1 and the bar is gone', await until(lap, () => document.getElementById('lvNum').textContent === '1' && document.getElementById('scnBar').hidden));

@@ -44,6 +44,7 @@ export function HomeScreen({ phone }: { phone: PhoneModel }) {
         <AppIcon kind="messages" label="Messages" dataOpen="messages" badgeId="msgBadge" badge={unread || null} onClick={() => phone.open('messages')} />
         <AppIcon kind="bank" label="BoC" dataOpen="bank" onClick={() => phone.open('bank')} />
         <AppIcon kind="lemon" label="Lemon" dataOpen="lemon" badgeId="fyBadge" badge={phone.unseenAlerts ? (phone.unseenAlerts > 9 ? '9+' : phone.unseenAlerts) : null} onClick={() => phone.open('lemon')} />
+        <AppIcon kind="news" label="News" dataOpen="news" onClick={() => phone.open('news')} />
         {phone.device.remote_app && <AppIcon kind="remote" label="RemoteDesk" id="icRemote" onClick={() => phone.openSheet('remote')} />}
       </div>
     </AppScreen>
