@@ -45,14 +45,29 @@ Since 2026-11-28, the split view and the call pages route the far-end voice thro
 **The right side (since 2026-11-28): Lemon's 7 behavioural levels**, compact and incremental: it starts almost empty and grows as the scam progresses.
 - **Level bar** (one row): the current level (1 Calm · 2 Contact · 3 Impersonation · 4 Pressure · 5 Access grab · 6 Money move · 7 Loss), one line on what it means, and a 7-step bar. The next level is outlined.
 - **Behaviour map**: "you" in the middle and the 7 levels around it. Only what matters is drawn: patterns seen in this call (max 4 per level, then a "+N more" chip) and the next level's 3 most likely patterns, dashed. New patterns pop in, with the caller's words when they came from speech, and get a ✓ when they stop. Each pattern has a source icon (☎ call · ✉ messages · ▣ app use · ◎ phone sensors · ⌨ typing · ↪ login · ⚙ account · € payment). **Click a level** to see all its patterns, live or placeholder.
-- **134 patterns** in `web/levels.js` (11-32 per level). Since 2026-11-28 most come from the risk-signal research (`fylax-risk-signals.md` / `signals.csv`: 59 signals in 5 families, BEH- behaviour, DEV- device, CALL- telco, TXN- transaction, CTX- context); each such pattern carries a `ref` (e.g. `DEV-05`), shown as a tag in the level list and in the tooltip. Signals the research marks NEVER USE (phone price tier, inferred emotion, cognitive decline, personality traits) were left out on purpose. About 20 have a live source (speech cues, registry, caller ID, device toggles, payment checks). The rest are **placeholders** (e.g. phone held at the ear while paying via gyro + proximity, slow/hesitant typing, IBAN pasted or dictated, SIM swap, accessibility access, new-device login, limit raised, savings broken, crypto payee, split payments). The level list has a **simulate** button for them (dashboard op `pattern` → event `pattern`, display only, not scored, cleared when a new call is armed). Device and typing patterns are meant to be computed on the phone; only the yes/no code would leave it.
+- **135 patterns** in `frontend/src/data/levels.ts` (11-33 per level), each with a log-odds **weight** (from the bank model, the research strength, or a level default) shown in the level list. Since 2026-11-28 most come from the risk-signal research (`fylax-risk-signals.md` / `signals.csv`: 59 signals in 5 families, BEH- behaviour, DEV- device, CALL- telco, TXN- transaction, CTX- context); each such pattern carries a `ref` (e.g. `DEV-05`), shown as a tag in the level list and in the tooltip. Signals the research marks NEVER USE (phone price tier, inferred emotion, cognitive decline, personality traits) were left out on purpose. About 20 have a live source (speech cues, registry, caller ID, device toggles, payment checks). The rest are triggered by scenarios, by the real phone on `/snatch`, or by hand (e.g. phone held at the ear while paying via gyro + proximity, slow/hesitant typing, IBAN pasted or dictated, SIM swap, accessibility access, new-device login, limit raised, savings broken, crypto payee, split payments). The level list has a **simulate** button for them (dashboard op `pattern` → event `pattern`, cleared when a new call is armed). Device and typing patterns are meant to be computed on the phone; only the yes/no code would leave it.
 - **Do this now**: the top 2 steps for the level (more behind "▾ N more steps") and one line on the next level. Steps with a button do it on the demo phone (hang up, ask Lemon, call-back, freeze card, uninstall the remote app, stop sharing, delete the SMS).
 - **What happened**: a short log of patterns and level changes for this call.
-- **▶ scenarios** (bottom bar): plays a scam type step by step on the map (not scored by the bank's model). **Since 2026-11-28 evening it also drives the phone's prevention ladder** (below), and it pauses while the phone waits for the customer or the guardian. It resets first, then lights one pattern every 2.6 s through the server (op `pattern` with `note`/`scenario`/`step`/`of`), so every open screen shows the same narration bar (pause, next, stop on the screen that plays it). 10 scenarios in `web/levels.js` (`SCENARIOS`): banking trojan (fake app: sideload → accessibility → overlay → remote taps → instant payment), money-mule recruitment, fake bank call → "safe account" (16 steps), remote-access "tech support", SIM swap takeover, investment/crypto, "police" + courier card collection, late-night "family emergency", **stolen, unlocked phone**, and a real bank call that stays at level 1. A scenario's call steps count as an ongoing call (so "hang up" is offered).
+- **▶ scenarios** (bottom bar): plays a scam type step by step on the map (not scored by the bank's model). **Since 2026-11-28 evening it also drives the phone's prevention ladder** (below), and it pauses while the phone waits for the customer or the guardian. It resets first, then lights one pattern every 2.6 s through the server (op `pattern` with `note`/`scenario`/`step`/`of`), so every open screen shows the same narration bar (pause, next, stop on the screen that plays it). 10 scenarios in `frontend/src/data/levels.ts` (`SCENARIOS`): banking trojan (fake app: sideload → accessibility → overlay → remote taps → instant payment), money-mule recruitment, fake bank call → "safe account" (16 steps), remote-access "tech support", SIM swap takeover, investment/crypto, "police" + courier card collection, late-night "family emergency", **stolen, unlocked phone**, and a real bank call that stays at level 1. A scenario's call steps count as an ongoing call (so "hang up" is offered).
 - **↺ reset** (bottom bar): dashboard op `reset` → ends any call, blank session (level 1, no payments, no simulated patterns, real clock), unfreezes the demo card and sends a fresh snapshot to every screen. Asks first if a call is running.
 - **Demo controls** (bottom bar): call link, scenario A/B, arm, end; "demo controls ▴" opens caller ID, language, phone signals, demo clock, held payments (release/cancel), system status.
 
-Your level = the highest level with a pattern seen in this call, raised to at least 6 when the bank holds a payment (T3) and to 7 when it blocks one (T4). A verified bank call clears "unexpected call", and opening the bank app during a verified call doesn't count. **Levels, patterns and actions are plain data in `web/levels.js`**: edit that file to plug in new behavioural research; the page (`web/lemon.js`, `web/lemon.css`) draws everything from it. The bank's detailed view (the 16 checks, score chart, transcript, API log, SME mode) is `/dashboard` ("bank view ↗" in the top bar).
+Your level = the highest level with a pattern seen in this call, raised to at least 6 when the bank holds a payment (T3) and to 7 when it blocks one (T4). A verified bank call clears "unexpected call", and opening the bank app during a verified call doesn't count. **Levels, patterns and actions are plain data in `frontend/src/data/levels.ts`**: edit that file to plug in new behavioural research; the React app draws everything from it. The bank's detailed view (the 16 checks, score chart, transcript, API log, SME mode) is `/dashboard` ("bank view ↗" in the top bar).
+
+### The interface (React rewrite, 2026-11-28)
+
+- **The page darkens as the threat rises.** Calm is a bright, light UI; Loss is deep dark. The colour tokens are registered CSS
+  properties, so the browser interpolates them smoothly; text flips from dark to light between levels 4 and 5, where the
+  background is still mid-tone, so contrast stays readable in every state.
+- **Ambient threat glow**: an edge vignette in the level colour whose strength and pulse rate rise with the level (none at Calm,
+  a fast red pulse at Loss), on the page and inside the phone frame. Off with `prefers-reduced-motion`.
+- **Readable from the back of the room**: the level number and name, what Lemon is doing right now, and the owner match.
+- **Realistic iPhone frame** (Dynamic Island, iOS status bar, home indicator) with a subtle cursor-follow tilt; it holds still
+  while you use it, and recoils when the real phone on `/snatch` is snatched.
+- **Behaviour map**: nodes spring out of their level as patterns fire, edges grow with them, and the map shows fewer
+  patterns per level on small screens (the rest go into a "+N more" chip). Optional **3D view** (three.js, lazy-loaded).
+- **Scenario picker as cards** (target level, steps, play), staggered "do this now" steps, a spring-animated level change.
+- **One component draws the snatch phone** everywhere: on the iPhone itself, mirrored in the laptop's phone frame, and in the bank view.
 
 ### The core idea: behaviour, not scam lists
 
@@ -69,8 +84,8 @@ Scam scripts change every month: new stories, new apps, AI voices. Lemon doesn't
 | 7 Loss | **Guardian request**: money actions locked (the bank app refuses payments), the guardian's phone (`/guardian`) rings with what Lemon noticed (pattern labels + amount, never call words): **approve** (unlocks) · **block** (freezes the card) · **I'll call him first** (stays locked, then approve/block) | if no guardian screen is open, the phone overlay offers "demo: approve / block as guardian" |
 | owner < 40% | "This doesn't look like Andreas": money locked even though the phone and the bank app are unlocked, voice check **skipped** (no point asking the thief), straight to the guardian | owner match = 97 minus the `own` weight of each pattern seen (snatch, unfamiliar place, grip, app use, typing rhythm, remote control) |
 
-- Data in `web/levels.js`: `PREVENT` (the row), `VOICE` (the script), `OWNER_LOCK`, `own` per pattern, new patterns *Phone snatched, Unfamiliar place, Held differently, Unfamiliar app use, Typing rhythm not yours*.
-- Code: `web/phone.js` (section "Lemon prevention ladder") acts on the `lemon:level` events from `web/lemon.js` and reports each step (op `prevent` → event `prevent`). Only the screen that holds the customer phone acts. The right side shows a **"Lemon steps in" row** under the level bar (● now / ✓ / skipped, with what happened) and the **owner match** meter. The Lemon app has "how Lemon protects you", "is it you? owner match" and **your guardian** (set up beforehand, **change** → op `guardian_set`).
+- Data in `frontend/src/data/levels.ts`: `PREVENT` (the row), `VOICE` (the script), `OWNER_LOCK`, `own` per pattern, new patterns *Phone snatched, Unfamiliar place, Held differently, Unfamiliar app use, Typing rhythm not yours*.
+- Code: `frontend/src/core/phone/guard.ts` (the prevention ladder) acts on the level updates from `frontend/src/core/session.ts` and reports each step (op `prevent` → event `prevent`). Only the screen that holds the customer phone acts. The right side shows a **"Lemon steps in" row** under the level bar (● now / ✓ / skipped, with what happened) and the **owner match** meter. The Lemon app has "how Lemon protects you", "is it you? owner match" and **your guardian** (set up beforehand, **change** → op `guardian_set`).
 - Server (`app/session.py`): `Hub.set_hold`, `prevent`, `guardian_request/answer/set/clear`; `/ws/guardian`; reset and arm clear the request.
 - Live Call B: a T3 hold already counts as level 7 ("payment stopped"), so the guardian is asked there and payments lock. Approve on the guardian phone to go on to the T4 mule transfer, or block to end the story there.
 
@@ -225,11 +240,33 @@ On the synthetic Greek TTS voice, Whisper hallucinated badly (WER 109%, one clip
 app/        main.py (FastAPI routes + WebSockets) · session.py (call, relay, pipeline, payments, wipe)
             stt.py (VAD, ring buffers, Parakeet/Whisper) · cues.py · fusion.py · judge.py · boc.py · mocks.py · ledger.py · texts.py
             sme.py (SME supplier batch: master data, line scoring, verification, B2B submit)
-web/        live.html/css + lemon.js/css + levels.js (split view: 7 levels, behaviour map) + phone.js (simulated customer phone) · aec.js (loopback echo cancelling)
-            dashboard.html/js/css (canvas nerve network + HUD) · call.html/js/css · audio-worklet.js · style.css
+frontend/   the web app (React 19 + TypeScript + Vite + Tailwind 4): the live demo (/) and the real-phone demo (/snatch)
+  src/data/       levels.ts: the 7 levels, 135 behaviour patterns (with weights), actions, prevention ladder, voice script, 10 scenarios
+  src/core/       no React here: protocol.ts (the server protocol, typed) · socket.ts · session.ts (signals → patterns → level, owner match)
+                  scenarioPlayer.ts · phone/ (phoneModel.ts: the simulated customer phone · guard.ts: the prevention ladder)
+                  snatch/ (detector.ts: gyro/accelerometer snatch detection · snatchModel.ts: the real phone) · audio/ · voice.ts
+  src/ui/         the design system: PhoneFrame, ThreatLevelBar, AmbientThreatGlow, InterventionBanner, StepCard, ScenarioCard,
+                  Badge, Button, Card, Transcript, Logo + an iOS kit (status bar, app icons, notifications)
+  src/features/   live/ (dashboard: level hero, behaviour map 2D + lazy 3D, steps, feed, controls) · phone/ (simulator screens) · snatch/
+  src/styles/     app.css: design tokens; the page darkens and glows as the threat level rises
+web/        pages not yet moved to the React app: dashboard.html/js/css (bank view) · call.html/js/css (caller) · guardian.*
+            audio-worklet.js · aec.js · mirror.js (live mirror of /snatch inside the bank view) · style.css
 config.toml all weights, tiers, hard rules, STT and LLM settings
 bench/      STT benchmarks, demo scripts, Piper voices + clips (clips/voices gitignored)
-tests/      unit tests · e2e/ (Playwright headless calls, no-trace check, local Chrome libs in .chromelibs/)
+tests/      unit tests · e2e/ (Playwright headless: run-live, run-prevent, run-snatch, chk-patterns, run-call, run-sme)
 data/       ledger.json · audit.jsonl · salt · access_key   (no audio, no transcripts)
 .env        BOC_CLIENT_ID / BOC_CLIENT_SECRET / BOC_MODE / FYLAX_OPEN / optional ANTHROPIC_API_KEY (mode 600, never commit)
 ```
+
+### Building the web app
+
+```
+cd frontend && npm ci && npm run build     # type-checks, then builds frontend/dist (served by FastAPI at / and /snatch)
+npm run dev                                # Vite dev server with hot reload, proxied to the backend on :3300
+```
+
+Why each dependency: **React + TypeScript** for typed, componentised UI; **Vite** for hashed asset names (a CDN can never mix an
+old and a new file); **Tailwind 4** so every colour, size and motion value comes from one token file; **Motion** for spring
+animations (level changes, map nodes, steps, lockdown) that respect reduced-motion; **lucide-react** for consistent icons;
+**Inter** (self-hosted) with tabular numbers; **three + @react-three/fiber/drei** for the optional 3D behaviour map, loaded
+only when it is switched on.

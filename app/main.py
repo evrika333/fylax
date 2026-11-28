@@ -34,7 +34,8 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(messag
 for noisy in ("httpx", "httpx2", "faster_whisper", "huggingface_hub", "onnx_asr"):
     logging.getLogger(noisy).setLevel(logging.WARNING)
 log = logging.getLogger("fylax")
-WEB = ROOT / "web"
+WEB = ROOT / "web"                 # pages not yet moved to the React app (bank view, caller, guardian)
+APP = ROOT / "frontend" / "dist"   # the React app (npm run build in frontend/): / and /snatch
 PUBLIC = os.environ.get("FYLAX_PUBLIC_URL", "http://127.0.0.1:3300")
 
 
@@ -86,6 +87,10 @@ def authed(req_or_ws) -> bool:
 @app.middleware("http")
 async def guard(request: Request, call_next):
     path = request.url.path
+    if path.startswith("/assets/"):   # the React app's hashed files never change: cache them for good
+        resp = await call_next(request)
+        resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return resp
     if path.startswith(OPEN):
         resp = await call_next(request)
         # Cloudflare caches .js/.css at the edge by default: always revalidate, so edits go live at once
@@ -115,6 +120,16 @@ lemon <span style="color:#ff5f5f">· locked</span><br><br>open the link with <b 
 <br>(the key is in ~/fylax/data/access_key on the server)</body>"""
 
 app.mount("/static", StaticFiles(directory=WEB), name="static")
+if (APP / "assets").is_dir():   # hashed file names: safe to cache for a long time
+    app.mount("/assets", StaticFiles(directory=APP / "assets"), name="assets")
+
+
+def app_page(name: str) -> FileResponse | HTMLResponse:
+    """A page of the React app (never cached: it names the current hashed assets)."""
+    f = APP / name
+    if not f.exists():
+        return HTMLResponse("<p>The web app is not built yet: run <code>npm ci && npm run build</code> in <code>frontend/</code>.</p>", 503)
+    return FileResponse(f, headers={"Cache-Control": "no-store"})
 
 
 def page(name: str) -> HTMLResponse:
@@ -134,13 +149,13 @@ async def healthz():
 
 @app.get("/")
 async def root():
-    """Split view: the simulated customer phone (left) + the live check dashboard (right)."""
-    return page("live.html")
+    """The live demo: the simulated customer phone (left) + Lemon's live view of the session (right)."""
+    return app_page("index.html")
 
 
 @app.get("/live")
 async def live():
-    return page("live.html")
+    return app_page("index.html")
 
 
 @app.get("/dashboard")
@@ -169,13 +184,19 @@ async def guardian_page():
 
 @app.get("/snatch")
 async def snatch_page():
-    """Stolen-phone demo on a real phone: gyro + accelerometer + touch, shown live on the split view."""
-    return page("snatch.html")
+    """Stolen-phone demo on a real phone: gyro + accelerometer + touch, shown live on the live demo."""
+    return app_page("snatch.html")
 
 
 @app.get("/favicon.svg")
 async def favicon():
     return FileResponse(WEB / "favicon.svg")
+
+
+@app.get("/audio-worklet.js")
+async def audio_worklet():
+    """The call-audio worklet for the React app (the same file the caller page uses)."""
+    return FileResponse(WEB / "audio-worklet.js", media_type="text/javascript")
 
 
 # ---- websockets ----------------------------------------------------------------------

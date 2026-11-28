@@ -74,6 +74,8 @@ async function clearLemon() {
 async function tap(sel) {
   await clearLemon();
   if (sel !== '#inOk' && sel !== '#inHang' && await lap.evaluate(isVisible, '#phInter')) await tap('#inOk');
+  // the in-call warning closes itself when the call ends: don't wait for a button that is gone
+  if (sel === '#inOk' || sel === '#inHang') { await phone(sel).click({ timeout: 3000 }).catch(() => {}); return; }
   await phone(sel).click();
 }
 async function ack() { await sleep(500); await clearLemon(); if (await lap.evaluate(isVisible, '#phInter')) { await tap('#inOk'); return true; } return false; }
@@ -112,7 +114,7 @@ try {
 
   // ---- Fylax app: "is BoC calling me?"
   await tap('#phHome');
-  await tap('.hm-grid [data-open="fylax"]');
+  await tap('.hm-grid [data-open="lemon"]');
   check('in-call pill shown while away from the call screen', await until(lap, isVisible, 8000, '#phPill'));
   await tap('#fyAsk');
   check('Fylax app: registry answer NO', await until(lap, () => document.getElementById('fyAskRes').classList.contains('no')));
@@ -135,6 +137,9 @@ try {
   check('map: "New payee" + "Payment stopped" lit', await until(lap, () => ['new_payee', 'stopped'].every((id) => document.querySelector(`.m-leaf[data-p="${id}"].on`))));
   await shot('5-hold');
   await tap('#rCb');
+  // answering the guardian (demo approve) releases the hold, which moves the bank app to the approval
+  // screen: settle that first, then start the next payment from the payee list
+  await clearLemon(); await sleep(1200); await clearLemon();
   await tap('.bk-tabs [data-bv="pay"]');
   await tap('#bkNew');
   await tap('#fDemo [data-k="mule"]');

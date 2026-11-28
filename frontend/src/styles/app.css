@@ -1,0 +1,145 @@
+/* Lemon design system: tokens + base styles.
+ *
+ * Theme: the page darkens as the threat level rises. <html data-level="1…7"> picks a token set, and
+ * every element that paints with a token eases its colours (see "smooth theme change" below): a
+ * smooth, continuous change from bright (1 Calm) to deep dark (7 Loss), never a hard switch.
+ * (Transitioning the custom properties themselves is avoided: animating registered properties on
+ * :root while the window resizes can crash Chrome's renderer.)
+ * Text flips from dark to light between levels 4 and 5, where the background is still mid-tone,
+ * so contrast stays at WCAG AA in every state.
+ */
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/* laptops and projectors below 1600 × 900: a tighter layout (same content) */
+@custom-variant compact (@media (max-width: 1599px), (max-height: 899px));
+
+/* ---------------------------------------------------------------- animatable tokens */
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #f7f6f1; }
+@property --surface { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --surface-2 { syntax: '<color>'; inherits: true; initial-value: #f1efe8; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #121417; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: #565c66; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: #e4e1d7; }
+@property --lv { syntax: '<color>'; inherits: true; initial-value: #2f9e5c; }
+@property --lv-ink { syntax: '<color>'; inherits: true; initial-value: #1d6b3d; }
+@property --glow-alpha { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --glow-size { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
+:root {
+  /* the 7 threat-level colours: fill, text on a light background, text on a dark background */
+  --lv1: #2f9e5c; --lv1-on-light: #1d6b3d; --lv1-on-dark: #6fd69a;
+  --lv2: #7aa83a; --lv2-on-light: #4b6d1d; --lv2-on-dark: #a9d76d;
+  --lv3: #c9ad00; --lv3-on-light: #6e5f00; --lv3-on-dark: #f0d84a;
+  --lv4: #e59a00; --lv4-on-light: #8a5600; --lv4-on-dark: #ffc04d;
+  --lv5: #ec7a1f; --lv5-on-light: #9a4708; --lv5-on-dark: #ffa463;
+  --lv6: #e04a2a; --lv6-on-light: #a52a12; --lv6-on-dark: #ff8a70;
+  --lv7: #c62828; --lv7-on-light: #9b1515; --lv7-on-dark: #ff7a7a;
+  --lemon: #f5d000; --lemon-ink: #1c1800;
+
+  /* motion */
+  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms; --dur: 320ms; --dur-slow: 700ms; --dur-theme: 1400ms;
+
+}
+
+/* ---------------------------------------------------------------- one token set per level */
+:root, [data-level='1'] { --bg: #f7f6f1; --surface: #ffffff; --surface-2: #f2f0e9; --ink: #121417; --muted: #565c66; --line: #e4e1d7; --lv: var(--lv1); --lv-ink: var(--lv1-on-light); --glow-alpha: 0; --glow-size: 0px; --pulse: 6s; }
+[data-level='2'] { --bg: #f1f0e8; --surface: #ffffff; --surface-2: #ebe9e0; --ink: #121417; --muted: #555b64; --line: #dedad0; --lv: var(--lv2); --lv-ink: var(--lv2-on-light); --glow-alpha: 0.16; --glow-size: 70px; --pulse: 6s; }
+[data-level='3'] { --bg: #e7e5da; --surface: #fbfaf5; --surface-2: #e2dfd4; --ink: #111316; --muted: #50565f; --line: #d3cfc2; --lv: var(--lv3); --lv-ink: var(--lv3-on-light); --glow-alpha: 0.24; --glow-size: 100px; --pulse: 4.8s; }
+[data-level='4'] { --bg: #d6d2c4; --surface: #f3f1e8; --surface-2: #d0ccbd; --ink: #0f1114; --muted: #474c54; --line: #c2bdae; --lv: var(--lv4); --lv-ink: var(--lv4-on-light); --glow-alpha: 0.32; --glow-size: 130px; --pulse: 3.8s; }
+[data-level='5'] { --bg: #2a2c32; --surface: #34373e; --surface-2: #2e3036; --ink: #f5f3ee; --muted: #c0c4cc; --line: #474b54; --lv: var(--lv5); --lv-ink: var(--lv5-on-dark); --glow-alpha: 0.42; --glow-size: 160px; --pulse: 2.8s; }
+[data-level='6'] { --bg: #18191e; --surface: #24262c; --surface-2: #1e2025; --ink: #f6f4ef; --muted: #b9bdc6; --line: #383b43; --lv: var(--lv6); --lv-ink: var(--lv6-on-dark); --glow-alpha: 0.56; --glow-size: 190px; --pulse: 1.9s; }
+[data-level='7'] { --bg: #0b0b0e; --surface: #18181c; --surface-2: #121216; --ink: #f8f6f2; --muted: #b6b9c1; --line: #2e2f36; --lv: var(--lv7); --lv-ink: var(--lv7-on-dark); --glow-alpha: 0.78; --glow-size: 230px; --pulse: 1.05s; }
+
+/* ---------------------------------------------------------------- Tailwind theme (utilities read the live tokens) */
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-canvas: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-level: var(--lv);
+  --color-level-ink: var(--lv-ink);
+  --color-lemon: var(--lemon);
+  --color-lemon-ink: var(--lemon-ink);
+  --color-lv1: var(--lv1); --color-lv2: var(--lv2); --color-lv3: var(--lv3); --color-lv4: var(--lv4);
+  --color-lv5: var(--lv5); --color-lv6: var(--lv6); --color-lv7: var(--lv7);
+  --color-ok: #2f9e5c;
+  --color-danger: #d33a2c;
+  --text-display: 5.5rem;
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.04em;
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 28px rgb(0 0 0 / 0.06);
+  --shadow-float: 0 18px 60px rgb(0 0 0 / 0.18);
+  --ease-spring: var(--ease-spring);
+  --ease-out: var(--ease-out);
+}
+
+/* ---------------------------------------------------------------- base */
+html { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 16px; -webkit-font-smoothing: antialiased; }
+body { margin: 0; min-height: 100dvh; font-feature-settings: 'cv11', 'ss01'; }
+.tabular { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2.5px solid var(--lemon); outline-offset: 2px; border-radius: 6px; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+
+/* ---------------------------------------------------------------- ambient threat glow (edge vignette that pulses faster as the level rises) */
+.threat-glow {
+  pointer-events: none;
+  box-shadow: inset 0 0 var(--glow-size) calc(var(--glow-size) * 0.18) color-mix(in srgb, var(--lv) calc(var(--glow-alpha) * 100%), transparent);
+  animation: threat-pulse var(--pulse) ease-in-out infinite;
+  transition: box-shadow var(--dur-theme) var(--ease-out);
+}
+@keyframes threat-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+/* Calm: no glow, so no animation (a 0 s infinite animation can stall the renderer) */
+:root[data-level='1'] .threat-glow, [data-level='1'] > .threat-glow, [data-level='1'] .threat-glow { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-theme: 1ms; --dur-slow: 1ms; }
+  .threat-glow { animation: none; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+
+/* ---------------------------------------------------------------- a local threat scope (phone frames): same tokens, same smooth transition */
+.threat-scope { isolation: isolate; }
+
+/* ---------------------------------------------------------------- smooth theme change: elements ease the colours they paint with */
+html, :where(.bg-canvas, .bg-surface, .bg-surface-2, .bg-level, .border-line, .text-ink, .text-muted, .text-level-ink, .shadow-card) {
+  transition: background-color var(--dur-theme) var(--ease-out), border-color var(--dur-theme) var(--ease-out),
+    color var(--dur-theme) var(--ease-out), box-shadow var(--dur-theme) var(--ease-out);
+}
+
+/* ---------------------------------------------------------------- behaviour map */
+.map-edge { fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; transition: stroke-opacity var(--dur) var(--ease-out), d 0.6s var(--ease-out); }
+.map-edge.off { stroke-opacity: 0.14; stroke-width: 1.5; }
+.map-edge.next { stroke-opacity: 0.5; stroke-dasharray: 4 6; }
+.map-edge.on { stroke-opacity: 0.85; stroke-width: 2.5; }
+.map-edge.flow { stroke-dasharray: 10 8; animation: edge-flow 0.9s linear infinite; }
+@keyframes edge-flow { to { stroke-dashoffset: -18; } }
+.m-you.alert { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lv) 55%, transparent); animation: you-alert var(--pulse, 2s) ease-out infinite; border-color: var(--lv); }
+@keyframes you-alert { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lv) 55%, transparent); } 100% { box-shadow: 0 0 0 22px transparent; } }
+.m-hub.current { box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 22%, transparent); }
+.m-leaf.pop { animation: leaf-pop 1.2s var(--ease-out); }
+@keyframes leaf-pop { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 70%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
+.m-leaf.sim { outline: 2px dotted color-mix(in srgb, var(--c) 70%, transparent); outline-offset: 2px; }
+.m-leaf.resolved { opacity: 0.6; }
+
+/* ---------------------------------------------------------------- motion keyframes (transform / opacity only) */
+@keyframes app-in { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes ring-wave { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes ring-shake { 0%, 60%, 100% { transform: rotate(0); } 10%, 30%, 50% { transform: rotate(-12deg); } 20%, 40% { transform: rotate(12deg); } }
+@keyframes ping-ring { from { opacity: 1; } to { opacity: 0; } }
+.ping-ok { box-shadow: inset 0 0 0 4px #34c759, inset 0 0 40px #34c75988; }
+.ping-warn { box-shadow: inset 0 0 0 4px #ff9f0a, inset 0 0 40px #ff9f0a88; }
+.ping-bad { box-shadow: inset 0 0 0 4px #ff3b30, inset 0 0 50px #ff3b3099; }
+@keyframes vc-bar { 0%, 100% { height: 10px; } 50% { height: 52px; } }
+@keyframes tap-ripple { from { transform: translate(-50%, -50%) scale(0.4); opacity: 1; } to { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
+@keyframes lemon-nudge { 50% { box-shadow: 0 0 0 6px rgb(245 208 0 / 0.2); } }
+@keyframes ld-pulse { 50% { box-shadow: 0 0 0 6px rgb(255 59 48 / 0.28); } }

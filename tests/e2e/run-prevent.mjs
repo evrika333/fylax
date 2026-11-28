@@ -19,7 +19,7 @@ async function until(page, fn, ms = 8000, arg) {
   return false;
 }
 const kind = () => { const e = document.getElementById('phLemon'); return e.hidden ? '' : e.dataset.kind; };
-const row = (id) => { const i = window.LemonLevels.PREVENT.findIndex((x) => x.id === id); const li = document.querySelectorAll('#prevent li')[i]; return li ? li.className : ''; };
+const row = (id) => { const i = ['badge', 'warn', 'hold', 'voice', 'guardian'].indexOf(id); const li = document.querySelectorAll('#prevent li')[i]; return li ? li.className : ''; };
 
 const b = await chromium.launch({ args: ['--disable-gpu', '--autoplay-policy=no-user-gesture-required'] });
 const lap = await (await b.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
@@ -44,7 +44,7 @@ try {
   check('guardian page online + idle', await until(gd, () => document.getElementById('net').textContent.includes('online') && !document.getElementById('idle').hidden));
   check('guardian page knows who it guards', (await gd.textContent('#who')).includes('Andreas'));
   check('dashboard sees the guardian screen', await until(lap, () => document.getElementById('gdOnline').textContent.includes('1 open')));
-  await lap.click('#phone [data-open="fylax"]');
+  await lap.click('#phone [data-open="lemon"]');
   check('Lemon app: protection ladder + owner + guardian', await until(lap, () => document.querySelectorAll('#fyLadder .fl').length === 5 && /owner match/.test(document.getElementById('fyOwner').textContent) && /Eleni/.test(document.getElementById('fyGuard').textContent)));
   await shot('0-app');
   await lap.click('#phHome');
@@ -113,7 +113,7 @@ try {
   await shot('7-approved');
   await lap.click('#phHome');
   await lap.click('#reset');
-  check('reset: back to level 1, row clear', await until(lap, (f) => document.getElementById('lvNum').textContent === '1' && !eval(f)('hold').includes('s-'), 6000, row.toString()));
+  check('reset: back to level 1, row clear', await until(lap, (f) => document.getElementById('lvNum').textContent === '1' && !eval(f)('hold').split(' ').some((c) => c.startsWith('s-')), 6000, row.toString()));
 } catch (e) {
   check('no exception', false, e.message);
 } finally {
