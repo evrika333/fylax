@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#fbfaf5">
 <title>fylax · live demo</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/static/style.css">
 <link rel="stylesheet" href="/static/live.css">
+<link rel="stylesheet" href="/static/lemon.css">
 <script src="/static/aec.js"></script>
 <script type="module" src="/static/phone.js"></script>
-<script type="module" src="/static/live.js"></script>
+<script type="module" src="/static/lemon.js"></script>
 </head>
 <body class="live">
 
 <header id="top">
-  <span class="brand"><b class="acc">fylax</b> <span class="dim">▸ live demo · call-aware payment gate</span></span>
-  <span id="callchip" class="chip">○ idle</span>
+  <span class="brand"><svg class="lemon-logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#fff"/><path d="M37 14c3-3 9-4 12-3-1 4-5 8-10 8z" fill="#3fa34d"/><ellipse cx="31" cy="36" rx="19" ry="15" transform="rotate(-32 31 36)" fill="#ffd43b" stroke="#f2b705" stroke-width="2"/><circle cx="46" cy="22" r="3" fill="#f2b705"/><ellipse cx="25" cy="33" rx="6" ry="3" transform="rotate(-32 25 33)" fill="#fff" opacity=".55"/></svg><b>lemon</b><span class="dim">· scam early-warning for Bank of Cyprus customers</span></span>
+  <span id="callchip" class="chip">○ no call</span>
   <span class="right">
-    <span id="bocStat"></span><span id="sttStat" class="dim"></span><span id="llmStat" class="dim"></span>
-    <span id="live" class="bad">○ offline</span><span id="clock" class="dim"></span>
-    <a href="/dashboard" target="_blank" rel="noopener" title="full-screen dashboard with the check network + SME mode">full dashboard ↗</a>
+    <span id="bocStat"></span><span id="live" class="bad">○ offline</span><span id="clock" class="dim"></span>
+    <a href="/dashboard" target="_blank" rel="noopener" title="the bank's view: every check, the risk model, API calls, transcript">bank view ↗</a>
   </span>
 </header>
 
@@ -214,64 +214,69 @@
     <div id="phCap" class="ph-cap"></div>
   </section>
 
-  <!-- ================================================================ live dashboard -->
+  <!-- ================================================================ Lemon: 7 levels + mind map -->
   <section id="dash">
-    <section id="pCall" class="panel">
-      <h2>call this phone</h2>
-      <div class="callurl"><span id="callUrl" class="u"></span><button id="copyUrl" type="button" class="btn">copy</button></div>
-      <div class="small dim">open it on another phone · pick <b>real BoC agent</b> or <b>scammer</b> · tap call → the phone on the left rings</div>
-      <div id="phones" class="small"></div>
-      <div class="seg" id="scen"><button type="button" data-s="A" class="btn">A · real BoC agent</button><button type="button" data-s="B" class="btn">B · scammer spoof</button></div>
-      <div class="frm">
-        <label>caller ID <input id="cid" value="22128000" maxlength="20" spellcheck="false"></label>
-        <label>lang <select id="lang"><option value="el">el</option><option value="en">en</option><option value="auto">auto</option></select></label>
+    <section id="ladderBox" class="card">
+      <div class="lv-now">
+        <div id="lvBadge" class="lv-badge" style="--lc:#2f9e5c"><small>level</small><b id="lvNum">1</b><small>of 7</small></div>
+        <div class="lv-txt">
+          <div class="lv-k">where you are right now</div>
+          <div id="lvName" class="lv-name">Calm</div>
+          <div id="lvLine" class="lv-line"></div>
+        </div>
+        <div id="bankRisk" class="bank-risk" title="the bank's own risk model (details in the bank view)"></div>
       </div>
-      <div class="seg"><button type="button" id="arm" class="btn ok">arm ▸</button><button type="button" id="end" class="btn bad">end call</button></div>
+      <ol id="ladder" class="ladder"></ol>
     </section>
 
-    <section id="pChecks" class="panel">
-      <h2>checks <span class="dim small">· live, in the order they run</span></h2>
-      <div id="pipe" class="scroll"></div>
+    <section id="mapBox" class="card">
+      <div class="card-h"><b>behaviour map</b><span>every pattern a scam call goes through · lights up the moment it happens · <i class="key next"></i> what usually comes next</span></div>
+      <div id="map" class="map"><svg id="mapEdges" class="map-edges"></svg><div id="mapNodes"></div></div>
+      <div id="said" class="said" hidden></div>
     </section>
 
-    <section id="pRisk" class="panel">
-      <h2>fused risk <span class="dim small">σ(b + Σ wᵢsᵢ)</span></h2>
-      <div class="gauge-row"><span id="score" class="score">0.05</span><span id="tier" class="tierpill t0">T0</span><span id="tierName" class="dim"></span></div>
-      <div class="gauge"><div class="bands"><i style="width:30%"></i><i style="width:30%"></i><i style="width:20%"></i><i style="width:10%"></i><i style="width:10%"></i></div><b id="needle"></b><div class="ticks"><span>T0</span><span>T1</span><span>T2</span><span>T3</span><span>T4</span></div></div>
-      <div class="chartbox"><canvas id="chart"></canvas><div id="chartTip" class="tip" hidden></div></div>
-      <div id="toPhone" class="tophone dim">→ phone: nothing sent yet</div>
-      <div id="why" class="small dim"></div>
-      <h2>reasons <span class="dim">· αιτίες</span></h2>
-      <div id="reasons" class="scroll"></div>
+    <section id="actBox" class="card">
+      <div class="card-h"><b>what to do now</b><span id="actFor"></span></div>
+      <div id="actions" class="actions"></div>
+      <div class="card-h sub"><b>what Lemon saw</b><span>this call</span></div>
+      <div id="feed" class="feed"></div>
     </section>
 
-    <section id="pSig" class="panel">
-      <h2>phone signals <span class="tag-mock">SIMULATED</span></h2>
-      <div id="dev" class="toggles">
-        <label><input type="checkbox" data-k="remote_app"> remote-access app</label>
-        <label><input type="checkbox" data-k="screen_share"> screen sharing</label>
-        <label><input type="checkbox" data-k="boc_sms_link"> "BoC" SMS with a link</label>
-        <label><input type="checkbox" data-k="app_opened_mid_call"> bank app opened mid-call <span class="dim">(auto)</span></label>
+    <section id="ctl" class="ctl">
+      <div class="ctl-row">
+        <span class="ctl-call">call this phone: <b id="callUrl"></b> <button id="copyUrl" type="button" class="pbtn sm">copy</button></span>
+        <span id="phones" class="ctl-phones"></span>
+        <span class="ctl-sp"></span>
+        <span class="seg" id="scen"><button type="button" data-s="A" class="pbtn sm">A · real bank agent</button><button type="button" data-s="B" class="pbtn sm">B · scammer</button></span>
+        <button type="button" id="arm" class="pbtn sm pri">arm call ▸</button>
+        <button type="button" id="end" class="pbtn sm">end call</button>
+        <button type="button" id="more" class="pbtn sm ghost" aria-expanded="false">demo controls ▴</button>
       </div>
-      <div class="frm"><span class="dim">demo clock</span><span class="seg" id="clk"><button type="button" class="btn" data-h="">real</button><button type="button" class="btn" data-h="23">23:40</button></span></div>
-      <h2>payments</h2>
-      <div id="payments" class="dim small">none yet</div>
-    </section>
-
-    <section id="pTx" class="panel">
-      <h2>live transcript <span class="dim small">· RAM only · both sides · only the caller is scored</span></h2>
-      <div id="transcript" class="scroll"></div>
-    </section>
-
-    <section id="pApi" class="panel">
-      <h2>BoC + service calls</h2>
-      <div id="apilog" class="scroll"></div>
-    </section>
-
-    <section id="pLog" class="panel">
-      <h2 class="tabs"><button type="button" data-tab="timeline" class="on">timeline</button><button type="button" data-tab="eventlog">event log</button></h2>
-      <div id="timeline" class="scroll tabpane"></div>
-      <div id="eventlog" class="scroll tabpane" hidden></div>
+      <div id="ctlMore" class="ctl-more" hidden>
+        <div>
+          <h4>call</h4>
+          <label>caller ID <input id="cid" value="22128000" maxlength="20" spellcheck="false"></label>
+          <label>language <select id="lang"><option value="el">Greek</option><option value="en">English</option><option value="auto">auto</option></select></label>
+        </div>
+        <div>
+          <h4>phone signals <span class="sim">simulated</span></h4>
+          <div id="dev" class="toggles">
+            <label><input type="checkbox" data-k="remote_app"> remote-access app installed</label>
+            <label><input type="checkbox" data-k="screen_share"> screen sharing on</label>
+            <label><input type="checkbox" data-k="boc_sms_link"> "BoC" SMS with a link</label>
+            <label><input type="checkbox" data-k="app_opened_mid_call"> bank app opened mid-call <span class="dim">(auto)</span></label>
+          </div>
+          <div class="frm">demo clock <span class="seg" id="clk"><button type="button" class="pbtn sm" data-h="">real</button><button type="button" class="pbtn sm" data-h="23">23:40</button></span></div>
+        </div>
+        <div>
+          <h4>payments <span class="dim">(bank side)</span></h4>
+          <div id="payments" class="payments dim">none yet</div>
+        </div>
+        <div>
+          <h4>system</h4>
+          <div id="sttStat" class="dim"></div><div id="llmStat" class="dim"></div>
+        </div>
+      </div>
     </section>
 
     <div id="wipe" hidden></div>

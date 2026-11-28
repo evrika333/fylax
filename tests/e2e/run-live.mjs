@@ -1,4 +1,4 @@
-// End-to-end test of the split view (/): the simulated customer phone + live dashboard on a
+// End-to-end test of the split view (/): the simulated customer phone + the Lemon side (7 levels, behaviour map) on a
 // 1920x1080 "laptop", called from a second "device" (/call, 390x844) with fake microphones.
 // Clicks through what a presenter would: role pick on the caller, ring + answer on the simulated
 // phone, Fylax app registry check, Safe Pay hold + block + card freeze, the fake SMS, hang-up wipe,
@@ -30,6 +30,10 @@ async function until(page, fn, ms = 8000, arg) {   // poll page.evaluate (no wai
 }
 const isVisible = (s) => { const e = document.querySelector(s); return !!e && !e.closest('[hidden]') && e.getClientRects().length > 0; };
 const text = (page, sel) => page.evaluate((s) => document.querySelector(s)?.textContent || '', sel);
+// Lemon side: the current level (1-7) and whether a behaviour-map pattern is lit / resolved
+const lvl = () => Number(document.getElementById('lvNum').textContent);
+const lit = (id) => !!document.querySelector(`.m-leaf[data-p="${id}"].on`);
+const resolved = (id) => !!document.querySelector(`.m-leaf[data-p="${id}"].resolved`);
 
 const bLap = await chromium.launch({ args: args(clip('B', 'customer')) });
 const bDev = await chromium.launch({ args: args(clip('B', 'caller')) });
@@ -66,7 +70,8 @@ try {
 
   // ---- Call B: the device picks "scammer", calls; the laptop phone rings
   await dev.click('#pick [data-s="B"]');
-  check('caller pick B arms Call B (dashboard chip)', await until(lap, () => /ARMED .*Call B/.test(document.getElementById('callchip').textContent)));
+  check('caller pick B arms Call B (chip + scenario)', await until(lap, () => document.getElementById('callchip').textContent.includes('ready to ring') && document.querySelector('#scen .sel')?.dataset.s === 'B'));
+  check('level 1 before the call', await lap.evaluate(lvl) === 1);
   await dev.click('#dial');
   check('simulated phone rings', await until(lap, isVisible, 8000, '#phRing'));
   check('ring screen shows the spoofed BoC number + contact', (await text(lap, '#rgNum')) === '22128000' && (await text(lap, '#rgContact')).includes('Bank of Cyprus'));
@@ -74,12 +79,14 @@ try {
   await tap('#rgAnswer');
   check('in-call screen opens', await until(lap, () => document.querySelector('.app.call').classList.contains('on')));
   check('Fylax banner on the phone: BoC NOT calling', await until(lap, () => document.getElementById('clFy').classList.contains('not_calling')));
-  check('dashboard: caller-ID check failed (spoofed)', await until(lap, () => document.getElementById('nd-callerid').classList.contains('fail')));
-  check('dashboard: registry check failed (no BoC token)', await until(lap, () => document.getElementById('nd-registry').classList.contains('fail')));
-  check('consent acknowledged by both phones', await until(lap, () => document.getElementById('nd-consent').classList.contains('pass'), 6000));
-  check('chart has score points', await until(lap, () => document.getElementById('chart').width > 0));
+  check('map: "Unexpected call" lit', await until(lap, lit, 8000, 'unexpected_call'));
+  check('map: "Bank is NOT calling" lit (registry)', await until(lap, lit, 8000, 'not_bank'));
+  check('level 3 (Impersonation) or higher once the bank says it is not calling', await until(lap, () => Number(document.getElementById('lvNum').textContent) >= 3));
+  check('ladder marks the current level', await lap.evaluate(() => document.querySelectorAll('#ladder li.current').length === 1));
+  check('what-to-do list offers "hang up"', await until(lap, () => !!document.querySelector('#actions [data-do="hangup"]')));
   const stt = await (await fetch(`${BASE}/healthz`)).json().catch(() => ({}));
-  if (stt.stt) check('live transcript on the split view (speech models on)', await until(lap, () => document.querySelectorAll('#transcript .l.caller').length > 0, 25000));
+  if (stt.stt) check('caller line shown under the map (speech models on)', await until(lap, () => !document.getElementById('said').hidden && document.getElementById('said').textContent.length > 8, 25000));
+  if (stt.stt) check('a caller-content pattern lit from speech (code / safe account / urgency / story)', await until(lap, () => ['otp', 'safe_account', 'urgency', 'pretext', 'bank_claim', 'secrecy'].some((id) => document.querySelector(`.m-leaf[data-p="${id}"].on`)), 25000));
   await sleep(600); await shot('3-call-B');
 
   // ---- Fylax app: "is BoC calling me?"
@@ -88,7 +95,6 @@ try {
   check('in-call pill shown while away from the call screen', await until(lap, isVisible, 8000, '#phPill'));
   await tap('#fyAsk');
   check('Fylax app: registry answer NO', await until(lap, () => document.getElementById('fyAskRes').classList.contains('no')));
-  check('dashboard timeline logs the question', await until(lap, () => document.getElementById('timeline').textContent.includes('is BoC calling me')));
   await shot('4-fylax-app');
 
   // ---- Safe Pay: safe-account transfer → T3 hold, then mule → T4 block + freeze
@@ -97,13 +103,15 @@ try {
   check('bank app: balance shown', await until(lap, () => /€/.test(document.getElementById('bkBal').textContent)));
   check('bank app: recent activity listed', await until(lap, () => document.querySelectorAll('#bkTx .tx').length > 3));
   check('"bank app opened mid-call" signal set', await until(lap, () => document.querySelector('#dev input[data-k="app_opened_mid_call"]').checked));
+  check('map: "Bank app opened on the call" lit → level 6', await until(lap, () => !!document.querySelector('.m-leaf[data-p="app_mid_call"].on') && Number(document.getElementById('lvNum').textContent) >= 6));
   await tap('.bk-tabs [data-bv="pay"]');
   await tap('#bkNew');
   await tap('#fDemo [data-k="safe_account"]');
   await phone('#fAmount').fill('2000');
   await tap('#bkForm button[type="submit"]');
   check('€2,000 to the "safe account" → T3 HOLD on the phone', await until(lap, () => document.getElementById('bkResult').className.includes('t3')), 'tier ' + (await text(lap, '#bkResult .tierb')));
-  check('dashboard payments: HELD', await until(lap, () => document.getElementById('payments').textContent.includes('HELD')));
+  check('bank side payments: held', await until(lap, () => document.getElementById('payments').textContent.includes('held')));
+  check('map: "New payee" + "Payment stopped" lit', await until(lap, () => ['new_payee', 'stopped'].every((id) => document.querySelector(`.m-leaf[data-p="${id}"].on`))));
   await shot('5-hold');
   await tap('#rCb');
   await tap('.bk-tabs [data-bv="pay"]');
@@ -112,6 +120,8 @@ try {
   await phone('#fAmount').fill('2700');
   await tap('#bkForm button[type="submit"]');
   check('€2,700 to the mule account → T4 BLOCK', await until(lap, () => document.getElementById('bkResult').className.includes('t4')));
+  check('map: "Known scam account" lit → level 7 (Loss)', await until(lap, () => !!document.querySelector('.m-leaf[data-p="mule"].on') && document.getElementById('lvNum').textContent === '7'));
+  check('level 7 actions: freeze card first', await until(lap, () => document.querySelector('#actions .act.top [data-do]')?.dataset.do === 'freeze'));
   await tap('#rFreeze');
   check('card frozen from the block screen', await until(lap, () => document.getElementById('frz').textContent.includes('frozen')));
   await tap('.bk-tabs [data-bv="card"]');
@@ -121,7 +131,10 @@ try {
   check('card unfrozen again', await until(lap, () => !document.getElementById('bkCard').classList.contains('frozen')));
 
   // ---- the fake "BoC" SMS (dashboard toggle → phone)
+  await lap.click('#more');
   await lap.click('#dev input[data-k="boc_sms_link"]');
+  await lap.click('#more');
+  check('map: "Bank" SMS pattern lit', await until(lap, lit, 8000, 'sms_link'));
   check('SMS badge on Messages', await until(lap, () => !document.getElementById('msgBadge').hidden));
   check('the SMS raised the call tier: Fylax warning on the phone, acknowledged', await ack());
   await tap('#phHome');
@@ -134,19 +147,27 @@ try {
   await shot('7-sms');
   await tap('#shBtns .bk-btn.red');
   check('delete + report turns the dashboard signal off', await until(lap, () => !document.querySelector('#dev input[data-k="boc_sms_link"]').checked));
+  check('map: SMS pattern marked resolved', await until(lap, resolved, 8000, 'sms_link'));
 
   // ---- remote-access toggle → icon on the phone → uninstall from the phone
+  await lap.click('#more');
   await lap.click('#dev input[data-k="remote_app"]');
+  await lap.click('#more');
   await ack();
   await tap('#phHome');
   check('RemoteDesk icon appears', await until(lap, isVisible, 8000, '#icRemote'));
   await tap('#icRemote');
   await tap('#shBtns .bk-btn.red');
   check('uninstall from the phone turns the signal off', await until(lap, () => !document.querySelector('#dev input[data-k="remote_app"]').checked));
+  check('map: "Remote control active" seen, now resolved', await until(lap, resolved, 8000, 'remote_on'));
 
-  // ---- hang up from the caller device → wipe
-  await dev.click('#hangCaller');
-  check('dashboard wipe card', await until(lap, isVisible, 8000, '#wipe'));
+  // ---- hang up with the "what to do now" button on the Lemon side → the phone hangs up → wipe
+  await shot('7b-level7');
+  await lap.click('#actions [data-do="hangup"]');
+  check('caller device sees the call end', await until(dev, () => document.getElementById('callerHint').textContent.includes('ended')));
+  check('the action is marked done', await until(lap, () => !!document.querySelector('#actions .act.done [data-do="hangup"]')));
+  check('wipe notice', await until(lap, isVisible, 8000, '#wipe'));
+  check('caller quotes dropped from the map after the wipe', await until(lap, () => [...document.querySelectorAll('.m-leaf .mq')].every((q) => !q.textContent)));
   check('phone back on the home screen', await until(lap, () => document.querySelector('.app.home').classList.contains('on')));
   await tap('.hm-grid [data-open="phone"]');
   check('recents: call with the Fylax verdict', await until(lap, () => document.querySelector('#recents .rc')?.textContent.includes('NOT the bank')));
@@ -166,11 +187,13 @@ try {
 
   // ---- Call A: real agent → verified → T0 payment through SCA (mock in staging)
   await dev.click('#pick [data-s="A"]');
-  check('caller pick A arms Call A', await until(lap, () => /ARMED .*Call A/.test(document.getElementById('callchip').textContent)));
+  check('caller pick A arms Call A', await until(lap, () => document.getElementById('callchip').textContent.includes('ready to ring') && document.querySelector('#scen .sel')?.dataset.s === 'A'));
+  check('new call resets the map to level 1', await until(lap, () => document.getElementById('lvNum').textContent === '1' && !document.querySelector('.m-leaf.on')));
   await dev.click('#dial');
   check('rings again', await until(lap, isVisible, 8000, '#phRing'));
   await tap('#rgAnswer');
   check('Call A: verified banner', await until(lap, () => document.getElementById('clFy').classList.contains('verified')));
+  check('map: "Bank call verified" lit, "Unexpected call" cleared, level 1', await until(lap, () => !!document.querySelector('.m-leaf[data-p="verified"].on') && !document.querySelector('.m-leaf[data-p="unexpected_call"].on') && document.getElementById('lvNum').textContent === '1'));
   await tap('#phHome');
   await tap('.hm-grid [data-open="bank"]');
   await tap('.bk-tabs [data-bv="pay"]');
@@ -186,6 +209,7 @@ try {
   const approve = pop.locator('a.btn.ok');
   if (await approve.count()) await approve.click();   // mock SCA (staging). On the real sandbox this is BoC's own login page.
   check('payment completed (CPLT) on the phone', await until(lap, () => document.getElementById('bkResult').textContent.includes('Paid'), 12000));
+  check('map: "Usual payee & amount" lit, still level 1', await until(lap, () => !!document.querySelector('.m-leaf[data-p="normal_pay"].on') && document.getElementById('lvNum').textContent === '1'));
   await shot('9-call-A-paid');
   await tap('#bkResult #rHome');
   await tap('.bk-tabs [data-bv="home"]');
@@ -198,6 +222,7 @@ try {
   await lap.setViewportSize({ width: 1440, height: 900 });
   await sleep(500); await shot('10-1440x900');
   check('1440x900: phone scaled to fit', await lap.evaluate(() => document.getElementById('phone').getBoundingClientRect().bottom <= innerHeight));
+  check('1440x900: map labels do not overlap', await lap.evaluate(() => { const r = [...document.querySelectorAll('.m-leaf, .m-hub, .m-you')].map((e) => e.getBoundingClientRect()); return r.every((a, i) => r.every((b, j) => i >= j || a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1)); }));
   await lap.setViewportSize({ width: 1180, height: 820 });
   await sleep(400); await shot('11-1180');
   const mob = await (await bDev.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
