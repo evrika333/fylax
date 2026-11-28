@@ -1,13 +1,41 @@
+# secrets and runtime state (never commit)
 .env
-.venv/
+.env.*
+!.env.example
 /data/
+
+# Python
+.venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
-bench/clips/
-bench/voices/
-tests/e2e/node_modules/
-tests/e2e/.chromelibs/
-.claude/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# frontend
 frontend/node_modules/
 frontend/dist/
+*.tsbuildinfo
+
+# benchmarks: generated audio (scripts and results-*.json stay tracked)
+bench/clips/
+bench/voices/
+
+# end-to-end tests: dependencies, local Chrome libs, generated screenshots
+# (the redacted event streams tests/e2e/out/events-*.json stay tracked)
+tests/e2e/node_modules/
+tests/e2e/.chromelibs/
+tests/e2e/out/*.png
+tests/e2e/*.png
+
+# editors, OS, tooling
+.claude/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+*.log
