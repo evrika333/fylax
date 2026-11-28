@@ -144,3 +144,12 @@ html, :where(.bg-canvas, .bg-surface, .bg-surface-2, .bg-level, .border-line, .t
 @keyframes tap-ripple { from { transform: translate(-50%, -50%) scale(0.4); opacity: 1; } to { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
 @keyframes lemon-nudge { 50% { box-shadow: 0 0 0 6px rgb(245 208 0 / 0.2); } }
 @keyframes ld-pulse { 50% { box-shadow: 0 0 0 6px rgb(255 59 48 / 0.28); } }
+
+/* ---------------------------------------------------------------- background lemons: washed out, and they belong to the calm state */
+.lemon-backdrop { opacity: 0.3; filter: saturate(0.75); transition: opacity var(--dur-theme) var(--ease-out); }
+[data-level='2'] .lemon-backdrop { opacity: 0.26; }
+[data-level='3'] .lemon-backdrop { opacity: 0.2; }
+[data-level='4'] .lemon-backdrop { opacity: 0.13; }
+[data-level='5'] .lemon-backdrop { opacity: 0.07; }
+[data-level='6'] .lemon-backdrop { opacity: 0.03; }
+[data-level='7'] .lemon-backdrop { opacity: 0; }
