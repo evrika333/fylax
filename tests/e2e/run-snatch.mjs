@@ -19,7 +19,6 @@ const dash = await b.newPage({ viewport: { width: 1600, height: 1000 } });
 const ph = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
 for (const [n, p] of [['laptop', lap], ['dashboard', dash], ['phone', ph]]) p.on('pageerror', (e) => errs.push(`${n}: ${e.message}`));
 await lap.goto(BASE + '/'); await sleep(2500);
-await lap.click('[data-mode="2d"]'); await sleep(300);   // the network map (the 3D chart is the default)
 await lap.click('#ctlToggle');   // expand the demo controls
 await dash.goto(BASE + '/dashboard'); await sleep(1500);
 await ph.goto(BASE + '/snatch'); await sleep(800);
@@ -37,8 +36,8 @@ async function feed(ms, f) {
     }
   }, [ms, f.toString()]);
 }
-const lit = (id) => until(lap, (id) => !!document.querySelector(`.m-leaf[data-p="${id}"].on`), 8000, id);
-const snatchLit = () => lap.evaluate(() => !!document.querySelector('.m-leaf[data-p="snatch"].on'));
+const lit = (id) => until(lap, (id) => !!document.querySelector(`[data-p="${id}"]`), 8000, id);
+const snatchLit = () => lap.evaluate(() => !!document.querySelector('[data-p="snatch"]'));
 const onScr = (id) => until(ph, (id) => !!document.getElementById(id), 4000, id);
 
 // ---- starts as a plain phone
@@ -66,7 +65,7 @@ await ph.tap('#aPhotos');
 check('Photos opens', await onScr('sPhotos'));
 await ph.tap('[aria-label="home"]');
 check('home bar goes back to the home screen', await onScr('sHome'));
-check('using the apps did not count as anything suspicious', !(await lap.evaluate(() => ['snatch', 'nav_unfamiliar', 'typing_unfamiliar'].some((id) => document.querySelector(`.m-leaf[data-p="${id}"].on`)))));
+check('using the apps did not count as anything suspicious', !(await lap.evaluate(() => ['snatch', 'nav_unfamiliar', 'typing_unfamiliar'].some((id) => document.querySelector(`[data-p="${id}"]`)))));
 
 // ---- false alarms: walking with the phone swinging in the hand, a bump on the table
 await feed(6000, (t) => { const ph = (t % 560) / 560; return ph < 0.25 ? { a: 17, r: 380, b: 20, g: 30 } : { a: 2.5, r: 140, b: 60, g: 10 }; });   // arm swing at walking pace

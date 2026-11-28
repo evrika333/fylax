@@ -32,8 +32,7 @@ const isVisible = (s) => { const e = document.querySelector(s); return !!e && !e
 const text = (page, sel) => page.evaluate((s) => document.querySelector(s)?.textContent || '', sel);
 // Lemon side: the current level (1-7) and whether a behaviour-map pattern is lit / resolved
 const lvl = () => Number(document.getElementById('lvNum').textContent);
-const lit = (id) => !!document.querySelector(`.m-leaf[data-p="${id}"].on`);
-const resolved = (id) => !!document.querySelector(`.m-leaf[data-p="${id}"].resolved`);
+const lit = (id) => !!document.querySelector(`[data-p="${id}"]`);
 
 const bLap = await chromium.launch({ args: args(clip('B', 'customer')) });
 const bDev = await chromium.launch({ args: args(clip('B', 'caller')) });
@@ -83,7 +82,6 @@ async function ack() { await sleep(500); await clearLemon(); if (await lap.evalu
 try {
   // ---- open both screens
   await lap.goto(`${BASE}/${K}`);
-  await lap.click('[data-mode="2d"]').catch(() => {});   // the network map (the 3D chart is the default)
   await lap.click('#ctlToggle');   // expand the demo controls
   check('live page: dashboard socket live', await until(lap, () => document.getElementById('live').textContent.includes('live')));
   check('live page: simulated phone is online as the customer', await until(lap, () => document.getElementById('phCap').textContent.includes('online')));
@@ -110,7 +108,7 @@ try {
   check('ladder marks the current level', await lap.evaluate(() => document.querySelectorAll('#ladder li.current').length === 1));
   const stt = await (await fetch(`${BASE}/healthz`)).json().catch(() => ({}));
   if (stt.stt) check('caller line shown under the map (speech models on)', await until(lap, () => !document.getElementById('said').hidden && document.getElementById('said').textContent.length > 8, 25000));
-  if (stt.stt) check('a caller-content pattern lit from speech (code / safe account / urgency / story)', await until(lap, () => ['otp', 'safe_account', 'urgency', 'pretext', 'bank_claim', 'secrecy'].some((id) => document.querySelector(`.m-leaf[data-p="${id}"].on`)), 25000));
+  if (stt.stt) check('a caller-content pattern lit from speech (code / safe account / urgency / story)', await until(lap, () => ['otp', 'safe_account', 'urgency', 'pretext', 'bank_claim', 'secrecy'].some((id) => document.querySelector(`[data-p="${id}"]`)), 25000));
   await sleep(600); await shot('3-call-B');
 
   // ---- Fylax app: "is BoC calling me?"
@@ -128,7 +126,7 @@ try {
   check('bank app: recent activity listed', await until(lap, () => document.querySelectorAll('#bkTx .tx').length > 3));
   check('"bank app opened mid-call" signal set', await until(lap, () => document.querySelector('#dev input[data-k="app_opened_mid_call"]').checked));
   // "bank app opened on the call" weighs 0.6: alone it doesn't pass level 6's threshold (1.2); the payment does
-  check('map: "Bank app opened on the call" lit (adds 0.6 to level 6)', await until(lap, () => !!document.querySelector('.m-leaf[data-p="app_mid_call"].on') && Number(document.getElementById('lvNum').textContent) >= 4));
+  check('map: "Bank app opened on the call" lit (adds 0.6 to level 6)', await until(lap, () => !!document.querySelector('[data-p="app_mid_call"'] && Number(document.getElementById('lvNum').textContent) >= 4));
   await tap('.bk-tabs [data-bv="pay"]');
   await tap('#bkNew');
   await tap('#fDemo [data-k="safe_account"]');
@@ -136,7 +134,7 @@ try {
   await tap('#bkForm button[type="submit"]');
   check('€2,000 to the "safe account" → T3 HOLD on the phone', await until(lap, () => document.getElementById('bkResult').className.includes('t3')), 'tier ' + (await text(lap, '#bkResult .tierb')));
   check('bank side payments: held', await until(lap, () => document.getElementById('payments').textContent.includes('held')));
-  check('map: "New payee" + "Payment stopped" lit', await until(lap, () => ['new_payee', 'stopped'].every((id) => document.querySelector(`.m-leaf[data-p="${id}"].on`))));
+  check('map: "New payee" + "Payment stopped" lit', await until(lap, () => ['new_payee', 'stopped'].every((id) => document.querySelector(`[data-p="${id}"]`))));
   await shot('5-hold');
   await tap('#rCb');
   // answering the guardian (demo approve) releases the hold, which moves the bank app to the approval
@@ -148,7 +146,7 @@ try {
   await phone('#fAmount').fill('2700');
   await tap('#bkForm button[type="submit"]');
   check('€2,700 to the mule account → T4 BLOCK', await until(lap, () => document.getElementById('bkResult').className.includes('t4')));
-  check('map: "Known scam account" lit → level 7 (Loss)', await until(lap, () => !!document.querySelector('.m-leaf[data-p="mule"].on') && document.getElementById('lvNum').textContent === '7'));
+  check('map: "Known scam account" lit → level 7 (Loss)', await until(lap, () => !!document.querySelector('[data-p="mule"'] && document.getElementById('lvNum').textContent === '7'));
   check('Lemon stepped in on the phone during Call B (hold or voice check, then the guardian)', (lemonSeen.has('guardian') && (lemonSeen.has('hold') || lemonSeen.has('voice'))) || (await clearLemon(), lemonSeen.has('guardian')), [...lemonSeen].join(','));
   await tap('#rFreeze');
   check('card frozen from the block screen', await until(lap, () => document.getElementById('frz').textContent.includes('frozen')));
@@ -195,7 +193,6 @@ try {
   await tap('#clHang');
   check('caller device sees the call end', await until(dev, () => document.getElementById('callerHint').textContent.includes('ended')));
   check('wipe notice', await until(lap, isVisible, 8000, '#wipe'));
-  check('caller quotes dropped from the map after the wipe', await until(lap, () => [...document.querySelectorAll('.m-leaf .mq')].every((q) => !q.textContent)));
   check('phone back on the home screen', await until(lap, () => document.querySelector('.app.home').classList.contains('on')));
   await tap('.hm-grid [data-open="phone"]');
   check('recents: call with the Fylax verdict', await until(lap, () => document.querySelector('#recents .rc')?.textContent.includes('NOT the bank')));
@@ -216,12 +213,12 @@ try {
   // ---- Call A: real agent → verified → T0 payment through SCA (mock in staging)
   await dev.click('#pick [data-s="A"]');
   check('caller pick A arms Call A', await until(lap, () => document.getElementById('callchip').textContent.includes('ready to ring') && document.querySelector('#scen .sel')?.dataset.s === 'A'));
-  check('new call resets the map to level 1', await until(lap, () => document.getElementById('lvNum').textContent === '1' && !document.querySelector('.m-leaf.on')));
+  check('new call resets the map to level 1', await until(lap, () => document.getElementById('lvNum').textContent === '1' && !document.querySelector('#events [data-p]')));
   await dev.click('#dial');
   check('rings again', await until(lap, isVisible, 8000, '#phRing'));
   await tap('#rgAnswer');
   check('Call A: verified banner', await until(lap, () => document.getElementById('clFy').classList.contains('verified')));
-  check('map: "Bank call verified" lit, "Unexpected call" cleared, level 1', await until(lap, () => !!document.querySelector('.m-leaf[data-p="verified"].on') && !document.querySelector('.m-leaf[data-p="unexpected_call"].on') && document.getElementById('lvNum').textContent === '1'));
+  check('map: "Bank call verified" lit, "Unexpected call" cleared, level 1', await until(lap, () => !!document.querySelector('[data-p="verified"'] && !document.querySelector('[data-p="unexpected_call"'] && document.getElementById('lvNum').textContent === '1'));
   await tap('#phHome');
   await tap('.hm-grid [data-open="bank"]');
   await tap('.bk-tabs [data-bv="pay"]');
@@ -237,7 +234,7 @@ try {
   const approve = pop.locator('a.btn.ok');
   if (await approve.count()) await approve.click();   // mock SCA (staging). On the real sandbox this is BoC's own login page.
   check('payment completed (CPLT) on the phone', await until(lap, () => document.getElementById('bkResult').textContent.includes('Paid'), 12000));
-  check('map: "Usual payee & amount" lit, still level 1', await until(lap, () => !!document.querySelector('.m-leaf[data-p="normal_pay"].on') && document.getElementById('lvNum').textContent === '1'));
+  check('map: "Usual payee & amount" lit, still level 1', await until(lap, () => !!document.querySelector('[data-p="normal_pay"'] && document.getElementById('lvNum').textContent === '1'));
   await shot('9-call-A-paid');
   await tap('#bkResult #rHome');
   await tap('.bk-tabs [data-bv="home"]');
@@ -246,27 +243,16 @@ try {
   await tap('#clHang');
   check('hang-up from the simulated phone ends the call', await until(dev, () => document.getElementById('callerHint').textContent.includes('ended')));
 
-  // ---- level pop-up: every pattern of a level, placeholders can be simulated (display only)
-  await lap.click('#mapNodes .m-hub:nth-of-type(12)').catch(() => {});   // fallback below if the order changes
-  if (!(await lap.evaluate(isVisible, '#lvPop'))) await lap.evaluate(() => [...document.querySelectorAll('.m-hub')].find((h) => h.textContent.includes('Money move'))?.click());
-  check('level pop-up opens with the level\'s patterns', await until(lap, () => !document.getElementById('lvPop').hidden && document.querySelectorAll('#lvPop .pr').length >= 5));
-  await lap.evaluate(() => { if (!document.querySelector('#lvPop [data-sim="slow_typing"]')) [...document.querySelectorAll('.m-hub')].find((h) => h.textContent.includes('Money move'))?.click(); });
-  await lap.click('#lvPop [data-sim="slow_typing"]');
-  check('simulate: placeholder "slow typing" lights up (demo) and raises the level to 6', await until(lap, () => !!document.querySelector('.m-leaf[data-p="slow_typing"].on.sim') && Number(document.getElementById('lvNum').textContent) >= 6));
-  await sleep(700); await shot('9b-level-popup');
-  await lap.click('#lvPop [data-sim="slow_typing"]');
-  check('clear: the placeholder goes away again', await until(lap, () => !document.querySelector('.m-leaf[data-p="slow_typing"].on')));
-  await lap.mouse.click(5, 300);
 
   // ---- reset + scenario player
   await lap.click('#reset');
-  check('reset: back to level 1, nothing lit, no call', await until(lap, () => document.getElementById('lvNum').textContent === '1' && !document.querySelector('.m-leaf.on') && document.getElementById('callchip').textContent.includes('no call')));
+  check('reset: back to level 1, nothing lit, no call', await until(lap, () => document.getElementById('lvNum').textContent === '1' && !document.querySelector('#events [data-p]') && document.getElementById('callchip').textContent.includes('no call')));
   await lap.click('#scnBtn');
   check('scenario picker lists the scenarios', await until(lap, () => document.querySelectorAll('#scnPop .scn-item').length >= 6));
   await lap.click('#scnPop [data-scn="sim_swap"]');
-  check('scenario bar shows the first step on its own', await until(lap, () => /step 1\/9/.test(document.getElementById('scnBar').textContent) && !!document.querySelector('.m-leaf[data-p="sms_link"].on'), 6000));
+  check('scenario bar shows the first step on its own', await until(lap, () => /step 1\/9/.test(document.getElementById('scnBar').textContent) && !!document.querySelector('[data-p="sms_link"'], 6000));
   for (let i = 0; i < 8; i++) { await lap.click('#scnBar [data-n]'); await sleep(250); }
-  check('stepping through "SIM swap" ends at level 7', await until(lap, () => document.getElementById('lvNum').textContent === '7' && !!document.querySelector('.m-leaf[data-p="mule_velocity"].on')));
+  check('stepping through "SIM swap" ends at level 7', await until(lap, () => document.getElementById('lvNum').textContent === '7' && !!document.querySelector('[data-p="mule_velocity"']));
   await sleep(800); await shot('9c-scenario');
   await lap.click('#scnBar [data-n]');
   check('scenario finishes with a summary line', await until(lap, () => document.getElementById('scnBar').textContent.includes('Finished at level 7')));
@@ -277,7 +263,6 @@ try {
   await lap.setViewportSize({ width: 1440, height: 900 });
   await sleep(500); await shot('10-1440x900');
   check('1440x900: phone scaled to fit', await lap.evaluate(() => document.getElementById('phone').getBoundingClientRect().bottom <= innerHeight));
-  check('1440x900: map labels do not overlap', await lap.evaluate(() => { const r = [...document.querySelectorAll('.m-leaf, .m-hub, .m-you')].map((e) => e.getBoundingClientRect()); return r.every((a, i) => r.every((b, j) => i >= j || a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1)); }));
   await lap.setViewportSize({ width: 1180, height: 820 });
   await sleep(400); await shot('11-1180');
   const mob = await (await bDev.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();

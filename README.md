@@ -64,8 +64,9 @@ Your level = the highest level with a pattern seen in this call, raised to at le
 - **Readable from the back of the room**: the level number and name, what Lemon is doing right now, and the owner match.
 - **Realistic iPhone frame** (Dynamic Island, iOS status bar, home indicator) with a subtle cursor-follow tilt; it holds still
   while you use it, and recoils when the real phone on `/snatch` is snatched.
-- **Behaviour map**: nodes spring out of their level as patterns fire, edges grow with them, and the map shows fewer
-  patterns per level on small screens (the rest go into a "+N more" chip). Optional **3D view** (three.js, lazy-loaded).
+- **Lemon view**: a heartbeat monitor of the session. It beats faster as the level rises, spikes when a suspicious behaviour
+  fires, and climbs through the level lines (a level is reached when its patterns' summed weight passes its threshold).
+- **Bank view**: the account as the bank sees it without Lemon: only account activity, nothing from Lemon.
 - **Scenario picker as cards** (target level, steps, play), staggered "do this now" steps, a spring-animated level change.
 - **One component draws the snatch phone** everywhere: on the iPhone itself, mirrored in the laptop's phone frame, and in the bank view.
 
@@ -247,7 +248,7 @@ frontend/   the web app (React 19 + TypeScript + Vite + Tailwind 4): the live de
                   snatch/ (detector.ts: gyro/accelerometer snatch detection · snatchModel.ts: the real phone) · audio/ · voice.ts
   src/ui/         the design system: PhoneFrame, ThreatLevelBar, AmbientThreatGlow, InterventionBanner, StepCard, ScenarioCard,
                   Badge, Button, Card, Transcript, Logo + an iOS kit (status bar, app icons, notifications)
-  src/features/   live/ (dashboard: level hero, behaviour map 2D + lazy 3D, steps, feed, controls) · phone/ (simulator screens) · snatch/
+  src/features/   live/ (dashboard: level bar, Lemon view heartbeat monitor, bank view, controls) · phone/ (simulator screens) · snatch/
   src/styles/     app.css: design tokens; the page darkens and glows as the threat level rises
 web/        pages not yet moved to the React app: dashboard.html/js/css (bank view) · call.html/js/css (caller) · guardian.*
             audio-worklet.js · aec.js · mirror.js (live mirror of /snatch inside the bank view) · style.css
@@ -268,5 +269,4 @@ npm run dev                                # Vite dev server with hot reload, pr
 Why each dependency: **React + TypeScript** for typed, componentised UI; **Vite** for hashed asset names (a CDN can never mix an
 old and a new file); **Tailwind 4** so every colour, size and motion value comes from one token file; **Motion** for spring
 animations (level changes, map nodes, steps, lockdown) that respect reduced-motion; **lucide-react** for consistent icons;
-**Inter** (self-hosted) with tabular numbers; **three + @react-three/fiber/drei** for the optional 3D behaviour map, loaded
-only when it is switched on.
+**Inter** (self-hosted) with tabular numbers.

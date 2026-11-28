@@ -14,7 +14,6 @@ export default defineConfig({
     outDir: 'dist',
     assetsDir: 'assets',
     rollupOptions: { input: { live: 'index.html', snatch: 'snatch.html' } },
-    chunkSizeWarningLimit: 1000,   // the 3D map (three.js) is one lazy chunk, loaded only when 3D is switched on
   },
   server: {
     proxy: {

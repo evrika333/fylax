@@ -74,7 +74,7 @@ export class ScenarioPlayer {
     const lv = this.session.level;
     this.session.narration = {
       scenario: sc.name, step: sc.steps.length, of: sc.steps.length, lv, done: true,
-      note: `Finished at level ${lv} · ${LEVEL[lv].name}. "Do this now" shows how Lemon would protect the customer.`,
+      note: `Finished at level ${lv} · ${LEVEL[lv].name}.`,
     };
     this.changed();
   }
