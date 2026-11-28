@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Unit tests + both end-to-end calls + the SME batch against the running service (default http://127.0.0.1:3300).
-# Usage: tests/run-all.sh            or   FYLAX_URL=https://fylax.fremmy.net tests/run-all.sh
+# Unit tests + both end-to-end calls + the SME batch against the running service (default http://127.0.0.1:3301, a local staging copy).
+# Usage: tests/run-all.sh            or   FYLAX_URL=http://127.0.0.1:3302 tests/run-all.sh   (never a live server: the suites make payments)
 set -e
 cd "$(dirname "$0")/.."
 .venv/bin/python -m pytest -q tests/

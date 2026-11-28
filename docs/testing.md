@@ -18,10 +18,10 @@ The scripts in `tests/e2e/` open the real pages in headless Chromium, click like
 
 ```bash
 # terminal 1: a local copy
-FYLAX_OPEN=1 BOC_MODE=mock uvicorn app.main:app --port 3300 --no-access-log   # add FYLAX_STT=0 for the tests that need no speech
+FYLAX_OPEN=1 BOC_MODE=mock uvicorn app.main:app --port 3301 --no-access-log   # add FYLAX_STT=0 for the tests that need no speech
 # terminal 2
 cd tests/e2e && npm ci && npx playwright-core install chromium
-FYLAX_URL=http://127.0.0.1:3300 node run-invest.mjs
+FYLAX_URL=http://127.0.0.1:3301 node run-invest.mjs
 ```
 
 Most scripts default to `http://127.0.0.1:3301` (a second, staging copy) when `FYLAX_URL` is not set.
