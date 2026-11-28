@@ -1,4 +1,4 @@
-// AudioWorklet processors for the Fylax call pages.
+// AudioWorklet processors for the Lemon call pages.
 // capture: mic (context rate) -> low-pass + resample -> 16 kHz mono Int16, 20 ms frames (320 samples)
 // player : 16 kHz Int16 frames from the other party -> jitter buffer -> context rate
 // Audio only ever lives in these small buffers and the WebSocket; nothing touches storage.

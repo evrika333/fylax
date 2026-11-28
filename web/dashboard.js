@@ -1,4 +1,4 @@
-// fylax live-check dashboard: check pipeline as glowing nodes + nerves feeding a central risk core.
+// lemon live-check dashboard: check pipeline as glowing nodes + nerves feeding a central risk core.
 // Transcript text lives only in this page's DOM/memory and is cleared on the wipe event; no browser storage is used.
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -376,7 +376,7 @@ function renderSme() {
   $('smeApprover').innerHTML = `approver: <b>${esc(st.company.approver.name)}</b> <span class="dim">(${esc(st.company.approver.role)})</span>` +
     (st.on_call ? ` · <span class="bad">● ${esc(st.on_call_why)}</span>` : '');
   document.querySelectorAll('#sme [data-sk]').forEach((i) => { i.checked = !!st.toggles[i.dataset.sk]; });
-  $('smeReview').textContent = st.reviewed ? 're-run checks ▸' : 'review with Fylax ▸';
+  $('smeReview').textContent = st.reviewed ? 're-run checks ▸' : 'review with Lemon ▸';
   $('smeReview').disabled = !!st.submitted;
   if (st.reviewed && !st.lines.some((l) => l.id === smeSel)) {
     smeSel = [...st.lines].sort((a, b) => (RANK[b.tier] ?? -1) - (RANK[a.tier] ?? -1) || (b.score || 0) - (a.score || 0))[0].id;
@@ -392,7 +392,7 @@ function renderSme() {
   });
   const l = st.lines.find((x) => x.id === smeSel);
   $('smeDetail').innerHTML = l ? smeDetail(st, l) : `<div><h3>Before ${esc(st.company.approver.name)} releases the batch</h3>
-    <p class="dim">Fylax checks every line against the supplier's verified profile (IBAN and phone number on file), the name check (VoP), the shared mule list and that supplier's own invoice history. It also checks whether the approver is on a call right now. A supplier IBAN change is never trusted from an email.</p></div>
+    <p class="dim">Lemon checks every line against the supplier's verified profile (IBAN and phone number on file), the name check (VoP), the shared mule list and that supplier's own invoice history. It also checks whether the approver is on a call right now. A supplier IBAN change is never trusted from an email.</p></div>
     <div class="dim small"><p>Kept: score, tier, reason codes, hashed payee (audit.jsonl).</p><p>Tiers here: T0 ready · T1 confirm · T2 second approver · T3 locked until verified by phone · T4 blocked.</p></div>`;
   $('smeDetail').querySelectorAll('[data-call]').forEach((b) => b.onclick = () => { smeCalling[b.dataset.call] = true; renderSme(); });
   $('smeDetail').querySelectorAll('[data-v]').forEach((b) => b.onclick = () => send({ op: 'sme', act: 'verify', line: b.dataset.line, outcome: b.dataset.v }));

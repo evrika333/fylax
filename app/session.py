@@ -278,7 +278,7 @@ class Hub:
         self.s.consent_ack.add(role)
         both = {"caller", "customer"} <= self.s.consent_ack
         self.node("consent", "pass" if both else "running",
-                  f"beep + \"analysed by Fylax\" notice shown · acknowledged by: {', '.join(sorted(self.s.consent_ack))}")
+                  f"beep + \"analysed by Lemon\" notice shown · acknowledged by: {', '.join(sorted(self.s.consent_ack))}")
         if both:
             self.timeline("consent notice played on both phones", "ok")
         self.push_state()
@@ -399,7 +399,7 @@ class Hub:
         self.emit({"type": "device", "device": d})
 
     def opened_app(self):
-        """Customer opened Safe Pay while on the call: a real (not toggled) signal."""
+        """Customer opened the bank app while on the call: a real (not toggled) signal."""
         if self.s.state == "connected" and not self.s.device.get("app_opened_mid_call"):
             self.s.device["app_opened_mid_call"] = True
             self.timeline("banking app opened mid-call", "warn")
@@ -587,7 +587,7 @@ class Hub:
         return {**base, "action": "proceed", "msg": texts.OK}
 
     async def initiate(self, p: Payment, device: str, ip: str):
-        payload = self.boc.payment_payload(p.iban, p.amount, p.details or "Fylax Safe Pay")
+        payload = self.boc.payment_payload(p.iban, p.amount, p.details or "Lemon checked payment")
         # customerSessionId is mandatory for BoC: the call id, or this payment's id when no call is live
         args = (device or "unknown", ip, self.s.id or f"app-{p.id}", int(self.s.t0 or time.time()))
         use_mock = not self.boc.real
@@ -679,7 +679,7 @@ class Hub:
         p.ref = res.get("refNumber")
         if p.status == "completed":
             saved = next((x["label"] for x in SAVED_PAYEES if norm_iban(x["iban"]) == p.iban), None)
-            self.ledger.record(p.iban, p.amount, label=saved or "Fylax payment")   # address-book label only, never a new payee's name
+            self.ledger.record(p.iban, p.amount, label=saved or "Lemon payment")   # address-book label only, never a new payee's name
         self.timeline(f"/execute → {res.get('code')} ref {p.ref}", "ok" if p.status == "completed" else "bad")
         self.node("boc", "pass", f"/payments/{{id}}/execute → {res.get('code')} · ref {p.ref}")
         self.audit("payment_executed", p, None)
@@ -701,15 +701,15 @@ class Hub:
         return res
 
     async def registry_check(self):
-        """The customer asks the Fylax app "is BoC calling me right now?": the same registry lookup as on answer."""
+        """The customer asks the Lemon app "is BoC calling me right now?": the same registry lookup as on answer."""
         t = time.perf_counter()
         await asyncio.sleep(0.03)
         reg = self.registry.lookup(CUSTOMER["id"])
         ms = (time.perf_counter() - t) * 1000
         self.emit_api({"method": "GET", "path": f"/mock/boc-call-registry?customer={CUSTOMER['id']}", "status": 200, "ms": ms,
-                       "mock": True, "note": "asked from the Fylax app"})
+                       "mock": True, "note": "asked from the Lemon app"})
         yes = reg["boc_calling"]
-        self.timeline("Fylax app: customer asked \"is BoC calling me?\" → " + (f"YES ({reg['agent']})" if yes else "NO"),
+        self.timeline("Lemon app: customer asked \"is BoC calling me?\" → " + (f"YES ({reg['agent']})" if yes else "NO"),
                       "ok" if yes else "bad")
         self.phone("customer", {"type": "registry", "registry": reg, "text": texts.VERIFIED if yes else texts.NOT_CALLING})
 

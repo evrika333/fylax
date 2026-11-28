@@ -1,4 +1,4 @@
-// fylax: loudspeaker echo cancelling for the call audio (classic script: window.FylaxAEC).
+// lemon: loudspeaker echo cancelling for the call audio (classic script: window.FylaxAEC).
 // Chrome's echo canceller (getUserMedia echoCancellation) only removes far-end audio that is played
 // out of a WebRTC peer connection, not audio played through Web Audio. So the far-end voice is routed
 // through a local RTCPeerConnection loopback into an <audio> element. Then the mic no longer picks

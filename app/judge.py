@@ -1,9 +1,9 @@
 """Optional LLM judge: every few seconds, the last ~30 s of transcript goes to Claude
 Haiku 5.5, which returns strict JSON about WHAT IS BEING ASKED FOR. Only active when
-ANTHROPIC_API_KEY is set; otherwise Fylax uses the rules alone.
+ANTHROPIC_API_KEY is set; otherwise Lemon uses the rules alone.
 
 Privacy: this sends call text to Anthropic's API (a third-party processor). The
-transcript is not stored by Fylax; see README for the trade-off.
+transcript is not stored by Lemon; see README for the trade-off.
 """
 from __future__ import annotations
 

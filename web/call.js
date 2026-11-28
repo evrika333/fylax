@@ -1,4 +1,4 @@
-// fylax call page (caller or customer). Audio: mic -> AudioWorklet (16 kHz Int16) -> WebSocket -> server relay.
+// lemon call page (caller or customer). Audio: mic -> AudioWorklet (16 kHz Int16) -> WebSocket -> server relay.
 // Nothing is put in localStorage/sessionStorage/IndexedDB; transcripts never reach the phones.
 const role = location.pathname.split('/').pop() === 'caller' ? 'caller' : 'customer';
 const qs = new URLSearchParams(location.search);
@@ -172,7 +172,7 @@ function showInter(m) {
 $('interOk').onclick = () => { $('inter').hidden = true; };
 $('interHang').onclick = () => { $('inter').hidden = true; send({ op: 'hangup' }); };
 
-// ---------------------------------------------------------------- Safe Pay
+// ---------------------------------------------------------------- Bank of Cyprus (demo bank app)
 async function loadPayees() {
   const r = await fetch('/api/payees'); if (!r.ok) return;
   const d = await r.json(); payees = d.payees; demo = d.demo;
