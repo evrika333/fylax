@@ -27,29 +27,20 @@ function heat(s: SessionModel): number {
   return lv - 1 + 0.08 + prog * 0.84;
 }
 
-/** one heartbeat (P wave, QRS spike, T wave) at phase 0..1 */
-function beat(t: number): number {
-  const g = (mu: number, sd: number, a: number) => a * Math.exp(-((t - mu) ** 2) / (2 * sd * sd));
-  return g(0.18, 0.025, 0.12) + g(0.3, 0.008, -0.15) + g(0.33, 0.01, 1) + g(0.36, 0.01, -0.28) + g(0.58, 0.04, 0.25);
-}
-
 /**
- * The Lemon view: a heartbeat monitor of the session. It beats faster and harder as the level rises,
- * spikes when a suspicious behaviour fires, and climbs through the level lines.
+ * The Lemon view: a line moving across the level bands. It climbs as suspicious behaviour builds
+ * and crosses a level line exactly when the session's level goes up.
  */
 export function LemonView({ session, player }: { session: SessionModel; player: ScenarioPlayer }) {
   useModel(session);
   const reduce = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
-  const live = useRef({ target: 0, y: 0, level: 1, spike: 0, seen: 0 });
+  const live = useRef({ target: 0, y: 0, level: 1 });
 
-  // feed the monitor: target height, level, and a spike for every new behaviour
-  const target = heat(session);
-  live.current.target = target;
+  // feed the line: target height and level
+  live.current.target = heat(session);
   live.current.level = session.level;
-  if (session.seen.size > live.current.seen) live.current.spike = 1;
-  live.current.seen = session.seen.size;
 
   useLayoutEffect(() => {
     const c = cv.current, el = box.current;
@@ -66,23 +57,16 @@ export function LemonView({ session, player }: { session: SessionModel; player: 
     if (!c) return;
     const ctx = c.getContext('2d')!;
     const trace: number[] = [];   // y values in band units, one per device pixel column
-    let phase = 0, last = performance.now(), raf = 0, carry = 0;
+    let last = performance.now(), raf = 0, carry = 0;
     const draw = (now: number) => {
       const st = live.current, dpr = devicePixelRatio || 1;
       const W = c.width, H = c.height, pad = 14 * dpr, plotH = H - pad * 2;
       const dt = Math.min(0.1, (now - last) / 1000); last = now;
       st.y += (st.target - st.y) * Math.min(1, dt * 2.2);
-      const bpm = 58 + st.level * 13, amp = 0.16 + st.level * 0.045;
       // advance the trace
       carry += dt * PX_PER_S * dpr;
       const n = Math.floor(carry); carry -= n;
-      for (let i = 0; i < n; i++) {
-        phase += bpm / 60 / (PX_PER_S * dpr);
-        if (phase >= 1) phase -= 1;
-        const kick = st.spike > 0 ? st.spike * 0.9 * Math.sin(Math.min(1, (1 - st.spike) * 6) * Math.PI) : 0;
-        st.spike = Math.max(0, st.spike - 1 / (PX_PER_S * dpr * 0.5));
-        trace.push(st.y + beat(phase) * amp + kick);
-      }
+      for (let i = 0; i < n; i++) trace.push(st.y);
       while (trace.length > W) trace.shift();
 
       const css = getComputedStyle(c);
@@ -134,7 +118,7 @@ export function LemonView({ session, player }: { session: SessionModel; player: 
       <ScenarioBar session={session} player={player} />
       <MotionStrip session={session} />
       <div ref={box} className="relative mx-4 min-h-[180px] flex-1 overflow-hidden rounded-2xl bg-surface-2">
-        <canvas ref={cv} className="absolute inset-0 h-full w-full" aria-label={`heartbeat monitor: level ${session.level}, ${L.name}`} />
+        <canvas ref={cv} className="absolute inset-0 h-full w-full" aria-label={`level line: level ${session.level}, ${L.name}`} />
       </div>
       <div id="events" className="mx-4 mt-2 mb-3 flex min-h-8 flex-wrap gap-1.5 overflow-hidden" style={{ maxHeight: '4.6rem' }}>
         <AnimatePresence initial={false}>
