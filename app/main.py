@@ -131,12 +131,24 @@ async def healthz():
 
 @app.get("/")
 async def root():
-    return RedirectResponse("/dashboard")
+    """Split view: the simulated customer phone (left) + the live check dashboard (right)."""
+    return page("live.html")
+
+
+@app.get("/live")
+async def live():
+    return page("live.html")
 
 
 @app.get("/dashboard")
 async def dashboard():
     return page("dashboard.html")
+
+
+@app.get("/call")
+async def call_short():
+    """Short link for the second device: it becomes the caller and rings the phone on the split view."""
+    return RedirectResponse("/call/caller", 302)
 
 
 @app.get("/call/{role}")
@@ -227,10 +239,22 @@ async def ws_call(ws: WebSocket, role: str):
         await ws.close(4401)
         return
     await ws.accept()
+    # ?claim=0: polite (the split view and /call): don't take a phone slot another screen already holds,
+    # unless it's this same page reconnecting (same ?sid=). No claim param: take over (old behaviour, tests).
+    sid = ws.query_params.get("sid", "")[:40]
     old = hub.phones.get(role)
+    if old and ws.query_params.get("claim") == "0" and not (sid and old.sid == sid):
+        await ws.send_json({"type": "busy", "role": role})
+        await ws.close(4001)
+        return
     if old:
         old.close()
+        try:
+            await old.ws.close(4000)   # tell that screen it was taken over (it stops reconnecting)
+        except Exception:  # noqa: BLE001  already gone
+            pass
     c = Client(ws, role)
+    c.sid = sid
     hub.phones[role] = c
     hub.push_state()
     if role == "customer" and hub.s.banner and hub.s.state == "connected":
@@ -271,7 +295,13 @@ async def phone_cmd(role: str, text: str):
     except ValueError:
         return
     op = m.get("op")
-    if op == "dial" and role == "caller":
+    if op == "arm" and role == "caller":
+        # the second device picks who it plays (real BoC agent / scammer) before calling
+        if hub.s.state not in ("ringing", "connected") and m.get("scenario") in ("A", "B"):
+            await hub.arm(m["scenario"], hub.s.caller_id or "22128000", hub.s.lang or "el")
+    elif op == "registry_check" and role == "customer":
+        await hub.registry_check()
+    elif op == "dial" and role == "caller":
         await hub.dial()
     elif op == "answer" and role == "customer":
         await hub.answer()
@@ -293,9 +323,26 @@ def client_ip(req: Request) -> str:
     return (req.headers.get("cf-connecting-ip") or (req.client.host if req.client else "0.0.0.0"))[:45]
 
 
+@app.get("/api/account")
+async def account():
+    """Bank-app home on the simulated phone: balance (the same cached BoC read the payment check uses,
+    so it costs at most one sandbox request per BOC_CACHE_S) + recent activity from the Fylax ledger (synthetic)."""
+    try:
+        bal = await hub.boc.balance()
+    except Exception:  # noqa: BLE001  BocError with fallback off
+        bal = None
+    src = hub.boc.source.get(f"balance:{hub.boc.account_id()}", "mock")
+    tx = [{"ts": e["ts"], "label": e["label"], "amount": e["amount"], "source": e.get("source", "seed")}
+          for e in hub.ledger.entries[-14:][::-1]]
+    return {"name": CUSTOMER["name"], "iban": fmt_iban(CUSTOMER["iban"]), "account_id": hub.boc.account_id(),
+            "balance": bal, "balance_source": src, "boc_mode": hub.boc.mode, "card_id": CUSTOMER["card_id"],
+            "card_frozen": CUSTOMER["card_id"] in mocks.FROZEN, "transactions": tx}
+
+
 @app.get("/api/payees")
 async def payees():
-    return {"payees": hub.payees(), "customer": {"name": CUSTOMER["name"], "iban": fmt_iban(CUSTOMER["iban"])},
+    return {"payees": hub.payees(), "customer": {"name": CUSTOMER["name"], "iban": fmt_iban(CUSTOMER["iban"]),
+                                                 "trusted": CUSTOMER["trusted_contact"], "card_id": CUSTOMER["card_id"]},
             "demo": {"safe_account": {"name": DEMO_SAFE_ACCOUNT["name"], "iban": fmt_iban(DEMO_SAFE_ACCOUNT["iban"])},
                      "mule": {"name": DEMO_MULE["name"], "iban": fmt_iban(DEMO_MULE["iban"])}}}
 
@@ -325,6 +372,11 @@ async def pay_cancel(pid: str):
 @app.post("/api/card/freeze")
 async def card_freeze():
     return hub.freeze()
+
+
+@app.post("/api/card/unfreeze")
+async def card_unfreeze():
+    return hub.unfreeze()
 
 
 # ---- BoC: one-time subscription consent + SCA callback -----------------------------------

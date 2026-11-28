@@ -1,0 +1,16 @@
+# Fylax runtime (Python 3.12+; tested on 3.14). Versions as tested on 2026-11-27.
+fastapi==0.165.0
+uvicorn==0.54.0
+httpx==0.29.0
+python-dotenv==1.2.4
+numpy==2.5.5
+webrtcvad-wheels==2.0.14.post1
+# speech-to-text on CPU: Parakeet TDT 0.6B v3 Greek (onnx-asr) + faster-whisper small
+onnx-asr==0.12.0
+onnxruntime==1.32.0
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+# optional LLM judge
+anthropic==2.14.0
+# tests
+pytest==9.2.0

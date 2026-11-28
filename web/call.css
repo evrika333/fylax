@@ -16,6 +16,10 @@ body { min-height: 100%; padding: 0 12px calc(18px + env(safe-area-inset-bottom)
 .meter.thin { height: 3px; max-width: none; margin: 0 0 8px; }
 .meter i { display: block; height: 100%; width: 0; background: var(--accent); box-shadow: 0 0 8px var(--accent); transition: width .08s; }
 .script { font-size: 14px; color: var(--dim); white-space: pre-wrap; }
+.pick .btn { display: inline-flex; flex-direction: column; align-items: center; min-width: 9.5em; }
+.pick .btn small { font-size: 11px; color: var(--dim); }
+.pick .btn.sel { background: rgba(127, 211, 224, .18); color: #fff; border-color: var(--accent); box-shadow: 0 0 12px rgba(127, 211, 224, .25); }
+.pick .btn.sel[data-s="B"] { background: rgba(255, 95, 95, .16); border-color: var(--bad); }
 .script b { color: var(--fg); font-weight: normal; }
 
 .notice { display: flex; gap: 10px; align-items: center; border: 1px solid rgba(127, 211, 224, .4); background: rgba(127, 211, 224, .08);

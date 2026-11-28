@@ -325,6 +325,52 @@ class BocClient:
         return await self._mock("POST", "/v1/payments/initiate", {
             "authCodeNeeded": True, "payment": {"paymentId": pid, "charges": [{"name": "Transfer_charges", "value": "0"}]}})
 
+    # ---- B2B mass payment (SME batch) ----------------------------------------------------
+    async def mass_payment(self, lines: list[dict], filename: str, session_id: str) -> dict:
+        """Release supplier lines as ONE BoC B2B mass payment: JWS-signed POST /v1/massPayments, then
+        GET /v1/massPayments?filename= for the bank's per-line result. Verified against the sandbox
+        2026-11-27 (signed body -> 200; the unsigned body -> 500). lines: [{iban, name, amount, ref}].
+        Returns {real, filename, valid, invalid, total, payments: [{paymentId, endToEndId, amount}]}.
+        A refusal in real mode falls back to a labelled MOCK result when BOC_FALLBACK is on."""
+        today = datetime.now(TZ).strftime("%d/%m/%Y")
+        body = {"filename": filename, "numberOfTransactions": len(lines), "massPayments": [{
+            "debtor": {"bankId": "", "accountId": self.account_id()},
+            "massPaymentCreditor": {"bankId": self.creditor_bic(x["iban"]), "accountId": x["iban"].replace(" ", ""),
+                                    "beneficiaryName": x["name"][:70]},
+            "amount": {"amount": round(float(x["amount"]), 2), "currency": "EUR"},
+            "description": {"line1": str(x.get("ref", ""))[:35]}, "transactionType": "SEPA",
+            "endToEndId": str(x.get("ref", ""))[:35], "executionDate": today} for x in lines]}
+        if self.real:
+            try:
+                return await self._mass_real(body, filename, session_id)
+            except BocError as e:
+                if not self.fallback:
+                    raise
+                self.source["mass"] = f"mock-fallback (BoC refused: {str(e)[:60]})"
+        else:
+            self.source["mass"] = "mock"
+        await self._mock("POST", "/v1/massPayments (B2B, signed)", {}, 90, 180)
+        pays = [{"paymentId": str(uuid.uuid4()), "endToEndId": m["endToEndId"], "amount": m["amount"]["amount"]} for m in body["massPayments"]]
+        await self._mock("GET", "/v1/massPayments?filename=…", {}, 60, 140)
+        return {"real": False, "filename": filename, "valid": len(pays), "invalid": 0,
+                "total": round(sum(p["amount"] for p in pays), 2), "payments": pays}
+
+    async def _mass_real(self, body: dict, filename: str, session_id: str) -> dict:
+        signed = await self.sign(body, mock=False)
+        hdr = self._hdr(await self._token_cc(), subscriptionId=self.state["subscription_id"], originUserId="fylax-sme-approver",
+                        customerSessionId=session_id, customerIP="127.0.0.1", customerDevice="fylax-dashboard",
+                        loginTimeStamp=str(int(time.time())))
+        await self._req("POST", PSD2 + "/v1/massPayments", label="/v1/massPayments (B2B, signed)", json=signed, headers=hdr)
+        st = await self._req("GET", PSD2 + "/v1/massPayments", label="/v1/massPayments?filename=…", params={"filename": filename},
+                             headers=self._hdr(await self._token_cc(), subscriptionId=self.state["subscription_id"],
+                                               originUserId="fylax-sme-approver"))
+        pays = [{"paymentId": (m.get("massPayment") or {}).get("paymentId"), "endToEndId": (m.get("massPayment") or {}).get("endToEndId"),
+                 "amount": ((m.get("massPayment") or {}).get("amount") or {}).get("amount")} for m in st.get("massPaymentStatus", [])]
+        self.source["mass"] = "real"
+        return {"real": True, "filename": filename, "valid": int(st.get("numberOfValidPayments", len(pays)) or 0),
+                "invalid": int(st.get("numberOfInvalidPayments", 0) or 0),
+                "total": float(st.get("totalAmountOfValidPayments", 0) or 0), "payments": pays}
+
     def sca_url(self, payment_id: str, state: str, mock: bool | None = None) -> str:
         if self._use_real(mock):
             return self.authorize_url(payment_id=payment_id, state=state)

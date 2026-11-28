@@ -9,6 +9,7 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/static/style.css">
 <link rel="stylesheet" href="/static/call.css">
+<script src="/static/aec.js"></script>
 <script type="module" src="/static/call.js"></script>
 </head>
 <body>
@@ -17,6 +18,13 @@
 
 <!-- shared: consent notice (both phones) -->
 <div id="consent" class="notice" hidden><span class="dot"></span><span id="consentText"></span></div>
+
+<!-- shared: this phone slot is open on another screen -->
+<section id="busy" class="card center" hidden>
+  <div id="busyText" class="big"></div>
+  <div class="dim small">only one screen can be this phone at a time</div>
+  <div class="row"><button id="takeover" class="btn ok" type="button">use this screen ▸</button></div>
+</section>
 
 <!-- ============ CALLER ============ -->
 <main id="caller" hidden>
@@ -27,8 +35,14 @@
     <div id="callerId" class="num"></div>
   </section>
   <section id="callerIdle" class="center">
+    <div class="dim small">play the part of · ρόλος</div>
+    <div class="row pick" id="pick">
+      <button type="button" class="btn" data-s="A">real BoC agent<small>Call A</small></button>
+      <button type="button" class="btn" data-s="B">scammer, spoofs BoC<small>Call B</small></button>
+    </div>
     <button id="dial" class="btn ok big-btn" type="button">☏ call the customer</button>
     <div id="callerHint" class="dim small"></div>
+    <div id="custOnline" class="small"></div>
   </section>
   <section id="callerLive" class="center" hidden>
     <div id="callerStatus" class="big">ringing…</div>

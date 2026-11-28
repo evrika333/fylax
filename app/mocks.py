@@ -86,5 +86,10 @@ def freeze_card(card_id: str) -> dict:
     return {"cardId": card_id, "status": "FROZEN", "at": FROZEN[card_id]}
 
 
+def unfreeze_card(card_id: str) -> dict:
+    FROZEN.pop(card_id, None)
+    return {"cardId": card_id, "status": "ACTIVE", "at": datetime.now(timezone.utc).isoformat()}
+
+
 def customer() -> dict:
     return CUSTOMER

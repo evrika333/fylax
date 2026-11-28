@@ -8,6 +8,9 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const eur = (n) => '€' + Number(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 let ws, st = {}, audio = null, muted = false, timerT = null, payees = [], demo = {}, current = null, coolT = null;
+// this page's id: a reconnect of the same page gets its phone slot back; another screen has to ask (claim=0)
+const sid = Math.random().toString(36).slice(2, 12);
+let take = AUTO;   // tests (?auto=1) always take the slot, like before
 
 $('role').textContent = role === 'caller' ? 'caller phone' : 'customer phone';
 $(role).hidden = false;
@@ -15,10 +18,18 @@ document.documentElement.lang = role === 'customer' ? 'el' : 'en';
 
 // ---------------------------------------------------------------- websocket
 function connect() {
-  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/call/' + role);
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/call/' + role + `?sid=${sid}` + (take ? '' : '&claim=0'));
   ws.binaryType = 'arraybuffer';
-  ws.onopen = () => { $('net').textContent = '● online'; $('net').className = 'on'; };
-  ws.onclose = () => { $('net').textContent = '○ offline'; $('net').className = 'bad'; setTimeout(connect, 1200); };
+  ws.onopen = () => { $('net').textContent = '● online'; $('net').className = 'on'; $('busy').hidden = true; $(role).hidden = false; take = AUTO; };
+  ws.onclose = (e) => {
+    $('net').textContent = '○ offline'; $('net').className = 'bad';
+    if (e.code === 4001 || e.code === 4000) {   // 4001: another screen is this phone · 4000: another screen took over
+      $('busyText').textContent = e.code === 4001 ? `The ${role} phone is open on another screen.` : `Another screen took over the ${role} phone.`;
+      $('busy').hidden = false; $(role).hidden = true; stopAudio();
+      return;
+    }
+    setTimeout(connect, 1200);
+  };
   ws.onmessage = (e) => {
     if (e.data instanceof ArrayBuffer) { if (audio) audio.player.port.postMessage(e.data, [e.data]); return; }
     const m = JSON.parse(e.data);
@@ -27,6 +38,7 @@ function connect() {
   };
 }
 const send = (o) => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
+$('takeover').onclick = () => { take = true; connect(); };
 
 // ---------------------------------------------------------------- audio
 async function startAudio() {
@@ -40,15 +52,18 @@ async function startAudio() {
   const player = new AudioWorkletNode(ctx, 'fylax-player', { numberOfInputs: 0, outputChannelCount: [2] });
   player.connect(ctx.destination);
   src.connect(cap);
+  // loudspeaker use: route the far end through Chrome's echo canceller once that path is up
+  const aecP = window.FylaxAEC ? window.FylaxAEC.route(ctx, player) : Promise.resolve({ close() {} });
   cap.port.onmessage = (e) => {
     if (e.data instanceof ArrayBuffer) { if (st.state === 'connected' && ws.readyState === 1) ws.send(e.data); return; }
     if (e.data.level !== undefined) { const el = $(role === 'caller' ? 'lvlCaller' : 'lvlCust'); if (el) el.style.width = Math.min(100, e.data.level * 220) + '%'; }
   };
   await ctx.resume();
-  audio = { ctx, stream, cap, player };
+  audio = { ctx, stream, cap, player, aecP };
 }
 function stopAudio() {
   if (!audio) return;
+  audio.aecP.then((r) => r.close());
   audio.player.port.postMessage('flush');
   audio.stream.getTracks().forEach((t) => t.stop());
   audio.ctx.close();
@@ -92,12 +107,17 @@ function renderCaller(prev) {
   const live = st.state === 'ringing' || st.state === 'connected';
   $('callerIdle').hidden = live; $('callerLive').hidden = !live;
   $('dial').disabled = !(st.state === 'armed' || st.state === 'ended' || st.state === 'idle');
-  $('callerHint').textContent = st.state === 'armed' ? 'armed from the dashboard · ready' : st.state === 'ended' ? 'call ended · arm again on the dashboard or call again' : '';
+  document.querySelectorAll('#pick .btn').forEach((b) => { b.classList.toggle('sel', b.dataset.s === (st.scenario || 'B')); b.disabled = live; });
+  $('callerHint').textContent = st.state === 'ended' ? 'call ended · call again, or pick the other role first' : 'ready · tap call';
+  const up = (st.phones || []).includes('customer');
+  $('custOnline').innerHTML = `customer phone: <span class="${up ? 'ok' : 'bad'}">${up ? '● online' : '○ not open'}</span>` +
+    (up ? '' : ` <span class="dim">· open ${esc(location.host)} on a laptop</span>`);
   $('callerStatus').textContent = st.state === 'ringing' ? 'ringing… · καλεί…' : 'connected · συνδέθηκε';
   if (AUTO && st.state === 'armed' && prev !== 'armed') setTimeout(() => $('dial').click(), 400);
 }
 $('dial').onclick = async () => { try { await startAudio(); } catch (e) { alert('microphone: ' + e.message); return; } send({ op: 'dial' }); };
 $('hangCaller').onclick = () => send({ op: 'hangup' });
+document.querySelectorAll('#pick .btn').forEach((b) => b.onclick = () => send({ op: 'arm', scenario: b.dataset.s }));
 $('muteCaller').onclick = (e) => setMute(e.target);
 
 // ---------------------------------------------------------------- customer

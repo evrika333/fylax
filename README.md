@@ -15,13 +15,31 @@ The key is in `data/access_key`.
 
 | Screen | URL |
 |---|---|
-| Laptop dashboard (projector, 1920×1080) | `https://fylax.fremmy.net/dashboard?k=KEY` |
+| **Split view** (laptop): the customer's phone, simulated and clickable, on the left + the live dashboard on the right | `https://fylax.fremmy.net/` |
+| **Call that phone** from any other phone (short link, = the caller page) | `https://fylax.fremmy.net/call` |
+| Laptop dashboard (projector, 1920×1080, check network + SME mode) | `https://fylax.fremmy.net/dashboard?k=KEY` |
 | Caller phone (teammate: scammer or BoC agent) | `https://fylax.fremmy.net/call/caller?k=KEY` |
 | Customer phone | `https://fylax.fremmy.net/call/customer?k=KEY` |
 
 Locally, `http://127.0.0.1:3300/...` works too (desktop browsers allow the mic on localhost).
 
 **Use headphones on both phones.** Browsers don't echo-cancel audio played through Web Audio. On a loudspeaker, each phone's mic picks the other side up again.
+Since 2026-11-28, the split view and the call pages route the far-end voice through a local WebRTC loopback (`web/aec.js`) in Chromium browsers (desktop Chrome/Edge, Android Chrome). Chrome's echo canceller then removes it, so the laptop can play the caller on its speakers. The in-call screen says "echo cancelling on" when this path is up. Safari/iOS and any failure fall back to the old direct playback.
+
+### Split view: one laptop + one other phone
+
+`/` shows the customer's phone (left) next to a compact live dashboard (right). The phone is a real customer-phone client (same socket, audio and payment API as `/call/customer`) inside a small clickable phone:
+- **Home**: clock, a Fylax widget (call verdict), apps: Phone (recents with Fylax's verdict), Messages, Safe Pay, Fylax. The bar at the bottom = home. A green pill in the status bar returns to a running call.
+- **Incoming call** (rings and buzzes once the page has had any click) → answer → in-call screen with the registry banner, nudges, mic level, mute, hang up. T2+ warnings cover the phone until acknowledged.
+- **Safe Pay** (demo bank): balance (the same cached BoC read the payment check uses, labelled REAL sandbox / MOCK), recent activity (Fylax ledger, synthetic), pay (saved payees, new payee + demo shortcuts, every tier's screen, SCA in a small popup window), card (freeze/unfreeze, mock).
+- **Fylax app**: the call right now + warning level, **"Is Bank of Cyprus calling me right now?"** (asks the call registry, logged on the dashboard), alerts, in-app call-back, freeze card, trusted contact, what Fylax checks.
+- **Messages**: the dashboard toggle *"BoC" SMS with a link* delivers a fake SMS. Tapping the link shows Fylax's sheet, and "delete and report" switches the signal off. *Remote-access app* puts a RemoteDesk icon on the home screen and *screen sharing* puts a red pill in the status bar. Both can be removed from the phone.
+
+The right side: call link + scenario controls, the 16 checks as a live pipeline, fused score + gauge + score-over-time chart (hover for each update) + "→ phone" (the last action sent), reasons, phone signals + payments (release/cancel), transcript, BoC/service calls, timeline/event log, wipe card. SME mode stays on `/dashboard`.
+
+**Calling it from another device**: open `fylax.fremmy.net/call` on any phone → pick **real BoC agent** (Call A) or **scammer, spoofs BoC** (Call B), which arms that scenario → **call the customer** → the phone on the laptop rings. The caller page shows whether the customer phone is online.
+
+**One phone at a time, politely**: the split view and `/call` don't take a phone slot another screen already holds. They show "open on another screen" with a **use this screen** button instead, so a visitor opening the public URL can't steal the demo phone. The same page reconnecting (network blip) gets its slot back automatically. A phone (touch screen ≤820 px) opening `/` gets a "☏ call the demo phone" landing and doesn't take the customer slot.
 
 ## Start, stop, logs
 
@@ -146,6 +164,7 @@ On the synthetic Greek TTS voice, Whisper hallucinated badly (WER 109%, one clip
 - `tests/test_cues.py`: 25 tests across Greek / no accents / Greeklish / English / Russian, negations ("never give the code"), ASR noise, and a benign Call A.
 - `tests/e2e/run-call.mjs`: three headless Chromium instances (dashboard 1920×1080, two phones at 390×844) with **fake microphones fed the scripted calls** (`bench/clips/script/*_caller.wav` / `*_customer.wav`, Piper TTS). It records the dashboard WebSocket stream. Results: **Call A 16/16, Call B 21/21** (also through `https://fylax.fremmy.net`). The redacted event streams are in `tests/e2e/out/events-*.json` (transcript text replaced by length + hash), with screenshots next to them (transcript blurred).
 - `tests/test_sme.py`: 10 tests on the SME batch (tiers with and without a call, the IBAN-change lock at a low score, second approver, new beneficiary, verification outcomes, submit holding back locked lines, the full demo flow).
+- `tests/e2e/run-live.mjs` (2026-11-28): the split view on a headless 1920×1080 "laptop" (fake mic) called from a 390×844 "device" on `/call`: role pick, ring + answer, registry banner, Fylax-app registry question, Safe Pay T3 hold + T4 block + freeze/unfreeze, fake SMS + link sheet + delete, RemoteDesk uninstall, hang-up wipe + recents, a second screen asking for the phone + take over / take back, Call A with a T0 payment through SCA, 1440×900 + 1180 px layouts, the phone landing. **52/52** on a staging copy (`BOC_MODE=mock`, speech models on). It makes payments, so point it at a staging copy, not the live service in real mode (`FYLAX_URL=http://127.0.0.1:3301 node run-live.mjs`). Not part of `run-all.sh`. Screenshots: `tests/e2e/out/live-*.png` (+ phone-only `live-phone-*.png`).
 - `tests/e2e/run-sme.mjs`: the SME flow on a headless 1920×1080 dashboard, clicked like the presenter would. **15/15**, locally and through `https://fylax.fremmy.net`. Screenshots: `tests/e2e/out/dashboard-SME-*.png`. It resets the batch at the end.
 - `tests/e2e/no-trace.sh` runs after each call. It greps `~/fylax`, `/tmp`, `/var/tmp` and the user journal for **every exact transcript string the call produced** (passed in through a pipe, never a file) and lists audio-like files written during the call. Result: none found.
 
@@ -168,7 +187,8 @@ On the synthetic Greek TTS voice, Whisper hallucinated badly (WER 109%, one clip
 app/        main.py (FastAPI routes + WebSockets) · session.py (call, relay, pipeline, payments, wipe)
             stt.py (VAD, ring buffers, Parakeet/Whisper) · cues.py · fusion.py · judge.py · boc.py · mocks.py · ledger.py · texts.py
             sme.py (SME supplier batch: master data, line scoring, verification, B2B submit)
-web/        dashboard.html/js/css (canvas nerve network + HUD) · call.html/js/css · audio-worklet.js · style.css
+web/        live.html/css + live.js (split-view dashboard) + phone.js (simulated customer phone) · aec.js (loopback echo cancelling)
+            dashboard.html/js/css (canvas nerve network + HUD) · call.html/js/css · audio-worklet.js · style.css
 config.toml all weights, tiers, hard rules, STT and LLM settings
 bench/      STT benchmarks, demo scripts, Piper voices + clips (clips/voices gitignored)
 tests/      unit tests · e2e/ (Playwright headless calls, no-trace check, local Chrome libs in .chromelibs/)

@@ -47,6 +47,7 @@ class Client:
 
     def __init__(self, ws: WebSocket, kind: str):
         self.ws, self.kind = ws, kind
+        self.sid = ""   # the page's random id: lets the same page reconnect to its phone slot
         self.q: asyncio.Queue = asyncio.Queue(maxsize=4000)
         self.task = asyncio.get_running_loop().create_task(self._writer())
 
@@ -179,7 +180,7 @@ class Hub:
         contact = "Τράπεζα Κύπρου · Bank of Cyprus" if s.caller_id.replace(" ", "").lstrip("+").removeprefix("357") in mocks.BOC_NUMBERS else ""
         return {"call_id": s.id, "state": s.state, "caller_id": s.caller_id, "contact": contact, "scenario": s.scenario,
                 "lang": s.lang, "registry": s.registry_hit, "banner": s.banner, "tier": s.last_risk.get("tier") if s.last_risk else "T0",
-                "demo_label": texts.DEMO_LABEL, "consent_text": texts.CONSENT}
+                "demo_label": texts.DEMO_LABEL, "consent_text": texts.CONSENT, "phones": sorted(self.phones)}
 
     # ---- scenario ---------------------------------------------------------------------
     async def arm(self, scenario: str, caller_id: str, lang: str):
@@ -677,7 +678,8 @@ class Hub:
         p.status = "completed" if res.get("code") == "CPLT" else "failed"
         p.ref = res.get("refNumber")
         if p.status == "completed":
-            self.ledger.record(p.iban, p.amount)
+            saved = next((x["label"] for x in SAVED_PAYEES if norm_iban(x["iban"]) == p.iban), None)
+            self.ledger.record(p.iban, p.amount, label=saved or "Fylax payment")   # address-book label only, never a new payee's name
         self.timeline(f"/execute → {res.get('code')} ref {p.ref}", "ok" if p.status == "completed" else "bad")
         self.node("boc", "pass", f"/payments/{{id}}/execute → {res.get('code')} · ref {p.ref}")
         self.audit("payment_executed", p, None)
@@ -689,8 +691,27 @@ class Hub:
         res = mocks.freeze_card(CUSTOMER["card_id"])
         self.emit_api({"method": "POST", "path": f"/mock/cards/{CUSTOMER['card_id']}/freeze", "status": 200, "ms": 2.0, "mock": True})
         self.timeline("card frozen by customer", "ok")
-        self.node("action", "fail", f"T4: card {CUSTOMER['card_id']} FROZEN (mock) · fraud team outreach queued")
+        self.node("action", "fail", f"card {CUSTOMER['card_id']} FROZEN by the customer (mock) · fraud team outreach queued")
         return res
+
+    def unfreeze(self) -> dict:
+        res = mocks.unfreeze_card(CUSTOMER["card_id"])
+        self.emit_api({"method": "POST", "path": f"/mock/cards/{CUSTOMER['card_id']}/unfreeze", "status": 200, "ms": 2.0, "mock": True})
+        self.timeline("card unfrozen by customer", "info")
+        return res
+
+    async def registry_check(self):
+        """The customer asks the Fylax app "is BoC calling me right now?": the same registry lookup as on answer."""
+        t = time.perf_counter()
+        await asyncio.sleep(0.03)
+        reg = self.registry.lookup(CUSTOMER["id"])
+        ms = (time.perf_counter() - t) * 1000
+        self.emit_api({"method": "GET", "path": f"/mock/boc-call-registry?customer={CUSTOMER['id']}", "status": 200, "ms": ms,
+                       "mock": True, "note": "asked from the Fylax app"})
+        yes = reg["boc_calling"]
+        self.timeline("Fylax app: customer asked \"is BoC calling me?\" → " + (f"YES ({reg['agent']})" if yes else "NO"),
+                      "ok" if yes else "bad")
+        self.phone("customer", {"type": "registry", "registry": reg, "text": texts.VERIFIED if yes else texts.NOT_CALLING})
 
     # ---- end of call: wipe ------------------------------------------------------------------
     async def end_call(self, by: str):
