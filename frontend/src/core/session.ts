@@ -70,6 +70,8 @@ export class SessionModel extends Emitter<SessionEvents> {
   /** summed weight of the patterns seen, per level (what the threshold chart shows) */
   evidence: Record<number, number> = {};
   owner = 97;
+  /** how normal the customer's behaviour looks, 0-100: lowered by every suspicious behaviour (its weight) and by a non-owner holding the phone */
+  normality = 97;
   readonly seen = new Map<string, Seen>();
   readonly riskCodes = new Set<string>();
   /** patterns switched on by hand ("simulate") or by the scenario player */
@@ -157,6 +159,8 @@ export class SessionModel extends Emitter<SessionEvents> {
     own = Math.max(3, Math.min(99, own));
     if (own < OWNER_LOCK && this.owner >= OWNER_LOCK && !replay) this.addFeed({ rel: this.relNow(ev), lv: Math.max(5, lv), text: `owner match ${own}%: not Andreas`, up: true });
     this.owner = own;
+    const suspicion = [...this.seen.keys()].reduce((s, id) => s + (PATTERN[id].level > 1 ? Math.max(0, PATTERN[id].w) : 0), 0);
+    this.normality = Math.max(3, Math.min(own, Math.round(97 - suspicion * 12)));
 
     this.emit('change', undefined);
     this.emit('level', {
@@ -187,6 +191,7 @@ export class SessionModel extends Emitter<SessionEvents> {
     for (const k of Object.keys(this.prevent) as PreventStepId[]) delete this.prevent[k];
     this.held = false;
     this.owner = 97;
+    this.normality = 97;
     if (this.guardian) this.guardian = { ...this.guardian, req: null };
     if (why) this.emit('reset', { why });   // the phone clears its Lemon overlays + lock
     this.riskCodes.clear(); this.simulated.clear(); this.fromScenario.clear(); this.seen.clear(); this.done.clear();

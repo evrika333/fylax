@@ -81,7 +81,7 @@ check('laptop: "Phone snatched" lit from the real jolt + spin', await lit('snatc
 check('phone: full-screen LOCKDOWN asking for the passcode', await until(ph, () => !!document.getElementById('block') && /passcode/.test(document.getElementById('blMsg').textContent)));
 check('phone: apps are blocked (the lockdown covers the screen)', await ph.evaluate(() => { const r = document.getElementById('aBank').getBoundingClientRect(); const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!el.closest('#block'); }));
 check('guardian asked right at the snatch', await until(ph, () => /asked to approve or block/.test(document.getElementById('blG')?.textContent || '')));
-check('laptop: owner meter says NOT Andreas', await until(lap, () => /NOT Andreas/.test(document.body.textContent)));
+check('laptop: behaviour meter says not normal', await until(lap, () => /not normal behaviour/.test(document.body.textContent)));
 check('laptop mirror: the lockdown screen', await mir(lap, (d) => !!d.getElementById('block')));
 check('/dashboard: floating mirror shows the lockdown too', await mir(dash, (d) => !!d.getElementById('block')));
 await feed(3600, (t) => ({ a: (t % 400) < 120 ? 6 : 0.5, r: 60, b: 60, g: 15 }));   // running away: 2.5 steps/s

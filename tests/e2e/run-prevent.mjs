@@ -94,7 +94,7 @@ try {
   await play('stolen');
   check('reset: overlays gone, level 1, unlocked', await until(lap, () => document.getElementById('phLemon').hidden && document.getElementById('lvNum').textContent === '1' && !document.getElementById('lemBadge').textContent.includes('locked'), 6000));
   check('guardian page back to idle after the reset', await until(gd, () => !document.getElementById('idle').hidden));
-  check('owner match drops below 40% → "NOT Andreas"', await until(lap, () => /NOT Andreas/.test(document.getElementById('owner').textContent), 40000));
+  check('behaviour meter drops below 40% → "not normal behaviour"', await until(lap, () => /not normal behaviour/.test(document.getElementById('owner').textContent), 40000));
   check('phone: "This doesn\'t look like Andreas" + locked', await until(lap, () => /doesn't look like Andreas/.test(document.getElementById('phLemon').textContent) && document.getElementById('lemBadge').textContent.includes('locked'), 6000));
   check('row: voice check skipped (not the owner)', await until(lap, (f) => eval(f)('voice').includes('s-skip'), 5000, row.toString()));
   check('guardian phone gets the stolen-phone request', await until(gd, () => !document.getElementById('req').hidden && /doesn't match Andreas/.test(document.getElementById('rqWhy').textContent), 8000));

@@ -25,6 +25,7 @@ check('laptop mirrors the phone', await until(lap, () => !!document.querySelecto
 await ph.tap('#aNews');
 check('the News app shows the investment article', await until(ph, () => /€350 back in 10 days/.test(document.getElementById('sNews')?.textContent || '')));
 check('Lemon view: "Read an investment promise" → level 2', await chip('investment_lure') && await until(lap, () => document.getElementById('lvNum').textContent === '2'));
+check('behaviour meter still high after the article', await lap.evaluate(() => parseInt(document.getElementById('owner').textContent.match(/(\d+)%/)[1]) >= 75));
 check('bank view: nothing yet', await lap.evaluate(() => /No account activity/.test(document.getElementById('bankView').textContent)));
 await ph.tap('#copyIban'); await sleep(2500);
 // 2. bank app, new recipient: level 4
@@ -48,6 +49,7 @@ await ph.tap('#bSend');
 check('send anyway → blocked by the scam-account API (reported 12× by 4 banks)', await until(ph, () => /reported 12 times by 4 banks/.test(document.getElementById('blocked')?.textContent || '')));
 check('Lemon view: "Known scam account" → level 7', await chip('mule') && await until(lap, () => document.getElementById('lvNum').textContent === '7'));
 check('bank view (no Lemon): 0 alerts, every check green, approved · sent', await until(lap, () => { const t = document.getElementById('bankView').textContent; return document.getElementById('bankAlerts').textContent === '0' && /approved · sent/.test(t) && /result: approved · no alert/.test(t) && !/Lemon|scam|level/i.test(t.replace('the bank on its own', '')); }));
+check('behaviour meter: from normal (97%) down to "not normal behaviour"', await lap.evaluate(() => { const t = document.getElementById('owner').textContent; return /not normal behaviour/.test(t) && parseInt(t.match(/(\d+)%/)[1]) < 40; }));
 check('Lemon view counts the behaviours it saw', await lap.evaluate(() => Number(document.querySelector('#lemonCount b').textContent) >= 5));
 await ph.tap('#callGuardian');
 check('call your guardian: the call screen', await until(ph, () => !!document.getElementById('calling')));
