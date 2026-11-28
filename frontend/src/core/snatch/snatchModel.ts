@@ -58,6 +58,8 @@ export interface SnatchView {
   ibanCheck: { left: number } | null;
   /** the payment was stopped through the banks' shared scam-account API; a guardian call is needed */
   blocked: { amount: number; name: string; reports: number; banks: number; kind: string; stage: 'blocked' | 'approved' | 'refused' } | null;
+  /** which screen is scrolled how far (0 top … 1 bottom), so the mirror scrolls along */
+  scroll: { key: string; r: number };
   /** payments as the bank receives them (the laptop's bank view shows these, without anything from Lemon) */
   payments: Array<{ id: string; amount: number; name: string; iban: string }>;
 }
@@ -71,7 +73,7 @@ const THREADS = (): SnatchView['threads'] => [
 export const blankView = (): SnatchView => ({
   screen: 'home', bankView: 'home', protection: { on: false, sub: 'tap to turn on protection' }, lockdown: false, block: null, moneyLock: null,
   form: { name: '', iban: '', amount: '' }, focus: '', sendMsg: null, limitMsg: null, calling: null, thread: -1, threads: THREADS(),
-  notice: null, ibanCheck: null, blocked: null, payments: [],
+  notice: null, ibanCheck: null, blocked: null, payments: [], scroll: { key: '', r: 0 },
 });
 
 interface SnatchEvents extends Record<string, unknown> { change: void; tap: { x: number; y: number } }
@@ -420,6 +422,9 @@ export class SnatchModel extends Emitter<SnatchEvents> {
     if (this.locked && this.guardian?.req?.status !== 'approve') this.set({ limitMsg: { text: "Locked by Lemon: limits can't change right now.", ok: false } });
     else this.set({ limitMsg: { text: 'Limit raised to €10,000 (demo).', ok: true } });
   }
+
+  /** the phone was scrolled: no re-render here, the mirror relay picks it up */
+  setScroll(key: string, r: number): void { this.view = { ...this.view, scroll: { key, r: Math.round(r * 1000) / 1000 } }; }
 
   dismissMoneyLock(): void { this.set({ moneyLock: null }); }
   call(name: string | null): void { this.set({ calling: name }); }

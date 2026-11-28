@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeftRight, ChevronLeft, CreditCard, Delete, FileText, Lock, PhoneCall, PhoneOff, Settings2, ShieldAlert, ShieldCheck } from 'lucide-react';
@@ -29,7 +30,7 @@ export function SnatchPhone({ view: v, model, taps = [], device = false }: { vie
           {v.screen === 'phone' && <Recents m={m} />}
           {v.screen === 'messages' && <Messages v={v} m={m} />}
           {v.screen === 'photos' && <Photos />}
-          {v.screen === 'news' && <News m={m} />}
+          {v.screen === 'news' && <News v={v} m={m} />}
         </motion.div>
       </AnimatePresence>
       {!device && <StatusBar tone={light ? 'dark' : 'light'} time={hhmm(now)} />}
@@ -79,6 +80,27 @@ function Home({ v, m, now }: { v: SnatchView; m?: SnatchModel; now: Date }) {
   );
 }
 
+/**
+ * Scroll mirroring: on the real phone, report how far this screen is scrolled; in a mirror, follow it.
+ * The position is a fraction (0 top … 1 bottom), so different screen heights still line up.
+ */
+function useMirrorScroll(key: string, v: SnatchView, m?: SnatchModel) {
+  const ref = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !m) return;
+    const onScroll = () => { const max = el.scrollHeight - el.clientHeight; m.setScroll(key, max > 0 ? el.scrollTop / max : 0); };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => el.removeEventListener('scroll', onScroll);
+  }, [key, m]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || m || v.scroll?.key !== key) return;
+    el.scrollTo({ top: v.scroll.r * (el.scrollHeight - el.clientHeight), behavior: 'smooth' });
+  }, [key, m, v.scroll?.key, v.scroll?.r]);
+  return ref;
+}
+
 const nav = (title: string, onBack?: () => void, backId?: string) => (
   <header className="grid grid-cols-[60px_1fr_60px] items-center px-2 pb-2 text-[#111]">
     <button type="button" id={backId} onClick={onBack} className="flex items-center text-[#0a84ff]" aria-label="back"><ChevronLeft className="h-7 w-7" strokeWidth={2.4} /></button>
@@ -109,6 +131,7 @@ function Calling({ name, onEnd }: { name: string; onEnd: () => void }) {
 }
 
 function Messages({ v, m }: { v: SnatchView; m?: SnatchModel }) {
+  const threadScroll = useMirrorScroll('thread-' + v.thread, v, m);
   const [text, setText] = useState('');
   const th = v.threads[v.thread];
   const send = () => { m?.sendMessage(text); setText(''); };
@@ -129,7 +152,7 @@ function Messages({ v, m }: { v: SnatchView; m?: SnatchModel }) {
       {th && (
         <div id="msThread" className="flex min-h-0 flex-1 flex-col">
           <header className="flex items-center gap-2 border-b border-black/8 px-2 pb-2"><button type="button" id="msBack" onClick={() => m?.openThread(-1)} className="text-[#0a84ff]" aria-label="back"><ChevronLeft className="h-7 w-7" /></button><b id="thName" className="text-[17px]">{th.name}</b></header>
-          <div id="thBody" className="th-b flex flex-1 flex-col gap-1.5 overflow-y-auto px-4 py-3">
+          <div ref={threadScroll as React.RefObject<HTMLDivElement>} id="thBody" className="th-b flex flex-1 flex-col gap-1.5 overflow-y-auto px-4 py-3">
             {th.msgs.map(([t, me], i) => <p key={i} className={cn('max-w-[78%] rounded-[20px] px-3.5 py-2 text-[15.5px]', me ? 'me self-end bg-[#0a84ff] text-white' : 'self-start bg-[#e9e9eb]')}>{t}</p>)}
           </div>
           <div className="th-in flex gap-2 px-3 pb-9 pt-2">
@@ -154,6 +177,7 @@ function Photos() {
 const TILES: Array<[BankView, string, typeof FileText]> = [['statement', 'Statement', FileText], ['transfer', 'Transfer', ArrowLeftRight], ['limits', 'Limits', Settings2], ['cards', 'Cards', CreditCard]];
 
 function Bank({ v, m }: { v: SnatchView; m?: SnatchModel }) {
+  const bankScroll = useMirrorScroll('bank-' + v.bankView, v, m);
   const field = (id: 'tName' | 'tIban' | 'tAmt', key: 'name' | 'iban' | 'amount', label: string, extra: Record<string, string> = {}) => (
     <FormField key={id} id={id} label={label} value={v.form[key]} focused={v.focus === id} extra={extra} m={m} fieldKey={key} />
   );
@@ -165,7 +189,7 @@ function Bank({ v, m }: { v: SnatchView; m?: SnatchModel }) {
         {v.bankView !== 'home' && <button type="button" id="bkBack" onClick={() => m?.go('home')} className="text-[#123a9c]" aria-label="back"><ChevronLeft className="h-7 w-7" /></button>}
         <b className="text-[19px]">Bank of Cyprus</b><span className="tag rounded-md border border-black/15 px-1.5 text-[10px] font-semibold uppercase text-black/50">demo bank</span>
       </header>
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-10">
+      <div ref={bankScroll as React.RefObject<HTMLDivElement>} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-10">
         {v.bankView === 'home' && (<>
           <div className="acct rounded-[22px] bg-[linear-gradient(150deg,#123a9c,#2b5bd7)] p-5 text-white shadow-[0_14px_30px_-12px_#123a9c]">
             <small className="text-[12px] text-white/75">Current account · Andreas Michael</small>
@@ -249,9 +273,10 @@ function Lockdown({ block, onKey }: { block: NonNullable<SnatchView['block']>; o
 }
 
 /** The News app: an investment article (the demo's lure). */
-function News({ m }: { m?: SnatchModel }) {
+function News({ v, m }: { v: SnatchView; m?: SnatchModel }) {
+  const ref = useMirrorScroll('news', v, m);
   return (
-    <section id="sNews" className="absolute inset-0 flex flex-col overflow-y-auto bg-white pt-[var(--top)] text-[#111]">
+    <section ref={ref as React.RefObject<HTMLElement>} id="sNews" className="absolute inset-0 flex flex-col overflow-y-auto bg-white pt-[var(--top)] text-[#111]">
       {nav('Cyprus Money Daily', () => m?.goHome())}
       <NewsArticle />
     </section>
