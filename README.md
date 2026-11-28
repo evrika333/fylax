@@ -17,7 +17,7 @@ The key is in `data/access_key`.
 
 | Screen | URL |
 |---|---|
-| **Split view** (laptop): the customer's phone, simulated and clickable, on the left + the live dashboard on the right | `https://fylax.fremmy.net/` |
+| **Split view** (laptop): the customer's phone, simulated and clickable, on the left + Lemon's 7 risk levels and behaviour map on the right | `https://fylax.fremmy.net/` |
 | **Call that phone** from any other phone (short link, = the caller page) | `https://fylax.fremmy.net/call` |
 | Laptop dashboard (projector, 1920×1080, check network + SME mode) | `https://fylax.fremmy.net/dashboard?k=KEY` |
 | Caller phone (teammate: scammer or BoC agent) | `https://fylax.fremmy.net/call/caller?k=KEY` |
@@ -37,7 +37,14 @@ Since 2026-11-28, the split view and the call pages route the far-end voice thro
 - **Lemon app**: the call right now + warning level, **"Is Bank of Cyprus calling me right now?"** (asks the call registry, logged on the dashboard), alerts, in-app call-back, freeze card, trusted contact, what Lemon checks.
 - **Messages**: the dashboard toggle *"BoC" SMS with a link* delivers a fake SMS. Tapping the link shows Lemon's sheet, and "delete and report" switches the signal off. *Remote-access app* puts a RemoteDesk icon on the home screen and *screen sharing* puts a red pill in the status bar. Both can be removed from the phone.
 
-The right side: call link + scenario controls, the 16 checks as a live pipeline, fused score + gauge + score-over-time chart (hover for each update) + "→ phone" (the last action sent), reasons, phone signals + payments (release/cancel), transcript, BoC/service calls, timeline/event log, wipe card. SME mode stays on `/dashboard`.
+**The right side (since 2026-11-28): Lemon's 7 behavioural levels.** A simple, light view that shows where the customer is in a scam and what protects them:
+- **Level now + ladder**: 1 Calm · 2 Contact · 3 Impersonation · 4 Pressure · 5 Access grab · 6 Money move · 7 Loss. The next level is outlined. The bank's own score/tier is shown small in the corner.
+- **Behaviour map**: a mind map with "you" in the middle, the 7 levels around it, and the 21 behavioural patterns that put someone on each level (unexpected call, spoofed number, "bank" SMS, "I'm from the bank", bank NOT calling, scam story, time pressure, secrecy, AI-judged script, code request, remote-app request, remote control on, bank app opened mid-call, "safe account", new payee, name mismatch, unusual amount/time, mule account, payment stopped; plus "verified bank call" and "usual payee" on level 1). A pattern lights up the moment it happens, with the caller's words when it came from speech, and is ticked off when it stops (SMS deleted, app removed, call ended). The next level's patterns are dashed: "what usually comes next". The caller's last line runs under the map.
+- **What to do now**: the protective steps for the current level, plus a preview of the next one. Some have a button that does it on the demo phone (hang up, ask Lemon if the bank is calling, in-app call-back, freeze card, uninstall the remote app, stop sharing, delete the SMS).
+- **What Lemon saw**: a short log of patterns and level changes for this call.
+- **Demo controls** (bottom bar): call link, scenario A/B, arm, end. "demo controls ▴" opens caller ID, language, the simulated phone signals, the demo clock, held payments (release/cancel) and system status.
+
+Your level = the highest level with a pattern seen in this call, raised to at least 6 when the bank holds a payment (T3) and to 7 when it blocks one (T4). A verified bank call clears "unexpected call", and opening the bank app during a verified call doesn't count. **Levels, patterns and actions are plain data in `web/levels.js`**: edit that file to plug in new behavioural research; the page (`web/lemon.js`, `web/lemon.css`) draws everything from it. The bank's detailed view (the 16 checks, score chart, transcript, API log, SME mode) is `/dashboard` ("bank view ↗" in the top bar).
 
 **Calling it from another device**: open `fylax.fremmy.net/call` on any phone → pick **real BoC agent** (Call A) or **scammer, spoofs BoC** (Call B), which arms that scenario → **call the customer** → the phone on the laptop rings. The caller page shows whether the customer phone is online.
 
@@ -166,7 +173,7 @@ On the synthetic Greek TTS voice, Whisper hallucinated badly (WER 109%, one clip
 - `tests/test_cues.py`: 25 tests across Greek / no accents / Greeklish / English / Russian, negations ("never give the code"), ASR noise, and a benign Call A.
 - `tests/e2e/run-call.mjs`: three headless Chromium instances (dashboard 1920×1080, two phones at 390×844) with **fake microphones fed the scripted calls** (`bench/clips/script/*_caller.wav` / `*_customer.wav`, Piper TTS). It records the dashboard WebSocket stream. Results: **Call A 16/16, Call B 21/21** (also through `https://fylax.fremmy.net`). The redacted event streams are in `tests/e2e/out/events-*.json` (transcript text replaced by length + hash), with screenshots next to them (transcript blurred).
 - `tests/test_sme.py`: 10 tests on the SME batch (tiers with and without a call, the IBAN-change lock at a low score, second approver, new beneficiary, verification outcomes, submit holding back locked lines, the full demo flow).
-- `tests/e2e/run-live.mjs` (2026-11-28): the split view on a headless 1920×1080 "laptop" (fake mic) called from a 390×844 "device" on `/call`: role pick, ring + answer, registry banner, Lemon-app registry question, bank-app T3 hold + T4 block + freeze/unfreeze, fake SMS + link sheet + delete, RemoteDesk uninstall, hang-up wipe + recents, a second screen asking for the phone + take over / take back, Call A with a T0 payment through SCA, 1440×900 + 1180 px layouts, the phone landing. **52/52** on a staging copy (`BOC_MODE=mock`, speech models on). It makes payments, so point it at a staging copy, not the live service in real mode (`FYLAX_URL=http://127.0.0.1:3301 node run-live.mjs`). Not part of `run-all.sh`. Screenshots: `tests/e2e/out/live-*.png` (+ phone-only `live-phone-*.png`).
+- `tests/e2e/run-live.mjs` (2026-11-28): the split view on a headless 1920×1080 "laptop" (fake mic) called from a 390×844 "device" on `/call`: role pick, ring + answer, registry banner, Lemon-app registry question, bank-app T3 hold + T4 block + freeze/unfreeze, fake SMS + link sheet + delete, RemoteDesk uninstall, hang-up wipe + recents, a second screen asking for the phone + take over / take back, Call A with a T0 payment through SCA, 1440×900 + 1180 px layouts, the phone landing. Since the Lemon side: also the level, the lit patterns, the actions (the hang-up button) and a no-overlap check of the map at 1440×900. **68/68** on a staging copy (`BOC_MODE=mock`, speech models on). It makes payments, so point it at a staging copy, not the live service in real mode (`FYLAX_URL=http://127.0.0.1:3301 node run-live.mjs`). Not part of `run-all.sh`. Screenshots: `tests/e2e/out/live-*.png` (+ phone-only `live-phone-*.png`).
 - `tests/e2e/run-sme.mjs`: the SME flow on a headless 1920×1080 dashboard, clicked like the presenter would. **15/15**, locally and through `https://fylax.fremmy.net`. Screenshots: `tests/e2e/out/dashboard-SME-*.png`. It resets the batch at the end.
 - `tests/e2e/no-trace.sh` runs after each call. It greps `~/fylax`, `/tmp`, `/var/tmp` and the user journal for **every exact transcript string the call produced** (passed in through a pipe, never a file) and lists audio-like files written during the call. Result: none found.
 
@@ -189,7 +196,7 @@ On the synthetic Greek TTS voice, Whisper hallucinated badly (WER 109%, one clip
 app/        main.py (FastAPI routes + WebSockets) · session.py (call, relay, pipeline, payments, wipe)
             stt.py (VAD, ring buffers, Parakeet/Whisper) · cues.py · fusion.py · judge.py · boc.py · mocks.py · ledger.py · texts.py
             sme.py (SME supplier batch: master data, line scoring, verification, B2B submit)
-web/        live.html/css + live.js (split-view dashboard) + phone.js (simulated customer phone) · aec.js (loopback echo cancelling)
+web/        live.html/css + lemon.js/css + levels.js (split view: 7 levels, behaviour map) + phone.js (simulated customer phone) · aec.js (loopback echo cancelling)
             dashboard.html/js/css (canvas nerve network + HUD) · call.html/js/css · audio-worklet.js · style.css
 config.toml all weights, tiers, hard rules, STT and LLM settings
 bench/      STT benchmarks, demo scripts, Piper voices + clips (clips/voices gitignored)

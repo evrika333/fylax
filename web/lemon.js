@@ -265,6 +265,7 @@ const PHONE = {
   stopshare() { send({ op: 'device', key: 'screen_share', on: false }); },
   deletesms() { send({ op: 'device', key: 'boc_sms_link', on: false }); },
 };
+let lastActions = '', lastFeed = -1;
 function renderActions() {
   const live = liveSignals(), L = LV[level];
   $('actFor').innerHTML = `level ${level} · ${esc(L.name)}`;
@@ -277,6 +278,8 @@ function renderActions() {
   }).join('');
   const nx = LV[level + 1], na = nx && (ACTIONS[level + 1] || [])[0];
   if (na) html += `<div class="act later"><span class="n">${nx.n}</span><b>If it gets to “${esc(nx.name)}”</b><span></span><span class="s">${esc(na.t)}. ${esc(na.s)}</span></div>`;
+  if (html === lastActions) return;   // unchanged: don't restart the fade-in on every event
+  lastActions = html;
   $('actions').innerHTML = html;
   $('actions').querySelectorAll('[data-do]').forEach((b) => b.onclick = () => {
     const k = b.dataset.do; PHONE[k]?.(); done.add(k);
@@ -286,6 +289,9 @@ function renderActions() {
 }
 function addFeed(f) { feed.push(f); if (feed.length > 80) feed.shift(); }
 function renderFeed() {
+  const key = feed.length ? feed.length + '|' + feed.at(-1).text : 0;
+  if (key === lastFeed) return;
+  lastFeed = key;
   $('feed').innerHTML = feed.length ? feed.slice().reverse().map((f) => `<div class="f${f.ok ? ' ok' : ''}" style="--c:${LV[f.lv]?.color}"><span class="t">${fmtRel(f.rel)}</span>` +
     `<span class="l">${f.ok ? '✓' : f.lv}</span><span>${f.up ? '<b>' + esc(f.text) + '</b>' : esc(f.text)}</span></div>`).join('')
     : '<div class="fempty">Nothing yet. Call the phone and watch the map light up.</div>';

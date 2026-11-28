@@ -137,6 +137,7 @@ body.live #dash { position: relative; min-width: 0; min-height: 0; padding: 14px
 .pbtn.sel { background: var(--lemon); border-color: var(--lemon-d); }
 .pbtn:disabled { opacity: .45; cursor: default; }
 .feed { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; font-size: 12.5px; }
+.feed .f:not(:first-child) { animation: none !important; }
 .feed .f { display: grid; grid-template-columns: 3.6em 1.6em 1fr; gap: 6px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid #f0eee6; animation: lineIn .3s; color: var(--ink2); }
 .feed .f .t { color: var(--ink3); font-variant-numeric: tabular-nums; }
 .feed .f .l { width: 1.6em; height: 1.6em; border-radius: 6px; display: grid; place-items: center; color: #fff; background: var(--c); font-size: 11px; font-weight: 700; }
