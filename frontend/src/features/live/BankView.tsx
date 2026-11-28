@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown } from 'lucide-react';
 import { eur, hhmm } from '@/core/format';
 import type { Payment } from '@/core/protocol';
 import type { SessionModel } from '@/core/session';
@@ -9,13 +9,18 @@ import { useModel } from '@/stores/useModel';
 import { Card, CardHeader } from '@/ui/Card';
 import { cn } from '@/ui/cn';
 
-/** what a payment looks like to the bank without Lemon: a request, then sent (no flags, no reasons) */
-const plainStatus = (p: Payment) => (p.status === 'completed' ? 'sent' : p.status === 'cancelled' ? 'cancelled by the customer' : 'payment requested');
+/** the bank's own, normal checks on a transfer: without Lemon they all pass for a small scam payment */
+const BANK_CHECKS = (p: Payment) => [
+  `amount within the daily limit (${eur(p.amount)} of €2,000)`,
+  'valid IBAN format',
+  'account in good standing',
+  "payee not on the bank's own blocklist",
+];
 
 /**
  * The Bank view: the customer's account as the bank sees it if Lemon were not there. Nothing from
- * Lemon (no levels, no behaviour, no warnings): only account activity. Each payment request shows up
- * as a "Something happened" box; open it for the plain bank details.
+ * Lemon: only account activity and the bank's own checks. For the story's €200 transfer every check
+ * passes: 0 alerts, approved, sent.
  */
 export function BankView({ session }: { session: SessionModel }) {
   useModel(session);
@@ -32,8 +37,12 @@ export function BankView({ session }: { session: SessionModel }) {
   for (const p of pays) if (!seenAt.has(p.id)) seenAt.set(p.id, hhmm());
   return (
     <Card id="bankView" className="flex min-h-0 flex-col">
-      <CardHeader title="Bank view" />
-      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4 pt-1">
+      <CardHeader title="Bank view" note="the bank on its own" />
+      <div className="mx-4 mb-3 flex items-center gap-4 rounded-2xl bg-surface-2 px-4 py-3">
+        <b id="bankAlerts" className="text-5xl font-black text-ink tabular">0</b>
+        <span className="text-sm leading-snug text-muted"><b className="block text-base text-ink">alerts</b>the bank's own checks see nothing unusual</span>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 pb-4">
         <AnimatePresence initial={false}>
           {pays.slice().reverse().map((p) => (
             <motion.button key={p.id} type="button" data-pay={p.id} onClick={() => setOpen(open === p.id ? null : p.id)} aria-expanded={open === p.id}
@@ -43,16 +52,18 @@ export function BankView({ session }: { session: SessionModel }) {
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-surface-2 text-ink"><ArrowUpRight className="h-5 w-5" /></span>
                 <span className="min-w-0 flex-1">
                   <b className="block text-base font-extrabold text-ink">Something happened</b>
-                  <span className="block truncate text-sm text-muted">{plainStatus(p)} · {seenAt.get(p.id)}</span>
+                  <span className="block truncate text-sm text-muted">transfer {eur(p.amount)} · {p.status === 'cancelled' ? 'cancelled' : 'approved · sent'} · {seenAt.get(p.id)}</span>
                 </span>
                 <ChevronDown className={cn('h-5 w-5 text-muted transition-transform', open === p.id && 'rotate-180')} />
               </span>
+              <ul className="mt-3 flex flex-col gap-1 border-t border-line pt-3 text-sm">
+                {BANK_CHECKS(p).map((c) => <li key={c} className="flex items-center gap-2 text-ink"><Check className="h-4 w-4 shrink-0 text-ok" strokeWidth={3} />{c}</li>)}
+                <li className="mt-1 font-bold text-ink">result: approved · no alert</li>
+              </ul>
               {open === p.id && (
                 <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-line pt-3 text-sm">
-                  <dt className="text-muted">amount</dt><dd className="font-semibold text-ink tabular">{eur(p.amount)}</dd>
                   <dt className="text-muted">to</dt><dd className="truncate font-semibold text-ink">{p.name}</dd>
                   {p.iban && <><dt className="text-muted">IBAN</dt><dd className="truncate text-ink tabular">{p.iban}</dd></>}
-                  <dt className="text-muted">status</dt><dd className="text-ink">{plainStatus(p)}</dd>
                 </dl>
               )}
             </motion.button>

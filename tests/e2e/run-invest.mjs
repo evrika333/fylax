@@ -27,29 +27,34 @@ check('the News app shows the investment article', await until(ph, () => /€350
 check('Lemon view: "Read an investment promise" → level 2', await chip('investment_lure') && await until(lap, () => document.getElementById('lvNum').textContent === '2'));
 check('bank view: nothing yet', await lap.evaluate(() => /No account activity/.test(document.getElementById('bankView').textContent)));
 await ph.tap('#copyIban'); await sleep(2500);
-// 2. straight to the bank app, new transfer
+// 2. bank app, new recipient: level 4
 await ph.tap('[aria-label="home"]'); await ph.tap('#aBank'); await ph.tap('[data-go="transfer"]');
-check('Lemon view: "From the article straight to a payment" → level 6', await chip('lure_to_payment') && (await lvl()) === 6);
-check('phone: Lemon warning banner', await until(ph, () => /Guaranteed returns are a classic scam/.test(document.getElementById('lemonNotice')?.textContent || '')));
+check('Lemon view: "From the article to a new recipient" → level 4', await chip('lure_to_payment') && await until(lap, () => document.getElementById('lvNum').textContent === '4'));
 check('the hidden simulated phone stays quiet (no overlay, no voice check)', await lap.evaluate(() => document.getElementById('phLemon')?.hidden !== false));
-// 3. he hesitates
-await sleep(9500);
-check('Lemon view: hesitation on the transfer form', await chip('idle_on_review'));
-// 4. fills in and sends €200
+// 3. he types the payee and pastes the article's IBAN: level 5 + Lemon's question, answers locked while reading
 await ph.tap('#tName'); await ph.keyboard.type('Nordic Yield Partners UAB');
-await ph.tap('#tIban'); await ph.keyboard.type('LT123250045712904471');
+await ph.tap('#tIban');
+await ph.evaluate((iban) => { const el = document.getElementById('tIban'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(el, iban); el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste', data: iban })); }, 'LT343250045712904471');
+check('IBAN pasted from the article → level 5', await chip('iban_from_article') && await until(lap, () => document.getElementById('lvNum').textContent === '5'));
+check('phone: Lemon asks "Is this IBAN from the article?"', await until(ph, () => /from the article you just read/.test(document.getElementById('ibanCheck')?.textContent || '')));
+check('the answers are locked while he reads', await ph.evaluate(() => document.getElementById('ibanYes').disabled && /you can answer in/.test(document.getElementById('ibanLock').textContent)));
+check('answers unlock after the reading time', await until(ph, () => !document.getElementById('ibanYes')?.disabled, 12000));
+await ph.tap('#ibanYes');
+check('he confirms it is from the article → level 6', await chip('confirms_article') && await until(lap, () => document.getElementById('lvNum').textContent === '6'));
+check('phone: "please don\'t send"', await until(ph, () => /don't send/.test(document.getElementById('lemonNotice')?.textContent || '')));
+// 4. sends it anyway: the banks' scam-account API blocks it → level 7, a guardian call is needed
 await ph.tap('#tAmt'); await ph.keyboard.type('200');
 await ph.tap('#bSend');
-check('phone: Lemon pauses the payment and asks', await until(ph, () => /promise you a return/.test(document.getElementById('investCheck')?.textContent || '')));
-check('Lemon view: "New payee"', await chip('new_payee'));
-check('bank view (no Lemon): a plain €200 transfer, sent, nothing flagged', await until(lap, () => { const t = document.getElementById('bankView').textContent; return /Something happened/.test(t) && /sent/.test(t) && !/level|Lemon|scam/i.test(t); }));
-await ph.tap('#checkYes');
-check('phone: "This is an investment scam", payment stopped', await until(ph, () => document.getElementById('investCheck')?.dataset.stage === 'scam'));
-check('Lemon view: "Payment stopped" → level 7', await chip('stopped') && await until(lap, () => document.getElementById('lvNum').textContent === '7'));
-check('narration bar tells the story', /Investment article/.test(await lap.textContent('#scnBar')));
+check('send anyway → blocked by the scam-account API (reported 12× by 4 banks)', await until(ph, () => /reported 12 times by 4 banks/.test(document.getElementById('blocked')?.textContent || '')));
+check('Lemon view: "Known scam account" → level 7', await chip('mule') && await until(lap, () => document.getElementById('lvNum').textContent === '7'));
+check('bank view (no Lemon): 0 alerts, every check green, approved · sent', await until(lap, () => { const t = document.getElementById('bankView').textContent; return document.getElementById('bankAlerts').textContent === '0' && /approved · sent/.test(t) && /result: approved · no alert/.test(t) && !/Lemon|scam|level/i.test(t.replace('the bank on its own', '')); }));
+check('Lemon view counts the behaviours it saw', await lap.evaluate(() => Number(document.querySelector('#lemonCount b').textContent) >= 5));
+await ph.tap('#callGuardian');
+check('call your guardian: the call screen', await until(ph, () => !!document.getElementById('calling')));
+check('Eleni (stand-in, no guardian phone open) blocks it', await until(ph, () => document.getElementById('blocked')?.dataset.stage === 'refused', 10000));
 await lap.screenshot({ path: `${OUT}/invest-laptop.png` });
 await ph.screenshot({ path: `${OUT}/invest-phone.png` });
-await ph.tap('#checkDone');
+await ph.tap('#blockedClose');
 await lap.click('#reset'); await sleep(800);
 check('no page errors', !errs.length, errs.join(' | '));
 await b.close(); console.log(`\n${pass}/${pass + fail} passed`); process.exit(fail ? 1 : 0);

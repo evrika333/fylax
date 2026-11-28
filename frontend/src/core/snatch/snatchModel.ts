@@ -22,8 +22,9 @@ const OWNER_KEY_MS = 280;   // demo profile: Andreas's median time between keys
 const KEY_BAND = 0.35;      // ±35% counts as his rhythm
 const PIN = '1234';         // demo passcode
 /** the investment article on the News app (the demo's lure) */
-export const ARTICLE = { payee: 'Nordic Yield Partners UAB', iban: 'LT12 3250 0457 1290 4471', reference: 'INVEST10', stake: 200, payout: 350, days: 10 };
+export const ARTICLE = { payee: 'Nordic Yield Partners UAB', iban: 'LT34 3250 0457 1290 4471', reference: 'INVEST10', stake: 200, payout: 350, days: 10 };
 const LURE_WINDOW_MS = 120_000;   // a transfer opened this soon after the article counts as "straight from the article"
+const READ_LOCK_S = 8;            // Lemon's question can't be answered before it has been read for this long
 const HESITATION_MS = 8_000;      // this long without touching the transfer form = hesitation
 const INVEST_SCENARIO = 'Investment article · live phone';
 const OWN: Record<string, number> = Object.fromEntries(PATTERNS.map((p) => [p.id, p.own || 0]));
@@ -53,8 +54,10 @@ export interface SnatchView {
   threads: Array<{ name: string; msgs: Array<[string, boolean]> }>;
   /** a Lemon notification banner at the top of the phone */
   notice: { title: string; body: string } | null;
-  /** Lemon's check before an investment-scam payment goes out */
-  check: { stage: 'ask' | 'scam' | 'held'; amount: number; name: string } | null;
+  /** Lemon's question after the article's IBAN is pasted: the answers unlock after `left` seconds of reading */
+  ibanCheck: { left: number } | null;
+  /** the payment was stopped through the banks' shared scam-account API; a guardian call is needed */
+  blocked: { amount: number; name: string; reports: number; banks: number; kind: string; stage: 'blocked' | 'approved' | 'refused' } | null;
   /** payments as the bank receives them (the laptop's bank view shows these, without anything from Lemon) */
   payments: Array<{ id: string; amount: number; name: string; iban: string }>;
 }
@@ -68,7 +71,7 @@ const THREADS = (): SnatchView['threads'] => [
 export const blankView = (): SnatchView => ({
   screen: 'home', bankView: 'home', protection: { on: false, sub: 'tap to turn on protection' }, lockdown: false, block: null, moneyLock: null,
   form: { name: '', iban: '', amount: '' }, focus: '', sendMsg: null, limitMsg: null, calling: null, thread: -1, threads: THREADS(),
-  notice: null, check: null, payments: [],
+  notice: null, ibanCheck: null, blocked: null, payments: [],
 });
 
 interface SnatchEvents extends Record<string, unknown> { change: void; tap: { x: number; y: number } }
@@ -90,6 +93,7 @@ export class SnatchModel extends Emitter<SnatchEvents> {
   private firstAction = '';
   /** the investment-article story: when the article was last open, and the transfer form's activity */
   private lure = { readAt: 0, leftAt: 0, lastInput: 0, returns: 0 };
+  private readTimer = 0;
   private noticeTimer = 0;
   private keys = { last: 0, gaps: [] as number[], field: '', judged: false };
   private movingFallback = 0;
@@ -161,6 +165,7 @@ export class SnatchModel extends Emitter<SnatchEvents> {
     this.pin = ''; this.wrongPins = 0; this.firstAction = '';
     this.keys = { last: 0, gaps: [], field: '', judged: false };
     this.lure = { readAt: 0, leftAt: 0, lastInput: 0, returns: 0 };
+    clearInterval(this.readTimer);
     this.view = { ...blankView(), protection: this.view.protection };
     this.begin();
   }
@@ -273,11 +278,16 @@ export class SnatchModel extends Emitter<SnatchEvents> {
     this.set({ bankView: v, focus: v === 'transfer' ? 'tName' : '' });
   }
 
-  setField(field: keyof SnatchView['form'], value: string): void { this.lure.lastInput = Date.now(); this.set({ form: { ...this.view.form, [field]: value } }); }
+  setField(field: keyof SnatchView['form'], value: string): void {
+    this.lure.lastInput = Date.now();
+    this.set({ form: { ...this.view.form, [field]: value } });
+    if (field === 'iban' && this.sent.has('lure_to_payment') && value.replace(/\s/g, '').toUpperCase() === ARTICLE.iban.replace(/\s/g, '')) this.ibanFromArticle('typed');
+  }
   setFocus(id: string): void { this.lure.lastInput = Date.now(); if (this.view.focus !== id) this.set({ focus: id }); }
 
   /** keystroke timing across the transfer form (only single typed characters count) */
   onKey(fieldId: string, inputType: string, data: string | null): void {
+    if (fieldId === 'tIban' && inputType === 'insertFromPaste' && this.sent.has('lure_to_payment')) this.ibanFromArticle('pasted');
     if (this.detector.phase !== 'stolen') return;   // the owner's own typing before a snatch isn't judged
     const t = performance.now();
     if (inputType === 'insertFromPaste' && fieldId === 'tIban') {
@@ -303,7 +313,7 @@ export class SnatchModel extends Emitter<SnatchEvents> {
     if (this.detector.phase !== 'stolen') {
       // the bank receives the request either way (the laptop's bank view: what the bank sees without Lemon)
       this.set({ payments: [...this.view.payments, { id: 'p' + Date.now(), amount: amt, name: name.trim(), iban: iban.trim() }] });
-      if (this.sent.has('investment_lure') || this.sent.has('lure_to_payment')) return this.investmentCheck(amt, name.trim());
+      if (this.sent.has('investment_lure') || this.sent.has('lure_to_payment')) { void this.apiCheck(amt, name.trim(), iban.trim()); return; }
       return this.set({ sendMsg: { text: 'Demo: would be sent. No real money moves.', ok: true } });
     }
     const pct = Math.round((amt / BALANCE) * 100);
@@ -339,39 +349,62 @@ export class SnatchModel extends Emitter<SnatchEvents> {
     this.lure.lastInput = Date.now();
     const since = this.lure.leftAt ? Date.now() - this.lure.leftAt : Infinity;
     if (!this.sent.has('investment_lure') || since > LURE_WINDOW_MS) return;
-    this.pattern('lure_to_payment', `Real: ${Math.max(1, Math.round(since / 1000))} s after reading the investment article he opens a new transfer to an unknown account. The amount is small; the behaviour is not.`, INVEST_SCENARIO);
-    this.notify('Lemon · careful', `You opened a transfer right after an article promising €${ARTICLE.payout} for €${ARTICLE.stake}. Guaranteed returns are a classic scam.`);
+    this.pattern('lure_to_payment', `Real: ${Math.max(1, Math.round(since / 1000))} s after reading the investment article he opens a transfer to a new recipient. Lemon starts watching this payment.`, INVEST_SCENARIO);
   }
 
   /** long pauses on the transfer form while the article's promise is fresh */
   private watchHesitation(): void {
     const v = this.view;
-    if (v.screen !== 'bank' || v.bankView !== 'transfer' || !this.sent.has('lure_to_payment') || this.sent.has('idle_on_review') || v.check) return;
+    if (v.screen !== 'bank' || v.bankView !== 'transfer' || !this.sent.has('lure_to_payment') || this.sent.has('idle_on_review') || v.ibanCheck || v.blocked) return;
     const idle = Date.now() - this.lure.lastInput;
     if (idle < HESITATION_MS) return;
     this.pattern('idle_on_review', `Real: ${Math.round(idle / 1000)} s without touching the transfer form. He hesitates: unsure, re-reading, half-convinced.`, INVEST_SCENARIO);
   }
 
-  /** Lemon pauses the payment and asks one question */
-  private investmentCheck(amount: number, name: string): void {
-    this.pattern('new_payee', `He sends €${amount} to "${name}": a new payee he has never paid. The bank alone would let it through.`, INVEST_SCENARIO);
-    this.set({ check: { stage: 'ask', amount, name }, notice: null });
+  /** the IBAN of the article lands in the transfer: Lemon asks, and the answers stay locked until it has been read */
+  private ibanFromArticle(how: 'pasted' | 'typed'): void {
+    if (this.sent.has('iban_from_article')) return;
+    this.pattern('iban_from_article', `Real input: the recipient's IBAN was ${how} straight from the investment article. Lemon asks him where it comes from.`, INVEST_SCENARIO);
+    clearInterval(this.readTimer);
+    this.set({ ibanCheck: { left: READ_LOCK_S }, notice: null });
+    this.readTimer = window.setInterval(() => {
+      const c = this.view.ibanCheck;
+      if (!c || c.left <= 0) return clearInterval(this.readTimer);
+      this.set({ ibanCheck: { left: c.left - 1 } });
+    }, 1000);
   }
 
-  answerCheck(promised: boolean): void {
-    const c = this.view.check;
-    if (!c || c.stage !== 'ask') return;
-    if (promised) {
-      this.pattern('stopped', `He answers yes: an article promised €${ARTICLE.payout} back for €${c.amount}. That is an investment scam. Lemon stops the payment and tells his daughter.`, INVEST_SCENARIO);
-      this.send({ op: 'guardian_request', level: 7, reasons: ['Read an investment promise', 'From the article straight to a payment', 'New payee'], why: 'an investment scam: an article promised a fixed high return', amount: c.amount });
-      this.set({ check: { ...c, stage: 'scam' } });
-    } else {
-      this.pattern('stopped', `He answers no, but reading an investment promise and paying a new account straight after is the scam pattern. Lemon holds the €${c.amount} for 24 h until the bank calls him back.`, INVEST_SCENARIO);
-      this.set({ check: { ...c, stage: 'held' } });
+  answerIban(fromArticle: boolean): void {
+    const c = this.view.ibanCheck;
+    if (!c || c.left > 0) return;   // locked until it has been read
+    clearInterval(this.readTimer);
+    this.set({ ibanCheck: null });
+    if (fromArticle) {
+      this.pattern('confirms_article', `He confirms: the IBAN is from the article promising €${ARTICLE.payout} for €${ARTICLE.stake}. Lemon advises him not to send.`, INVEST_SCENARIO);
+      this.notify('Lemon · please don\'t send', `Nobody can guarantee a 75% return in ${ARTICLE.days} days. If you send it anyway, Lemon checks the account with the banks first.`);
     }
   }
 
-  closeCheck(): void { this.set({ check: null, bankView: 'home', form: { name: '', iban: '', amount: '' } }); }
+  /** "send anyway": Lemon checks the recipient with the banks' shared scam-account API, and blocks */
+  private async apiCheck(amount: number, name: string, iban: string): Promise<void> {
+    this.pattern('new_payee', `He sends €${amount} to "${name}" anyway: a new payee he has never paid. The bank alone would let it through.`, INVEST_SCENARIO);
+    let r: { listed?: boolean; reports?: number; banks?: number; kind?: string } = {};
+    try { r = await (await fetch(`/mock/consortium/iban-risk?iban=${encodeURIComponent(iban.replace(/\s/g, ''))}`)).json(); } catch { /* offline: block anyway */ }
+    const reports = r.reports || 0, banks = r.banks || 0, kind = r.kind || 'fraud';
+    this.pattern(r.listed ? 'mule' : 'stopped', r.listed
+      ? `Lemon checks the IBAN with the banks' shared scam-account API: reported ${reports} times by ${banks} banks (${kind}). The €${amount} is blocked; only a call with his guardian can release it.`
+      : `Lemon holds the €${amount}: everything he did points to an investment scam. Only a call with his guardian can release it.`, INVEST_SCENARIO);
+    this.send({ op: 'guardian_request', level: 7, reasons: ['Read an investment promise', 'IBAN taken from the article', r.listed ? `IBAN reported ${reports}× by ${banks} banks` : 'New payee'], why: 'an investment scam: the payee is a reported scam account', amount });
+    this.set({ blocked: { amount, name, reports, banks, kind, stage: 'blocked' }, notice: null });
+  }
+
+  /** the blocked screen's "call your guardian": the call screen; the guardian answers on her phone */
+  callGuardian(): void {
+    this.set({ calling: this.guardian?.guardian?.name || 'Eleni Michael' });
+    // no guardian phone open (/guardian): a stand-in Eleni answers, hears the story and blocks it
+    if (!this.guardian?.online) setTimeout(() => this.send({ op: 'guardian_answer', id: this.guardian?.req?.id || '', verdict: 'block' }), 4500);
+  }
+  closeBlocked(): void { this.set({ blocked: null, bankView: 'home', form: { name: '', iban: '', amount: '' } }); }
 
   private notify(title: string, body: string): void {
     clearTimeout(this.noticeTimer);
@@ -418,6 +451,8 @@ export class SnatchModel extends Emitter<SnatchEvents> {
     if (this.view.block) this.set({ block: { ...this.view.block, guardian: line, msg: ev.status === 'block' && this.view.lockdown ? 'Blocked by the guardian. The card is frozen.' : this.view.block.msg } });
     if (this.view.moneyLock) this.set({ moneyLock: { ...this.view.moneyLock, guardian: line, approved: ev.status === 'approve' } });
     if (ev.status === 'approve' && this.locked) this.unlock('guardian');
+    const b = this.view.blocked;
+    if (b && (ev.status === 'approve' || ev.status === 'block')) this.set({ blocked: { ...b, stage: ev.status === 'approve' ? 'approved' : 'refused' }, calling: null });
   }
 
   private relayMotion(): void {

@@ -29,9 +29,9 @@ export function ThreatLevelBar({ level, onSelect, size = 'md' }: { level: number
               title={`${l.n} · ${l.name} · ${l.el}`}
               style={{ clipPath: arrow(first, last), paddingLeft: first ? 14 : TIP + 10, paddingRight: last ? 12 : TIP + 4 }}
               className={cn(
-                'relative flex w-full flex-col items-start justify-end overflow-hidden text-left transition-colors duration-300',
+                'relative flex w-full flex-col items-center justify-center overflow-hidden text-center transition-colors duration-300',
                 first && 'rounded-l-2xl', last && 'rounded-r-2xl',
-                lg ? 'h-28 pb-3 compact:h-20 compact:pb-2' : 'h-14 pb-2 compact:h-11 compact:pb-1.5',
+                lg ? 'h-28 compact:h-20' : 'h-14 compact:h-11',
                 state === 'reached' && 'bg-[color-mix(in_srgb,var(--c)_24%,var(--surface-2))]',
                 state === 'next' && 'bg-[color-mix(in_srgb,var(--c)_12%,var(--surface-2))]',
                 !state && 'bg-surface-2',
@@ -40,8 +40,8 @@ export function ThreatLevelBar({ level, onSelect, size = 'md' }: { level: number
               {state === 'current' && (
                 <motion.span layoutId="level-current" className="absolute inset-0 bg-[var(--c)]" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />
               )}
-              <span className={cn('relative font-extrabold tabular', lg ? 'text-4xl leading-none compact:text-3xl' : 'text-sm', state === 'current' ? 'text-[var(--fg)]' : 'text-ink')}>{l.n}</span>
-              <span className={cn('relative w-full truncate font-semibold', lg ? 'mt-1 text-[0.8rem] tracking-[-0.03em] compact:text-[0.62rem] compact:tracking-[-0.06em]' : 'text-xs', state === 'current' ? 'text-[var(--fg)] opacity-90' : 'text-muted')}>{l.name}</span>
+              <span className={cn('relative font-extrabold tabular', lg ? 'text-5xl leading-none compact:text-4xl' : 'text-sm', state === 'current' ? 'text-[var(--fg)]' : 'text-ink')}>{l.n}</span>
+              <span className="sr-only">{l.name}</span>
             </button>
           </li>
         );

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeftRight, ChevronLeft, CreditCard, Delete, FileText, Lock, PhoneOff, Settings2, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { ArrowLeftRight, ChevronLeft, CreditCard, Delete, FileText, Lock, PhoneCall, PhoneOff, Settings2, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { ARTICLE, type BankView, type SnatchModel, type SnatchView } from '@/core/snatch/snatchModel';
 import { NewsArticle } from '@/features/news/NewsArticle';
 import { hhmm } from '@/core/format';
@@ -35,7 +35,8 @@ export function SnatchPhone({ view: v, model, taps = [], device = false }: { vie
       {!device && <StatusBar tone={light ? 'dark' : 'light'} time={hhmm(now)} />}
       {v.calling && <Calling name={v.calling} onEnd={() => m?.call(null)} />}
       {v.notice && <LemonNotice notice={v.notice} onClose={() => m?.dismissNotice()} />}
-      {v.check && <InvestCheck check={v.check} onAnswer={(yes) => m?.answerCheck(yes)} onClose={() => m?.closeCheck()} />}
+      {v.ibanCheck && <IbanCheck check={v.ibanCheck} onAnswer={(yes) => m?.answerIban(yes)} />}
+      {v.blocked && <Blocked b={v.blocked} onCall={() => m?.callGuardian()} onClose={() => m?.closeBlocked()} />}
       {v.moneyLock && !v.block && <MoneyLock ml={v.moneyLock} onOk={() => m?.dismissMoneyLock()} />}
       <AnimatePresence>{v.block && <Lockdown key="lockdown" block={v.block} onKey={(k) => m?.pinKey(k)} />}</AnimatePresence>
       {!v.block && <HomeIndicator tone={light ? 'dark' : 'light'} onClick={() => m?.goHome()} />}
@@ -100,7 +101,7 @@ function Recents({ m }: { m?: SnatchModel }) {
 
 function Calling({ name, onEnd }: { name: string; onEnd: () => void }) {
   return (
-    <div id="calling" className="calling absolute inset-0 z-[60] flex flex-col items-center justify-center gap-2 bg-[linear-gradient(180deg,#26334f,#0d1220)] text-white">
+    <div id="calling" className="calling absolute inset-0 z-[85] flex flex-col items-center justify-center gap-2 bg-[linear-gradient(180deg,#26334f,#0d1220)] text-white">
       <small className="text-white/60">calling…</small><b id="callWho" className="text-[32px] font-normal">{name}</b>
       <button type="button" id="callEnd" onClick={onEnd} className="mt-20 grid h-[74px] w-[74px] place-items-center rounded-full bg-[#ff3b30]" aria-label="end call"><PhoneOff className="h-8 w-8" /></button>
     </div>
@@ -269,31 +270,49 @@ function LemonNotice({ notice, onClose }: { notice: NonNullable<SnatchView['noti
   );
 }
 
-/** Lemon pauses the payment and asks one question; then explains what it did. */
-function InvestCheck({ check: c, onAnswer, onClose }: { check: NonNullable<SnatchView['check']>; onAnswer: (yes: boolean) => void; onClose: () => void }) {
-  const bg = c.stage === 'ask' ? 'radial-gradient(120% 70% at 50% 0%, #6b4a00, #120d02 72%)' : 'radial-gradient(120% 70% at 50% 0%, #6b1010, #140708 72%)';
+/** After the article's IBAN is pasted: where is it from? The answers unlock only after the facts have been read. */
+function IbanCheck({ check: c, onAnswer }: { check: NonNullable<SnatchView['ibanCheck']>; onAnswer: (fromArticle: boolean) => void }) {
+  const locked = c.left > 0;
   return (
-    <motion.div id="investCheck" data-stage={c.stage} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 z-[78] flex flex-col px-7 pb-10 pt-16 text-white" style={{ background: bg }}>
+    <motion.div id="ibanCheck" initial={{ y: '100%' }} animate={{ y: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 30 }}
+      className="absolute inset-x-0 bottom-0 z-[78] rounded-t-[28px] bg-white px-6 pb-10 pt-5 text-[#111] shadow-[0_-12px_40px_rgb(0_0_0/0.3)]">
+      <span className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-black/50"><LemonMark className="h-5 w-5" /> Lemon</span>
+      <h3 className="mt-3 text-[22px] font-extrabold leading-tight">Is this IBAN from the article you just read?</h3>
+      <div className="mt-4 rounded-2xl bg-[#fff6cc] p-4 text-[14.5px] leading-relaxed">
+        <b className="block">Read this first</b>
+        €{ARTICLE.stake} → €{ARTICLE.payout} in {ARTICLE.days} days is a <b>75% return</b>. No real investment can promise that.
+        Sponsored articles with "guaranteed" returns and a bank account to pay into are how investment scams work.
+      </div>
+      <div className="mt-5 grid gap-2.5">
+        <button type="button" id="ibanYes" disabled={locked} onClick={() => onAnswer(true)} className="h-12 rounded-[14px] bg-[#111] text-[16px] font-bold text-white disabled:opacity-35">Yes, it's from the article</button>
+        <button type="button" id="ibanNo" disabled={locked} onClick={() => onAnswer(false)} className="h-12 rounded-[14px] bg-[#eef0f5] text-[16px] font-bold disabled:opacity-35">No, I know this payee</button>
+        <span id="ibanLock" className="text-center text-[13px] text-black/50">{locked ? `you can answer in ${c.left} s` : ' '}</span>
+      </div>
+    </motion.div>
+  );
+}
+
+/** Send anyway: blocked through the banks' shared scam-account API; only a guardian call can release it. */
+function Blocked({ b, onCall, onClose }: { b: NonNullable<SnatchView['blocked']>; onCall: () => void; onClose: () => void }) {
+  const done = b.stage !== 'blocked';
+  return (
+    <motion.div id="blocked" data-stage={b.stage} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 z-[80] flex flex-col px-7 pb-10 pt-16 text-white"
+      style={{ background: b.stage === 'approved' ? 'radial-gradient(120% 70% at 50% 0%, #5a4a00, #120f02 72%)' : 'radial-gradient(120% 70% at 50% 0%, #6b1010, #140708 72%)' }}>
       <span className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-white/70"><LemonMark className="h-5 w-5" /> Lemon</span>
-      <span className="mt-6 grid h-16 w-16 place-items-center rounded-[20px] bg-white/14">{c.stage === 'ask' ? <ShieldAlert className="h-8 w-8" /> : <ShieldCheck className="h-8 w-8" />}</span>
-      {c.stage === 'ask' && (<>
-        <h3 className="mt-5 text-[27px] font-extrabold leading-tight">Lemon paused this payment</h3>
-        <p className="mt-2 text-[15.5px] text-white/85">€{c.amount} to {c.name}. One question before it goes:</p>
-        <p className="mt-6 text-[21px] font-bold leading-snug">Did an article or someone online promise you a return on this money?</p>
-        <div className="mt-auto grid gap-2.5">
-          <button type="button" id="checkYes" onClick={() => onAnswer(true)} className="h-13 rounded-[14px] bg-white py-3.5 text-[17px] font-bold text-[#111]">Yes</button>
-          <button type="button" id="checkNo" onClick={() => onAnswer(false)} className="h-13 rounded-[14px] bg-white/16 py-3.5 text-[17px] font-bold">No</button>
-        </div>
-      </>)}
-      {c.stage !== 'ask' && (<>
-        <h3 className="mt-5 text-[27px] font-extrabold leading-tight">{c.stage === 'scam' ? 'This is an investment scam' : 'Payment held for 24 hours'}</h3>
-        <p className="mt-3 text-[15.5px] leading-relaxed text-white/85">
-          {c.stage === 'scam'
-            ? `Nobody can guarantee €${ARTICLE.payout} back for €${c.amount} in ${ARTICLE.days} days. Lemon stopped the payment: your €${c.amount} is safe. Eleni has been told.`
-            : 'Reading an investment promise and paying a new account straight after is how this scam works. The bank will call you back before the money can move.'}
-        </p>
-        <button type="button" id="checkDone" onClick={onClose} className="mt-auto h-13 rounded-[14px] bg-white py-3.5 text-[17px] font-bold text-[#111]">OK</button>
-      </>)}
+      <span className="mt-6 grid h-16 w-16 place-items-center rounded-[20px] bg-white/14"><ShieldAlert className="h-8 w-8" /></span>
+      <h3 className="mt-5 text-[27px] font-extrabold leading-tight">{b.stage === 'approved' ? 'Eleni approved it' : b.stage === 'refused' ? 'Eleni blocked it' : 'Payment blocked'}</h3>
+      <p className="mt-3 text-[15.5px] leading-relaxed text-white/85">
+        {b.stage === 'blocked' && (b.reports
+          ? <>Lemon checked <b>{b.name}</b> with the banks' shared scam-account register: this IBAN was reported <b>{b.reports} times by {b.banks} banks</b> ({b.kind}). Your €{b.amount} did not leave.</>
+          : <>Everything about this payment points to an investment scam. Your €{b.amount} did not leave.</>)}
+        {b.stage === 'approved' && <>After talking to you, Eleni approved this payment.</>}
+        {b.stage === 'refused' && <>After talking to you, Eleni blocked this payment. Your €{b.amount} is safe.</>}
+      </p>
+      {!done && <p className="mt-4 rounded-2xl bg-white/10 p-4 text-[15px]">To release it, <b>call your guardian</b>. She sees what Lemon noticed and decides with you.</p>}
+      <div className="mt-auto grid gap-2.5">
+        {!done && <button type="button" id="callGuardian" onClick={onCall} className="flex h-13 items-center justify-center gap-2 rounded-[14px] bg-white py-3.5 text-[17px] font-bold text-[#111]"><PhoneCall className="h-5 w-5" /> Call Eleni</button>}
+        <button type="button" id="blockedClose" onClick={onClose} className="h-13 rounded-[14px] bg-white/16 py-3.5 text-[17px] font-bold">{done ? 'OK' : "Don't send"}</button>
+      </div>
     </motion.div>
   );
 }

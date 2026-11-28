@@ -72,6 +72,8 @@ SAVED_PAYEES = [
 # Accounts that are not in the address book, for the demo (synthetic).
 DEMO_SAFE_ACCOUNT = {"name": "Christos Nikolaou", "iban": iban_check("CY", "00800001000000048211570")}
 DEMO_MULE = {"name": "UAB Greitas Pervedimas", "iban": iban_check("LT", "3250012345678901")}
+# the pitch story: the IBAN in the sponsored "send €200, get €350 back" article (reported by other banks)
+DEMO_INVEST_SCAM = {"name": "Nordic Yield Partners UAB", "iban": iban_check("LT", "3250045712904471")}
 
 # Mock VoP registry: IBAN -> registered holder name
 VOP_REGISTRY = {norm_iban(p["iban"]): p["name"] for p in SAVED_PAYEES}
@@ -97,7 +99,10 @@ def consortium_hash(iban: str) -> str:
     return hashlib.sha256(b"cy-scam-signal-v1|" + norm_iban(iban).encode()).hexdigest()[:20]
 
 
-MULE_LIST = {consortium_hash(DEMO_MULE["iban"]): {"reports": 7, "first_seen": "2026-10-02", "banks": 3}}
+MULE_LIST = {
+    consortium_hash(DEMO_MULE["iban"]): {"reports": 7, "first_seen": "2026-10-02", "banks": 3},
+    consortium_hash(DEMO_INVEST_SCAM["iban"]): {"reports": 12, "first_seen": "2026-11-20", "banks": 4, "kind": "investment scam"},
+}
 
 
 class Ledger:

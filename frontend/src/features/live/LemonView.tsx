@@ -113,7 +113,7 @@ export function LemonView({ session, player }: { session: SessionModel; player: 
   const L = LEVEL[session.level];
   return (
     <Card id="lemonView" className="flex min-h-0 flex-col">
-      <CardHeader title="Lemon view" />
+      <CardHeader title="Lemon view" right={<span id="lemonCount" className="flex items-baseline gap-1.5 text-sm text-muted"><b className="text-2xl font-black text-ink tabular">{seen.filter((p) => p.level > 1).length}</b>behaviours seen</span>} />
       {/* the scenario player's line stays in the page (its controls work), not shown */}
       <div hidden><ScenarioBar session={session} player={player} /></div>
       <div ref={box} className="relative mx-4 min-h-[180px] flex-1 overflow-hidden rounded-2xl bg-surface-2">
