@@ -328,7 +328,7 @@ export class SessionModel extends Emitter<SessionEvents> {
     this.held = false;
     this.owner = 97;
     this.normality = 97;
-    this.level = 1; this.target = 1; this.floors = new Set();
+    this.level = 1; this.target = 1; this.floors = new Set(); this.evidence = {};
     this.lastActivity = 0; this.lastStep = 0; this.releasedTier = 0; this.guardianBlocked = false;
     this.faded.clear(); this.trail.length = 0;
     if (this.guardian) this.guardian = { ...this.guardian, req: null };

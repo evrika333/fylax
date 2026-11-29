@@ -59,3 +59,24 @@ class LogicFlag extends Emitter<{ change: void } & Record<string, unknown>> {
   toggle(): void { this.set(!this.enabled); }
 }
 export const logicFlag = new LogicFlag();
+
+// ---------------------------------------------------------------- neural view on/off
+const NKEY = 'lemon.neural';
+
+/** Neural view (on) or the plain level line (off): ?neural=0|1 sets it, the key N toggles it, remembered per browser */
+class NeuralFlag extends Emitter<{ change: void } & Record<string, unknown>> {
+  enabled = true;
+  constructor() {
+    super();
+    if (typeof window === 'undefined') return;
+    const q = new URLSearchParams(location.search).get('neural');
+    if (q === '0' || q === '1') localStorage.setItem(NKEY, q);
+    this.enabled = localStorage.getItem(NKEY) !== '0';
+  }
+  toggle(): void {
+    this.enabled = !this.enabled;
+    localStorage.setItem(NKEY, this.enabled ? '1' : '0');
+    this.emit('change', undefined);
+  }
+}
+export const neuralFlag = new NeuralFlag();

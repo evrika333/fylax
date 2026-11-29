@@ -5,6 +5,7 @@ import { ControlBar } from '@/features/live/ControlBar';
 import { LevelHero } from '@/features/live/LevelHero';
 import { MobileLanding } from '@/features/live/MobileLanding';
 import { LevelColumn } from '@/features/live/LevelColumn';
+import { NeuralView } from '@/features/live/neural/NeuralView';
 import { LemonView } from '@/features/live/LemonView';
 import { PhoneColumn } from '@/features/live/PhoneColumn';
 import { TopBar } from '@/features/live/TopBar';
@@ -16,7 +17,7 @@ import { StoryEnding } from '@/features/live/StoryEnding';
 import { XrayFlights } from '@/features/live/xray/XrayFlights';
 import { XrayHero } from '@/features/live/xray/XrayHero';
 import { xrayFlag } from '@/core/xray';
-import { logicFlag } from '@/core/logic';
+import { logicFlag, neuralFlag } from '@/core/logic';
 import { LogicMap } from '@/features/live/logic/LogicMap';
 
 const isPhone = () => innerWidth <= 820 && matchMedia('(pointer: coarse)').matches;
@@ -26,6 +27,7 @@ export function LivePage() {
   useModel(session);
   useModel(xrayFlag);
   useModel(logicFlag);
+  useModel(neuralFlag);
   const xray = xrayFlag.enabled;
   const logic = logicFlag.enabled;
   const [landing, setLanding] = useState(isPhone);
@@ -42,6 +44,7 @@ export function LivePage() {
       if (e.metaKey || e.ctrlKey || e.altKey || t?.closest('input, textarea, select, [contenteditable]')) return;
       if (e.key === 'x' || e.key === 'X') xrayFlag.toggle();
       if (e.key === 'l' || e.key === 'L') logicFlag.toggle();   // the Logic map in place of the live charts
+      if (e.key === 'n' || e.key === 'N') neuralFlag.toggle();  // neural view ↔ the plain level line (lighter, for a weak laptop)
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
@@ -58,7 +61,7 @@ export function LivePage() {
           {xray ? <XrayHero session={session} /> : <LevelHero session={session} />}
           {/* the live view stays mounted under the Logic map (the tests and the trace keep running) */}
           <div className="relative grid min-h-0 grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3 compact:gap-2">
-            <LemonView session={session} player={player} />
+            {neuralFlag.enabled ? <NeuralView session={session} player={player} /> : <LemonView session={session} player={player} />}
             <LevelColumn session={session} />
           </div>
           {logic && <div className="absolute inset-0 z-20 grid"><LogicMap session={session} /></div>}
