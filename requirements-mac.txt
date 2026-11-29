@@ -1,0 +1,7 @@
+# Offline demo on a laptop (no speech models: FYLAX_STT=0). Python 3.11+.
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+httpx==0.29.0
+python-dotenv==1.2.4
+numpy==2.5.5
+webrtcvad-wheels==2.0.14.post1
