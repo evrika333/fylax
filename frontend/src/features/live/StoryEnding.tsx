@@ -18,14 +18,23 @@ export function StoryEnding({ session }: { session: SessionModel }) {
   useModel(session);
   const [mirrorDone, setMirrorDone] = useState<{ amount: number } | null>(null);
   const [closed, setClosed] = useState(false);
+  /** once shown, the frame stays until a click or a reset (a guardian approve lets the level calm down right after) */
+  const [latched, setLatched] = useState(false);
   useEffect(() => session.on('mirror', (st) => {
     const b = (st as SnatchView).blocked;
     setMirrorDone(b && b.stage !== 'blocked' ? { amount: b.amount } : null);
+    if (b && b.stage !== 'blocked' && session.level >= 7) setLatched(true);
   }), [session]);
-  useEffect(() => session.on('reset', () => { setMirrorDone(null); setClosed(false); }), [session]);
+  useEffect(() => session.on('reset', () => { setMirrorDone(null); setClosed(false); setLatched(false); }), [session]);
+  // latch from the session's own events (not from render): level 7 + the guardian's answer, or the phone's blocked screen done
+  useEffect(() => session.on('change', () => {
+    const st = String(session.guardian?.req?.status || '');
+    if (session.level >= 7 && (st === 'block' || st === 'approve')) setLatched(true);
+  }), [session]);
 
   const answered = ['block', 'approve'].includes(String(session.guardian?.req?.status || ''));
-  const show = !closed && session.level >= 7 && (answered || !!mirrorDone);
+  const ready = session.level >= 7 && (answered || !!mirrorDone);
+  const show = !closed && (ready || latched);
   const amount = mirrorDone?.amount ?? session.guardian?.req?.amount ?? session.lastAmount() ?? 200;
   const steps = PATTERNS.filter((p) => session.seen.has(p.id) && isMarked(p.id)).sort((a, b) => session.seen.get(a.id)!.rel - session.seen.get(b.id)!.rel);
   const money = '€' + Math.round(amount).toLocaleString('en-GB');

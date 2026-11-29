@@ -131,6 +131,8 @@ export class SessionModel extends Emitter<SessionEvents> {
   /** the bank tier the guardian released (floors from the bank only count above it) */
   private releasedTier = 0;
   private guardianBlocked = false;
+  /** the real phone (/snatch, mirrored) is showing one of Lemon's questions/warnings: the decay clock waits for the answer */
+  private prompt = false;
 
   constructor(private readonly sendFn: (cmd: DashboardCommand) => void, private readonly now: () => number = Date.now) { super(); }
 
@@ -197,6 +199,8 @@ export class SessionModel extends Emitter<SessionEvents> {
 
   evaluate(replay: boolean, ev?: object, fromTick = false): void {
     const now = this.now();
+    // a decision is open on a phone (tip, IBAN question, "don't send", hold, voice check, guardian): nothing fades meanwhile
+    if (this.prompt || this.phoneWaiting()) this.lastActivity = Math.max(this.lastActivity, now);
     const live = this.liveSignals();
     const callOn = live.has('call_live');
     for (const p of PATTERNS) {
@@ -215,14 +219,16 @@ export class SessionModel extends Emitter<SessionEvents> {
     for (const [id, st] of this.seen) {   // forget() deletes while iterating: fine for a Map
       const p = PATTERN[id];
       st.holding = !!p.sticky || (st.live && (p.signals || []).some((c) => STATE_SIGNALS.has(c) && live.has(c))) || (p.src === 'call' && callOn && st.live);
-      if (st.holding || replay) { st.factor = 1; continue; }
+      // the story has ended (guardian blocked, bank blocked): freeze, so the ending frame keeps every behaviour
+      if (st.holding || replay || this.guardianBlocked || this.floors.has('bank_block')) { st.factor = 1; continue; }
       const age = (now - Math.max(st.at, this.lastActivity)) / 1000 - DECAY.graceS;
       st.factor = age > 0 ? 0.5 ** (age / (DECAY.halfLifeS[p.level] || 30)) : 1;
       if (st.factor * st.scale < DECAY.goneAt) this.forget(id, p, ev);
     }
 
     const evidence: Record<number, number> = {};
-    for (const id of this.seen.keys()) { const p = PATTERN[id]; evidence[p.level] = (evidence[p.level] || 0) + this.weightNow(id); }
+    // a safe answer works once, through its relief when it's given: it doesn't keep cancelling what comes after (a retried transfer counts again)
+    for (const id of this.seen.keys()) { const p = PATTERN[id]; if (p.choice === 'safe') continue; evidence[p.level] = (evidence[p.level] || 0) + this.weightNow(id); }
     this.evidence = evidence;
 
     let own = 97;
@@ -329,7 +335,7 @@ export class SessionModel extends Emitter<SessionEvents> {
     this.owner = 97;
     this.normality = 97;
     this.level = 1; this.target = 1; this.floors = new Set(); this.evidence = {};
-    this.lastActivity = 0; this.lastStep = 0; this.releasedTier = 0; this.guardianBlocked = false;
+    this.lastActivity = 0; this.lastStep = 0; this.releasedTier = 0; this.guardianBlocked = false; this.prompt = false;
     this.faded.clear(); this.trail.length = 0;
     if (this.guardian) this.guardian = { ...this.guardian, req: null };
     if (why) this.emit('reset', { why });   // the phone clears its Lemon overlays + lock
@@ -397,7 +403,11 @@ export class SessionModel extends Emitter<SessionEvents> {
       case 'clock': this.clock = ev.hour; return this.emit('change', undefined);
       case 'boc': this.boc = ev; return this.emit('change', undefined);
       case 'motion': return this.emit('motion', ev);
-      case 'mirror': return this.emit('mirror', ev.state);
+      case 'mirror': {
+        const v = (ev.state || {}) as { tip?: unknown; ibanCheck?: unknown; warnSend?: unknown; blocked?: unknown };
+        this.prompt = !!(v.tip || v.ibanCheck || v.warnSend || v.blocked);
+        return this.emit('mirror', ev.state);
+      }
       case 'mirror_tap': return this.emit('mirrorTap', { x: ev.x, y: ev.y });
       default: return;
     }
@@ -421,7 +431,8 @@ export class SessionModel extends Emitter<SessionEvents> {
 
   private onPattern(m: Extract<DashboardEvent, { type: 'pattern' }>, replay: boolean): void {
     if (!PATTERN[m.id]) return;
-    if (m.on) this.simulated.add(m.id);
+    // sent again (e.g. the same transfer retried after a safe answer): it counts again, at full weight
+    if (m.on) { if (PATTERN[m.id].w > 0 && !replay) this.seen.delete(m.id); this.simulated.add(m.id); }
     else { this.simulated.delete(m.id); this.seen.delete(m.id); }
     if (m.scenario) {
       this.fromScenario.add(m.id);
