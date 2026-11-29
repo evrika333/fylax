@@ -26,7 +26,7 @@ const waitSme = async (pred, ms, label) => {
 };
 const line = (s, n) => s.lines.find((x) => x.n === n);
 
-const browser = await chromium.launch({ args: ['--disable-gpu'] });
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']   /* --disable-gpu crashed headless Chrome here (trap int3) */ });
 const dash = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
 dash.on('pageerror', (e) => { console.log('[dash pageerror]', e.message); check('no page errors', false, e.message); });
 dash.on('websocket', (ws) => ws.on('framereceived', (f) => { try { const m = JSON.parse(f.payload); if (m.type !== 'snapshot') events.push(m); } catch { /* */ } }));

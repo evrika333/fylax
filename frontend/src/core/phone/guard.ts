@@ -68,11 +68,13 @@ export class PreventionLadder {
     this.phone.changed();
     if (d.replay || !this.acting) return;
     if (d.owner < OWNER_LOCK && !this.fired.has('owner')) return this.fireOwner(d);
-    if (d.level < prev) {   // calmed down: the steps above the new level can step in again if it rises again
-      if (d.level < 4) this.fired.delete('warn');
-      if (d.level < 5) this.fired.delete('hold');
-      if (d.level < 6) this.fired.delete('voice');
-      if (d.level < 7 && this.phone.guardian?.req?.status !== 'pending') this.fired.delete('guardian');
+    // calmed down for real (two levels below a step): that step can step in again if the level rises again.
+    // Two levels, not one: a brief 5 → 4 → 5 wobble must not show the same hold screen twice.
+    if (d.level < prev) {
+      if (d.level < 3) this.fired.delete('warn');
+      if (d.level < 4) this.fired.delete('hold');
+      if (d.level < 5 && !this.ownerLock) this.fired.delete('voice');
+      if (d.level < 6 && this.phone.guardian?.req?.status !== 'pending') this.fired.delete('guardian');
     }
     if (!up) return;
     if (d.level >= 4 && !this.fired.has('warn')) this.fireWarn(d);

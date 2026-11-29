@@ -2,7 +2,7 @@
 import { chromium } from 'playwright-core';
 const BASE = process.argv[2] || 'http://127.0.0.1:3301';
 const OUT = process.env.OUT || 'out';
-const b = await chromium.launch({ args: ['--disable-gpu'] });
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']   /* --disable-gpu crashed headless Chrome here (trap int3) */ });
 for (const [w, h] of [[1920, 1080], [1440, 900], [1280, 720]]) {
   const p = await (await b.newContext({ viewport: { width: w, height: h } })).newPage();
   p.on('pageerror', (e) => console.log('pageerror', e.message));

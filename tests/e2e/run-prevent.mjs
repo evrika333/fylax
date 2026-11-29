@@ -21,7 +21,7 @@ async function until(page, fn, ms = 8000, arg) {
 const kind = () => { const e = document.getElementById('phLemon'); return e.hidden ? '' : e.dataset.kind; };
 const row = (id) => { const i = ['badge', 'warn', 'hold', 'voice', 'guardian'].indexOf(id); const li = document.querySelectorAll('#fyLadder .fl')[i]; return li ? li.className : ''; };
 
-const b = await chromium.launch({ args: ['--disable-gpu', '--autoplay-policy=no-user-gesture-required'] });
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const lap = await (await b.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
 const gd = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
 for (const [n, p] of [['laptop', lap], ['guardian', gd]]) {
