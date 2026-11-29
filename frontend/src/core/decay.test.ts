@@ -119,3 +119,35 @@ describe('the decision tree (data/logic.ts)', () => {
     expect(topWeights(s)[0].id).toBe('lure_to_payment');
   });
 });
+
+describe('review fixes', () => {
+  it('nothing fades while the phone shows one of Lemon\'s questions', () => {
+    const { s, on, wait } = clocked();
+    on('iban_from_article');
+    s.handle({ type: 'mirror', state: { ibanCheck: { left: 0 } } } as never);
+    wait(60);
+    expect(s.level).toBe(5);
+    s.handle({ type: 'mirror', state: {} } as never);   // answered: the clock runs again
+    wait(DECAY.graceS + 40);
+    expect(s.level).toBeLessThan(5);
+  });
+
+  it('a behaviour sent again after a safe answer counts again at full weight', () => {
+    const { s, on, wait } = clocked();
+    on('bank_after_news'); on('lure_to_payment'); on('heeds_tip');
+    wait(30);
+    expect(s.level).toBeLessThan(4);
+    on('lure_to_payment');   // the same transfer, retried
+    expect(s.weightNow('lure_to_payment')).toBeCloseTo(PATTERN.lure_to_payment.w);
+    expect(s.level).toBe(4);
+  });
+
+  it('after the guardian blocks, every behaviour stays (the ending frame keeps them)', () => {
+    const { s, on, wait } = clocked();
+    on('investment_lure'); on('iban_copied'); on('ignores_warning');
+    s.handle({ type: 'guardian', status: 'block', guardian: { name: 'E' }, req: { id: 'r', status: 'block' }, online: true } as never);
+    wait(300);
+    expect(['investment_lure', 'iban_copied', 'ignores_warning'].every((id) => s.seen.has(id))).toBe(true);
+    expect(s.level).toBe(7);
+  });
+});

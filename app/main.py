@@ -111,7 +111,7 @@ async def guard(request: Request, call_next):
     if path.startswith("/assets/"):   # the React app's hashed files never change: cache them for good
         resp = await call_next(request)
         # only a file that exists may be cached for good: a cached 404 (e.g. while dist is rebuilt) would stick at the edge for a year
-        resp.headers["Cache-Control"] = "public, max-age=31536000, immutable" if resp.status_code == 200 else "no-store"
+        resp.headers["Cache-Control"] = "public, max-age=31536000, immutable" if resp.status_code in (200, 304) else "no-store"
         return resp
     if path.startswith(OPEN):
         resp = await call_next(request)

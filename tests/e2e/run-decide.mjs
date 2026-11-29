@@ -71,7 +71,7 @@ check('Logic map: the risky answers are lit', await lap.evaluate(() => ['continu
 await ph.tap('#bCancel');
 check('B: "Cancel payment" is recorded (safe answer)', await chip('cancels_payment'));
 const bb = await watch(30000, 3);
-check('B: from 6 it steps down one level at a time', bb[0] === 6 && bb.at(-1) <= 4 && oneStep(bb), bb.join(' → '));
+check('B: from 6 it steps down one level at a time', bb[0] <= 6 && bb.at(-1) <= 4 && oneStep(bb), bb.join(' → '));   // the first step can come before we start watching
 await lap.screenshot({ path: `${OUT}/decide-B-calming.png` });
 await lap.click('#tabLive'); await sleep(400);
 

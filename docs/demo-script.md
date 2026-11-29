@@ -6,12 +6,12 @@ Everything here runs on the live demo at **https://fylax.fremmy.net** or on a lo
 
 | Screen | Path | Open it on |
 |---|---|---|
-| Live demo: the customer's phone (left) + Lemon's 7 levels, Lemon view and Bank view (right) | `/` | the laptop / projector |
+| Live demo: the customer's phone (left) + the neural view and the vertical level column (right); **Logic** tab (key L) = the live mind map of the decision logic; key N = neural view ↔ simple line | `/` | the laptop / projector |
 | Real-phone demo: News app, bank app, messages, motion sensors (lemon-grove story and stolen phone) | `/snatch` | a real phone (iPhone or Android) |
 | Caller (a real BoC agent, or a scammer who spoofs BoC's number) | `/call` (= `/call/caller`) | a second phone |
 | Customer phone on its own | `/call/customer` | a phone (the laptop `/` already includes one) |
 | Guardian's phone (approve / block / "I'll call him first") | `/guardian` | a third phone |
-| Bank's detailed view: 16 checks, score chart, transcript, API log, SME batch mode | `/dashboard` | the laptop ("bank view" link) |
+| Bank's detailed view: 16 checks, score chart, transcript, API log, SME batch mode | `/dashboard` | the laptop (open `/dashboard` directly) |
 
 **Access key.** With `FYLAX_OPEN=0`, open a link with `?k=<access key>` once on each device; that sets a cookie. The key is generated into `data/access_key` (or fixed with `FYLAX_KEY`). With `FYLAX_OPEN=1` no key is needed.
 
@@ -38,9 +38,9 @@ Andreas Michael, 50, reads a sponsored article in the News app: *"Invest €200 
 | 7 | Amount **200**, **Send anyway** | "New payee" (6), "Sends anyway after Lemon's warnings" (7) | **Payment blocked** on behaviour; then the shared scam-account register (mock) confirms: reported 12 times by 4 banks | level 7 |
 | 8 | **Call Eleni** | | the guardian call screen; Eleni (stand-in when no `/guardian` page is open) blocks it | ending frame: bank alone −€200, with Lemon €200 kept, and every behaviour in order |
 
-The **Bank view** on the laptop shows the account as the bank sees it without Lemon: **0 alerts**, the bank's own four checks all green (limit, IBAN format, account standing, own blocklist), "approved · sent".
+**Show the branches (optional).** At step 4 press **Stop, don't pay** instead: the transfer closes, "Good call", and the laptop's level column steps down 4 → 3 → 2 → 1. At step 6 press **Cancel payment**: it steps down from 6. Answer **No** at step 5 instead of Yes: Lemon saw the IBAN come from the article, so it goes to 6 anyway. Do nothing for a while: after 12 s quiet the suspicion fades and the level drops one step every 5 s. Switch to the **Logic** tab (key L) to show the decision tree with the answers taken lit up.
 
-![Level 7: payment blocked, Bank view 0 alerts](img/demo-blocked.png)
+![Level 7: payment blocked (screenshot from before the neural view and level column)](img/demo-blocked.png)
 
 ![Ending frame: −€200 for the bank alone, €200 kept with Lemon](img/demo-ending.png)
 

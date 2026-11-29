@@ -47,9 +47,11 @@ The pitch story: **Andreas Michael** (50, fictional) reads a sponsored article: 
 | 7 | Amount **200**, press **Send anyway** | 7 | blocked on behaviour; then the shared scam-account register confirms ("reported 12 times by 4 banks") | level 7 |
 | 8 | **Call Eleni** (his guardian) | 7 | Eleni, his daughter, blocks it | ending frame: bank alone −€200, with Lemon €200 kept |
 
-![Laptop view at level 7: the phone shows "Payment blocked", the Lemon view climbs through the levels, the Bank view shows 0 alerts and a plain €200 transfer](docs/img/demo-blocked.png)
+![Laptop view at level 7: the phone shows "Payment blocked" (screenshot from before the neural view and level column)](docs/img/demo-blocked.png)
 
-The **Bank view** on the laptop shows the same transfer as the bank sees it without Lemon: **0 alerts**, every normal check green, "approved · sent". Lemon stopped it on behaviour alone; the register only confirmed.
+On the laptop, the **neural view** shows every behaviour pattern lighting up and flowing into the 7 levels, and the **level column** on the right climbs. Lemon stopped the payment on behaviour alone; the register only confirmed. A normal bank check sees nothing: a valid IBAN, an amount within the limit.
+
+**Decisions and time.** Every answer is a branch: *Stop, don't pay* on the tip, *Cancel payment* next to *Send anyway*, hanging up on a held caller, or a guardian's approval clear part of the suspicion and the level steps down; *continue*, *Send anyway* or a "no" that contradicts what Lemon saw push it up. With nothing new for 12 s, suspicion fades (half-life 20–60 s per level) and the level drops one step every 5 s; facts like a snatch or a blocked payment stay. The **Logic** tab (key **L**) draws all of it live: inputs, weights, time, rules, and the decision tree per level with the answers taken. Key **N** switches the neural view to a simple line chart on a slow laptop.
 
 The other demos (live fake-bank call with real speech-to-text, stolen phone with real iPhone sensors, guardian phone, SME batch mode) are in **[docs/demo-script.md](docs/demo-script.md)**.
 
@@ -88,7 +90,7 @@ flowchart LR
     H <--> B["boc.py"]
   end
   B <--> BOC[("BoC PSD2 sandbox")]
-  H -- "/ws/dashboard events" --> LIVE["/ laptop: 7 levels,<br/>Lemon view, Bank view"]
+  H -- "/ws/dashboard events" --> LIVE["/ laptop: neural view, level column,<br/>Logic map"]
   H -- "/ws/dashboard events" --> D["/dashboard<br/>bank detail, SME"]
   LVL["frontend/src/data/levels.ts"] -.-> LIVE
   LVL -.-> S
