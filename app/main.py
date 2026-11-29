@@ -110,7 +110,8 @@ async def guard(request: Request, call_next):
     path = request.url.path
     if path.startswith("/assets/"):   # the React app's hashed files never change: cache them for good
         resp = await call_next(request)
-        resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        # only a file that exists may be cached for good: a cached 404 (e.g. while dist is rebuilt) would stick at the edge for a year
+        resp.headers["Cache-Control"] = "public, max-age=31536000, immutable" if resp.status_code == 200 else "no-store"
         return resp
     if path.startswith(OPEN):
         resp = await call_next(request)
@@ -142,8 +143,9 @@ lemon <span style="color:#ff5f5f">· locked</span><br><br>open the link with <b 
 <br>(the key is in data/access_key on the server)</body>"""
 
 app.mount("/static", StaticFiles(directory=WEB), name="static")
-if (APP / "assets").is_dir():   # hashed file names: safe to cache for a long time
-    app.mount("/assets", StaticFiles(directory=APP / "assets"), name="assets")
+# hashed file names: safe to cache for a long time. Mounted even when dist isn't built yet (check_dir=False),
+# so a rebuild while the server runs is picked up without a restart.
+app.mount("/assets", StaticFiles(directory=APP / "assets", check_dir=False), name="assets")
 
 
 def app_page(name: str) -> FileResponse | HTMLResponse:
