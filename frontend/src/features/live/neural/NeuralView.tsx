@@ -185,16 +185,18 @@ export function NeuralView({ session, player }: { session: SessionModel; player:
         still.width = c.width; still.height = c.height;
         const sx = still.getContext('2d')!;
         sx.setTransform(dpr, 0, 0, dpr, 0, 0); sx.lineCap = 'round';
-        sx.globalAlpha = dark ? 0.35 : 0.55; sx.strokeStyle = line; sx.lineWidth = 0.6;
+        sx.globalAlpha = dark ? 0.32 : 0.3; sx.strokeStyle = muted; sx.lineWidth = 1;   // visible on a projector, still behind the lit edges
         sx.beginPath();
         for (const e of NET.e1) { sx.moveTo(g.ix[e.from], g.iy[e.from]); sx.lineTo(g.h1x[e.to], g.h1y[e.to]); }
         for (const e of NET.e2) { sx.moveTo(g.h1x[e.from], g.h1y[e.from]); sx.lineTo(g.h2x[e.to], g.h2y[e.to]); }
         for (const e of NET.e3) { sx.moveTo(g.h2x[e.from], g.h2y[e.from]); sx.lineTo(g.ox[e.to], g.oy[e.to]); }
         sx.stroke();
-        sx.globalAlpha = dark ? 0.45 : 0.35; sx.fillStyle = muted;
-        sx.beginPath();
-        for (let i = 0; i < N; i++) { sx.moveTo(g.ix[i] + g.ir * 0.75, g.iy[i]); sx.arc(g.ix[i], g.iy[i], g.ir * 0.75, 0, Math.PI * 2); }
-        sx.fill();
+        // idle inputs in their level's colour, half strength: the colour bands read from across the room
+        sx.globalAlpha = 0.55;
+        for (let i = 0; i < N; i++) {
+          sx.fillStyle = inputColour(i);
+          sx.beginPath(); sx.arc(g.ix[i], g.iy[i], g.ir * 0.9, 0, Math.PI * 2); sx.fill();
+        }
       }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1;
@@ -222,21 +224,21 @@ export function NeuralView({ session, player }: { session: SessionModel; player:
       for (const e of NET.e1) {
         const a = aI[e.from];
         if (a < 0.03) continue;
-        add(inputColour(e.from), Math.min(0.75, (0.12 + 0.55 * a) * e.w + fI[e.from] * 0.4), g.ix[e.from], g.iy[e.from], g.h1x[e.to], g.h1y[e.to]);
+        add(inputColour(e.from), Math.min(0.95, (0.3 + 0.65 * a) * e.w + fI[e.from] * 0.4), g.ix[e.from], g.iy[e.from], g.h1x[e.to], g.h1y[e.to]);
       }
-      flush(1.2);
+      flush(2.2);
       for (const e of NET.e2) {
         const a = aH1[e.from];
         if (Math.abs(a) < 0.04) continue;
-        add(hiddenColour(a, lH1[e.from]), Math.min(0.8, Math.abs(a) * e.w * 0.7 + fH1[e.from] * 0.3), g.h1x[e.from], g.h1y[e.from], g.h2x[e.to], g.h2y[e.to]);
+        add(hiddenColour(a, lH1[e.from]), Math.min(0.95, 0.15 + Math.abs(a) * e.w * 0.9 + fH1[e.from] * 0.3), g.h1x[e.from], g.h1y[e.from], g.h2x[e.to], g.h2y[e.to]);
       }
-      flush(1.6);
+      flush(3);
       for (const e of NET.e3) {
         const a = aH2[e.from];
         if (Math.abs(a) < 0.04) continue;
-        add(hiddenColour(a, lH2[e.from]), Math.min(0.85, Math.abs(a) * e.w * 0.75 + fH2[e.from] * 0.3), g.h2x[e.from], g.h2y[e.from], g.ox[e.to], g.oy[e.to]);
+        add(hiddenColour(a, lH2[e.from]), Math.min(0.95, 0.15 + Math.abs(a) * e.w * 0.95 + fH2[e.from] * 0.3), g.h2x[e.from], g.h2y[e.from], g.ox[e.to], g.oy[e.to]);
       }
-      flush(2);
+      flush(3.6);
       for (let i = 0; i < N; i++) {
         const a = aI[i];
         if (a < 0.03) continue;
@@ -260,7 +262,7 @@ export function NeuralView({ session, player }: { session: SessionModel; player:
           ctx.globalAlpha = 1; ctx.fillStyle = surf;
           ctx.beginPath(); ctx.arc(xs[j], ys[j], r, 0, Math.PI * 2); ctx.fill();
           if (v + f[j] > 0.03) { ctx.globalAlpha = Math.min(1, 0.15 + v + f[j]); ctx.fillStyle = col; ctx.fill(); }
-          ctx.globalAlpha = 1; ctx.strokeStyle = v + f[j] > 0.1 ? col : line; ctx.lineWidth = 1.5;
+          ctx.globalAlpha = 1; ctx.strokeStyle = v + f[j] > 0.1 ? col : muted; ctx.lineWidth = 2.2;
           ctx.stroke();
         }
       };
