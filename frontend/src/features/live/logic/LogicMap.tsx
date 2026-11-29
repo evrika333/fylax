@@ -39,7 +39,7 @@ export function LogicMap({ session: s }: { session: SessionModel }) {
   const lv = s.level, col = LV_HEX[lv - 1];
   const decay = s.decayInfo();
   const srcs = sourceCounts(s);
-  const heavy = topWeights(s, 4);
+  const heavy = topWeights(s, 6);
   const calming = s.target < lv;
 
   return (
@@ -59,6 +59,10 @@ export function LogicMap({ session: s }: { session: SessionModel }) {
             stroke={l.n === lv ? col : 'var(--line)'} strokeWidth={l.n === lv ? 7 : 3}
             strokeDasharray={l.n === s.target && calming ? '10 8' : undefined} />
         ))}
+
+        {/* ---------------- the live variables, above and below the hub: the numbers behind the level */}
+        <VarTable x={392} y={44} title="EVIDENCE Σw" rows={evidenceRows(s)} />
+        <VarTable x={392} y={574} title="STATE" rows={stateRows(s)} />
 
         {/* ---------------- hub: the level */}
         <circle cx={HUB.x} cy={HUB.y} r={HUB.r + 10} fill={col} opacity={0.18} />
@@ -90,7 +94,7 @@ export function LogicMap({ session: s }: { session: SessionModel }) {
         <BranchHub x={LEFT.x} y={LEFT.ys.weigh} icon={Scale} label="Weigh" lit={heavy.length > 0} col={col} />
         {heavy.length === 0 && <text x={LEFT.leafR} y={LEFT.ys.weigh + 8} textAnchor="end" fontSize={20} fill="var(--muted)">nothing yet</text>}
         {heavy.map((h, i) => {
-          const y = LEFT.ys.weigh - ((heavy.length - 1) * 46) / 2 + i * 46, Icon = behaviourIcon(h.id), c = LV_HEX[h.level - 1];
+          const y = LEFT.ys.weigh - ((heavy.length - 1) * 34) / 2 + i * 34, Icon = behaviourIcon(h.id), c = LV_HEX[h.level - 1];
           const barW = Math.max(4, Math.min(120, h.w * 60));
           return (
             <g key={h.id} data-weigh={h.id}>
@@ -212,3 +216,64 @@ function Answers({ node: bs, x, y, level, here, s }: { node: Branch[]; x: number
   );
 }
 
+
+interface VarRow { k: string; v: string; on?: boolean; col?: string }
+
+/** the evidence maths per level: summed live weight vs its threshold, plus totals */
+function evidenceRows(s: SessionModel): VarRow[] {
+  const rows: VarRow[] = [];
+  let total = 0;
+  for (let n = 7; n >= 2; n--) {
+    const ev = s.evidence[n] || 0, th = LEVEL_THRESHOLD[n];
+    total += Math.max(0, ev);
+    rows.push({ k: `L${n} ${ev.toFixed(2)}/${th.toFixed(1)}`, v: ev >= th - 1e-9 ? '✓' : `${Math.round(Math.max(0, ev / th) * 100)}%`, on: ev > 0.005, col: LV_HEX[n - 1] });
+  }
+  const ups = s.trail.filter((t) => t.kind === 'up').length, downs = s.trail.filter((t) => t.kind === 'down').length;
+  rows.push({ k: 'Σ suspicion', v: total.toFixed(2), on: total > 0 });
+  rows.push({ k: 'level → target', v: `${s.level} → ${s.target}`, on: s.level > 1 });
+  rows.push({ k: 'steps ↑ / ↓', v: `${ups} / ${downs}`, on: ups + downs > 0 });
+  rows.push({ k: 'risk model p', v: s.risk ? s.risk.score.toFixed(2) : '—', on: !!s.risk && s.risk.score > 0 });
+  rows.push({ k: 'bank tier', v: s.maxTier, on: s.maxTier !== 'T0' });
+  return rows;
+}
+
+/** the session's state vector: who holds the phone, what's live, what's fading, what was answered */
+function stateRows(s: SessionModel): VarRow[] {
+  const st = [...s.seen.values()];
+  const d = s.decayInfo();
+  const safe = s.trail.filter((t) => t.kind === 'safe').length, risky = s.trail.filter((t) => t.kind === 'risky').length;
+  const fadedN = s.trail.filter((t) => t.kind === 'fade').length;
+  const left = st.length ? st.reduce((a, x) => a + x.scale * x.factor, 0) / st.length : 1;
+  return [
+    { k: 'owner match', v: `${s.owner}%`, on: s.owner < 97 },
+    { k: 'normality', v: `${s.normality}%`, on: s.normality < 97 },
+    { k: 'patterns seen', v: String(st.length), on: st.length > 0 },
+    { k: 'hold / fade', v: `${st.filter((x) => x.holding).length} / ${st.filter((x) => !x.holding && x.factor < 1).length}`, on: d.fading },
+    { k: 'weight left', v: `${Math.round(left * 100)}%`, on: left < 0.999 },
+    { k: 'forgotten', v: String(fadedN), on: fadedN > 0 },
+    { k: 'answers ✓ / ✗', v: `${safe} / ${risky}`, on: safe + risky > 0, col: safe > risky ? SAFE : risky ? RISK : undefined },
+    { k: 'quiet for', v: `${Math.floor(d.quietS)} s`, on: s.seen.size > 0 },
+    { k: 'next step ↓', v: d.nextDropS != null ? `${Math.ceil(d.nextDropS)} s` : '—', on: d.nextDropS != null, col: SAFE },
+    { k: 'floors', v: s.floors.size ? String(s.floors.size) : '0', on: s.floors.size > 0, col: LV_HEX[6] },
+    { k: 'call', v: s.call.state, on: s.call.state === 'connected' || s.call.state === 'ringing' },
+    { k: 'payments', v: String(Object.keys(s.payments).length), on: Object.keys(s.payments).length > 0 },
+    { k: 'guardian', v: s.guardian?.req?.status || '—', on: !!s.guardian?.req },
+  ];
+}
+
+/** a small table of live variables, monospace, lit rows in colour */
+function VarTable({ x, y, title, rows }: { x: number; y: number; title: string; rows: VarRow[] }) {
+  const RH = 20, W2 = 156;
+  return (
+    <g data-vars={title}>
+      <rect x={x - 8} y={y - 18} width={W2 + 16} height={rows.length * RH + 30} rx={12} fill="var(--surface-2)" opacity={0.85} />
+      <text x={x} y={y} fontSize={12} fontWeight={800} fill="var(--muted)" letterSpacing={1.5}>{title}</text>
+      {rows.map((r, i) => (
+        <g key={r.k} data-var={r.k}>
+          <text x={x} y={y + 22 + i * RH} fontSize={13} fontWeight={r.on ? 700 : 500} fill={r.on ? (r.col || 'var(--ink)') : 'var(--muted)'} opacity={r.on ? 1 : 0.7} className="tabular">{r.k}</text>
+          <text x={x + W2} y={y + 22 + i * RH} textAnchor="end" fontSize={13} fontWeight={800} fill={r.on ? (r.col || 'var(--ink)') : 'var(--muted)'} opacity={r.on ? 1 : 0.7} className="tabular">{r.v}</text>
+        </g>
+      ))}
+    </g>
+  );
+}
