@@ -42,7 +42,7 @@ export function LevelColumn({ session }: { session: SessionModel }) {
                 <motion.b key={state === 'current' ? `cur-${level}` : 'n'} initial={state === 'current' ? { scale: 1.6 } : false} animate={{ scale: 1 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 12 }}
                   className={cn('relative font-black leading-none tabular', state === 'current' ? 'text-6xl text-[var(--fg)] compact:text-5xl' : 'text-4xl text-ink compact:text-3xl')}>{l.n}</motion.b>
-                <span className={cn('relative text-lg font-extrabold compact:text-base', state === 'current' ? 'text-[var(--fg)]' : 'text-muted')}>{l.name}</span>
+                <span className="sr-only">{l.name}</span>
               </div>
               {falling && (
                 <span data-falling className="pointer-events-none absolute inset-x-2 inset-y-1 grid place-items-end rounded-2xl border-[3px] border-dashed border-[#2f9e44] pr-3">
