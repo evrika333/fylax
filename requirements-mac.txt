@@ -1,4 +1,4 @@
-# Offline demo on a laptop (no speech models: FYLAX_STT=0). Python 3.11+.
+# Offline demo on a laptop (no speech models: FYLAX_STT=0). Python 3.12+ (numpy 2.5 needs it).
 fastapi==0.165.0
 uvicorn[standard]==0.54.0
 httpx==0.29.0

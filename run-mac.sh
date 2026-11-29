@@ -4,21 +4,27 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 PY=""
-for c in python3.14 python3.13 python3.12 python3.11 python3; do
-  if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)'; then PY="$c"; break; fi
+for c in python3.14 python3.13 python3.12 python3; do
+  if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)'; then PY="$c"; break; fi
 done
 if [ -z "$PY" ]; then
-  echo "Needs Python 3.11 or newer. Install it with:  brew install python@3.12   (or from python.org), then run this again."
+  echo "Needs Python 3.12 or newer. Install it with:  brew install python@3.12   (or from python.org), then run this again."
   exit 1
 fi
-if [ ! -x .venv-mac/bin/python ]; then
-  echo "First run: setting up Python packages (about a minute)…"
+# .venv-mac/.ok marks a finished install: a half-done one (no network…) is redone on the next run
+if [ ! -f .venv-mac/.ok ]; then
+  echo "First run: setting up Python packages (about a minute, needs internet once)…"
+  rm -rf .venv-mac
   "$PY" -m venv .venv-mac
   .venv-mac/bin/python -m pip install --quiet --upgrade pip
-  .venv-mac/bin/python -m pip install --quiet -r requirements-mac.txt
+  if ! .venv-mac/bin/python -m pip install --quiet -r requirements-mac.txt; then
+    echo "Package install failed (internet?). Fix that and run ./run-mac.sh again."
+    exit 1
+  fi
+  touch .venv-mac/.ok
 fi
 PORT="${PORT:-3300}"
-IP="$(ipconfig getifaddr en0 2>/dev/null || true)"
+IP="$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || true)"
 echo
 echo "  Lemon is starting on this Mac:"
 echo "    laptop (split view):  http://localhost:$PORT"
