@@ -9,6 +9,9 @@ import { Badge } from '@/ui/Badge';
 import { Button } from '@/ui/Button';
 import { ScenarioCard } from '@/ui/ScenarioCard';
 import { cn } from '@/ui/cn';
+import { xrayFlag } from '@/core/xray';
+import { useModel } from '@/stores/useModel';
+import { ScanEye } from 'lucide-react';
 
 const DEVICE: Array<[DeviceKey, string]> = [
   ['remote_app', 'remote-access app installed'], ['screen_share', 'screen sharing on'],
@@ -17,6 +20,7 @@ const DEVICE: Array<[DeviceKey, string]> = [
 
 /** The demo controls along the bottom: links for the other devices, call controls, scenarios, reset, more. */
 export function ControlBar({ session, player }: { session: SessionModel; player: ScenarioPlayer }) {
+  useModel(xrayFlag);
   const [open, setOpen] = useState(false);   // the bar is one button until it is expanded
   const [panel, setPanel] = useState<'' | 'scenarios' | 'more'>('');
   const [callerId, setCallerId] = useState('22128000');
@@ -120,6 +124,7 @@ export function ControlBar({ session, player }: { session: SessionModel; player:
           <Button id="arm" size="sm" variant="solid" onClick={() => { player.stop(); session.send({ op: 'arm', scenario: session.scenario, caller_id: callerId, lang }); }}><Phone className="h-4 w-4" />arm call</Button>
           <Button id="end" size="sm" onClick={() => session.send({ op: 'end' })}><PhoneOff className="h-4 w-4" />end</Button>
           <Button id="scnBtn" size="sm" variant="primary" aria-expanded={panel === 'scenarios'} onClick={() => setPanel(panel === 'scenarios' ? '' : 'scenarios')}><Play className="h-4 w-4" fill="currentColor" />scenarios</Button>
+          <Button id="xrayBtn" size="sm" variant={xrayFlag.enabled ? 'outline' : 'ghost'} aria-pressed={xrayFlag.enabled} onClick={() => xrayFlag.toggle()} title="X-ray: show how Lemon adds up the behaviours (key X)"><ScanEye className="h-4 w-4" />x-ray {xrayFlag.enabled ? 'on' : 'off'}</Button>
           <Button id="reset" size="sm" onClick={reset} title="end any call and start again from level 1 (also unfreezes the demo card)"><RotateCcw className="h-4 w-4" />reset</Button>
           <Button id="more" size="sm" variant="ghost" aria-expanded={panel === 'more'} onClick={() => setPanel(panel === 'more' ? '' : 'more')}>settings<ChevronUp className={cn('h-4 w-4 transition-transform', panel === 'more' && 'rotate-180')} /></Button>
         </span>

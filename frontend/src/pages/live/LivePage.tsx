@@ -13,12 +13,17 @@ import { AmbientThreatGlow } from '@/ui/AmbientThreatGlow';
 import { LemonBackdrop } from '@/ui/LemonBackdrop';
 import { LevelFlash } from '@/ui/LevelFlash';
 import { StoryEnding } from '@/features/live/StoryEnding';
+import { XrayFlights } from '@/features/live/xray/XrayFlights';
+import { XrayHero } from '@/features/live/xray/XrayHero';
+import { xrayFlag } from '@/core/xray';
 
 const isPhone = () => innerWidth <= 820 && matchMedia('(pointer: coarse)').matches;
 
 /** The live demo: the customer's phone (left) and Lemon's live view of the session (right). */
 export function LivePage() {
   useModel(session);
+  useModel(xrayFlag);
+  const xray = xrayFlag.enabled;
   const [landing, setLanding] = useState(isPhone);
 
   // the whole page darkens as the threat level rises (tokens in styles/app.css)
@@ -26,6 +31,15 @@ export function LivePage() {
   useEffect(() => { document.documentElement.dataset.level = String(level); }, [level]);
   // a phone opening the site must not take the demo phone's slot
   useEffect(() => { if (!landing) phone.start(); }, [landing]);
+  // X toggles the X-ray (the tanks + flights) and the plain level bar (not while typing in a field)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if ((e.key === 'x' || e.key === 'X') && !e.metaKey && !e.ctrlKey && !e.altKey && !t?.closest('input, textarea, select, [contenteditable]')) xrayFlag.toggle();
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, []);
 
   if (landing) return <MobileLanding onAnyway={() => setLanding(false)} />;
   return (
@@ -35,7 +49,7 @@ export function LivePage() {
       <main id="stage" className="grid min-h-0 grid-cols-[minmax(360px,38%)_minmax(0,1fr)] gap-5 compact:gap-3">
         <PhoneColumn />
         <section id="dash" className="relative grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-3 compact:gap-2">
-          <LevelHero session={session} />
+          {xray ? <XrayHero session={session} /> : <LevelHero session={session} />}
           <div className="grid min-h-0 grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] gap-3 compact:gap-2">
             <LemonView session={session} player={player} />
             <BankView session={session} />
@@ -47,6 +61,7 @@ export function LivePage() {
       <WipeToast session={session} />
       <AmbientThreatGlow />
       <LevelFlash level={session.level} />
+      {xray && <XrayFlights session={session} />}
     </div>
   );
 }
