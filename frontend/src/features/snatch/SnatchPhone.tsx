@@ -36,7 +36,7 @@ export function SnatchPhone({ view: v, model, taps = [], device = false }: { vie
       {!device && <StatusBar tone={light ? 'dark' : 'light'} time={hhmm(now)} />}
       {v.calling && <Calling name={v.calling} onEnd={() => m?.call(null)} />}
       {v.notice && <LemonNotice notice={v.notice} onClose={() => m?.dismissNotice()} />}
-      {v.tip && !v.ibanCheck && <Tip tip={v.tip} onClose={() => m?.closeTip()} />}
+      {v.tip && !v.ibanCheck && <Tip tip={v.tip} onClose={() => m?.closeTip()} onStop={() => m?.stopAfterTip()} />}
       {v.ibanCheck && <IbanCheck check={v.ibanCheck} onAnswer={(yes) => m?.answerIban(yes)} />}
       {v.blocked && <Blocked b={v.blocked} onCall={() => m?.callGuardian()} onClose={() => m?.closeBlocked()} />}
       {v.moneyLock && !v.block && <MoneyLock ml={v.moneyLock} onOk={() => m?.dismissMoneyLock()} />}
@@ -221,6 +221,7 @@ function Bank({ v, m }: { v: SnatchView; m?: SnatchModel }) {
           {field('tIban', 'iban', 'IBAN', { placeholder: 'CY..', autoCapitalize: 'characters' })}
           {field('tAmt', 'amount', 'Amount (€)', { inputMode: 'decimal', placeholder: '0.00' })}
           {v.warnSend && <p id="warnSend" className="rounded-[12px] bg-[#fdecea] p-3 text-[14px] font-semibold text-[#a3261b]">Lemon advises you not to send this payment.</p>}
+          {v.warnSend && <button type="button" id="bCancel" onClick={() => m?.cancelPayment()} className="h-12 rounded-[14px] bg-[#1f7a3d] font-semibold text-white">Cancel payment</button>}
           <button type="button" id="bSend" onClick={() => m?.sendMoney()} className={cn('h-12 rounded-[14px] font-semibold text-white', v.warnSend ? 'bg-[#c62828]' : 'bg-[#123a9c]')}>{v.warnSend ? 'Send anyway' : 'Send'}</button>
           {msg(v.sendMsg, 'sendMsg')}
         </>)}
@@ -302,7 +303,7 @@ function LemonNotice({ notice, onClose }: { notice: NonNullable<SnatchView['noti
 }
 
 /** Level 4: a transfer to a new recipient right after the article. A tip that stays up until it has been read. */
-function Tip({ tip: t, onClose }: { tip: NonNullable<SnatchView['tip']>; onClose: () => void }) {
+function Tip({ tip: t, onClose, onStop }: { tip: NonNullable<SnatchView['tip']>; onClose: () => void; onStop: () => void }) {
   const locked = t.left > 0;
   return (
     <motion.div id="lemonTip" initial={{ y: '100%' }} animate={{ y: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 30 }}
@@ -314,7 +315,9 @@ function Tip({ tip: t, onClose }: { tip: NonNullable<SnatchView['tip']>; onClose
         <li>• Nobody can guarantee €{ARTICLE.stake} → €{ARTICLE.payout} in {ARTICLE.days} days, lemons or not.</li>
         <li>• "Only a few left" is there to rush you. Take your time.</li>
       </ul>
-      <button type="button" id="tipOk" disabled={locked} onClick={onClose} className="mt-5 h-12 w-full rounded-[14px] bg-[#111] text-[16px] font-bold text-white disabled:opacity-35">{locked ? `read this · ${t.left} s` : 'I understand'}</button>
+      {/* a decision point: the safe answer calms Lemon down, carrying on keeps the level */}
+      <button type="button" id="tipStop" disabled={locked} onClick={onStop} className="mt-5 h-12 w-full rounded-[14px] bg-[#1f7a3d] text-[16px] font-bold text-white disabled:opacity-35">{locked ? `read this · ${t.left} s` : "Stop, don't pay"}</button>
+      <button type="button" id="tipOk" disabled={locked} onClick={onClose} className="mt-2 h-11 w-full rounded-[14px] bg-[#eef0f5] text-[15px] font-semibold text-[#111] disabled:opacity-35">I understand, continue</button>
     </motion.div>
   );
 }

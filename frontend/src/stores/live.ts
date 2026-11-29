@@ -26,4 +26,7 @@ phone.on('dash', (cmd) => dashboard.send(cmd));
 session.on('device', (d) => phone.setDevice(d));
 session.on('risk', (r) => phone.setRisk(r.tier));
 
-export function connectLive(): void { dashboard.connect(); }
+export function connectLive(): void {
+  dashboard.connect();
+  setInterval(() => session.tick(), 1000);   // suspicion fades with time: the session's clock
+}

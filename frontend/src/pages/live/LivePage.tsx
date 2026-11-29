@@ -4,7 +4,7 @@ import { useModel } from '@/stores/useModel';
 import { ControlBar } from '@/features/live/ControlBar';
 import { LevelHero } from '@/features/live/LevelHero';
 import { MobileLanding } from '@/features/live/MobileLanding';
-import { BankView } from '@/features/live/BankView';
+import { LevelColumn } from '@/features/live/LevelColumn';
 import { LemonView } from '@/features/live/LemonView';
 import { PhoneColumn } from '@/features/live/PhoneColumn';
 import { TopBar } from '@/features/live/TopBar';
@@ -16,6 +16,8 @@ import { StoryEnding } from '@/features/live/StoryEnding';
 import { XrayFlights } from '@/features/live/xray/XrayFlights';
 import { XrayHero } from '@/features/live/xray/XrayHero';
 import { xrayFlag } from '@/core/xray';
+import { logicFlag } from '@/core/logic';
+import { LogicMap } from '@/features/live/logic/LogicMap';
 
 const isPhone = () => innerWidth <= 820 && matchMedia('(pointer: coarse)').matches;
 
@@ -23,7 +25,9 @@ const isPhone = () => innerWidth <= 820 && matchMedia('(pointer: coarse)').match
 export function LivePage() {
   useModel(session);
   useModel(xrayFlag);
+  useModel(logicFlag);
   const xray = xrayFlag.enabled;
+  const logic = logicFlag.enabled;
   const [landing, setLanding] = useState(isPhone);
 
   // the whole page darkens as the threat level rises (tokens in styles/app.css)
@@ -31,11 +35,13 @@ export function LivePage() {
   useEffect(() => { document.documentElement.dataset.level = String(level); }, [level]);
   // a phone opening the site must not take the demo phone's slot
   useEffect(() => { if (!landing) phone.start(); }, [landing]);
-  // X toggles the X-ray (the tanks + flights) and the plain level bar (not while typing in a field)
+  // X toggles the X-ray (the tanks + flights) and the plain level bar, L the Logic map (not while typing in a field)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
-      if ((e.key === 'x' || e.key === 'X') && !e.metaKey && !e.ctrlKey && !e.altKey && !t?.closest('input, textarea, select, [contenteditable]')) xrayFlag.toggle();
+      if (e.metaKey || e.ctrlKey || e.altKey || t?.closest('input, textarea, select, [contenteditable]')) return;
+      if (e.key === 'x' || e.key === 'X') xrayFlag.toggle();
+      if (e.key === 'l' || e.key === 'L') logicFlag.toggle();   // the Logic map in place of the live charts
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
@@ -50,10 +56,12 @@ export function LivePage() {
         <PhoneColumn />
         <section id="dash" className="relative grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-3 compact:gap-2">
           {xray ? <XrayHero session={session} /> : <LevelHero session={session} />}
-          <div className="grid min-h-0 grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] gap-3 compact:gap-2">
+          {/* the live view stays mounted under the Logic map (the tests and the trace keep running) */}
+          <div className="relative grid min-h-0 grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3 compact:gap-2">
             <LemonView session={session} player={player} />
-            <BankView session={session} />
+            <LevelColumn session={session} />
           </div>
+          {logic && <div className="absolute inset-0 z-20 grid"><LogicMap session={session} /></div>}
           <StoryEnding session={session} />
         </section>
       </main>

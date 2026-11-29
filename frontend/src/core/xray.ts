@@ -3,9 +3,8 @@
  * Pure functions over SessionModel, no DOM. The X-ray can be switched off at runtime (xrayFlag),
  * which brings back the plain level bar + meter.
  */
-import { LEVEL_THRESHOLD, LEVELS, OWNER_LOCK } from '@/data/levels';
+import { LEVEL_THRESHOLD, LEVELS } from '@/data/levels';
 import { Emitter } from './emitter';
-import { tierN } from './format';
 import { PATTERN, type SessionModel } from './session';
 
 /** how many weight units a tank holds at least (thresholds sit at 0.5-1.2); a fuller tank grows its scale so nothing is cut off */
@@ -28,17 +27,17 @@ export interface Tank {
 /** one tank per level: the suspicious behaviours seen (in the order they happened), stacked by weight */
 export function tanks(s: SessionModel): Tank[] {
   const seen = [...s.seen.entries()].sort((a, b) => a[1].rel - b[1].rel);
-  const tier = tierN(s.maxTier);
   return LEVELS.map((l) => {
+    // weights as they stand now: faded with time, cut by the customer's safe answers
     const blocks = seen.filter(([id]) => PATTERN[id]?.level === l.n && PATTERN[id].w > 0)
-      .map(([id, st]) => ({ id, w: PATTERN[id].w, fresh: st.fresh }));
+      .map(([id, st]) => ({ id, w: s.weightNow(id), fresh: st.fresh }));
     const sum = s.evidence[l.n] || 0;
     const threshold = LEVEL_THRESHOLD[l.n] || 0;
     const filled = l.n > 1 && sum >= threshold - 1e-9;
     let forced: Tank['forced'] = '';
     if (!filled && s.level === l.n) {
-      if ((l.n === 7 && tier >= 4) || (l.n === 6 && tier >= 3)) forced = 'bank';
-      else if (l.n === 5 && s.owner < OWNER_LOCK) forced = 'owner';
+      if ((l.n === 7 && (s.floors.has('bank_block') || s.floors.has('guardian_block'))) || (l.n === 6 && s.floors.has('bank_hold'))) forced = 'bank';
+      else if (l.n === 5 && s.floors.has('not_owner')) forced = 'owner';
     }
     const stacked = blocks.reduce((a, b) => a + b.w, 0);
     return { n: l.n, threshold, sum, blocks, filled, forced, scale: Math.max(TANK_MAX, stacked * 1.12) };
@@ -55,8 +54,9 @@ export function bites(s: SessionModel): Bite[] {
   const gone = Math.max(0, 97 - s.normality);
   if (!gone) return [];
   const ids = [...s.seen.entries()].sort((a, b) => a[1].rel - b[1].rel).map(([id]) => id);
-  const own = ids.map((id) => ({ id, size: PATTERN[id]?.own || 0 }));
-  const susp = ids.map((id) => ({ id, size: PATTERN[id]?.level > 1 ? Math.max(0, PATTERN[id].w) * 12 : 0 }));
+  const left = (id: string) => { const st = s.seen.get(id); return st ? st.scale * st.factor : 0; };   // after fading + safe answers
+  const own = ids.map((id) => ({ id, size: (PATTERN[id]?.own || 0) * left(id) }));
+  const susp = ids.map((id) => ({ id, size: PATTERN[id]?.level > 1 ? Math.max(0, s.weightNow(id)) * 12 : 0 }));
   const raw = (s.owner <= 97 - susp.reduce((a, b) => a + b.size, 0) ? own : susp).filter((b) => b.size > 0);
   const total = raw.reduce((a, b) => a + b.size, 0) || 1;
   return raw.map((b) => ({ id: b.id, size: (b.size / total) * gone }));   // scaled to exactly what's gone

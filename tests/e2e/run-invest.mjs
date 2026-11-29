@@ -28,7 +28,7 @@ check('laptop mirrors the phone (first tap was News, not the Lemon card)', await
 check('the News app shows the lemon-grove article', await until(ph, () => /lemon grove/i.test(document.getElementById('sNews')?.textContent || '')));
 check('Lemon view: "Read an investment promise" seen, still level 1', await chip('investment_lure') && await lv(1));
 check('behaviour meter still high after the article', await lap.evaluate(() => parseInt(document.getElementById('owner').textContent.match(/(\d+)%/)[1]) >= 75));
-check('bank view: nothing yet', await lap.evaluate(() => /No account activity/.test(document.getElementById('bankView').textContent)));
+check('level column: level 1 is current', await lap.evaluate(() => document.querySelector('#levelColumn [data-vlevel="1"]')?.dataset.state === 'current'));
 // 2. copies the IBAN: level 2 + a quiet Lemon note
 await ph.tap('#copyIban');
 check('copy IBAN from the news → level 2', await chip('iban_copied') && await lv(2));
@@ -60,7 +60,7 @@ await ph.tap('#tAmt'); await ph.keyboard.type('200');
 await ph.tap('#bSend');
 check('send anyway → blocked on behaviour, then confirmed by the register (reported 12× by 4 banks)', await until(ph, () => /reported 12 times by 4 banks/.test(document.getElementById('blocked')?.textContent || '')));
 check('Lemon view: "Sends anyway after warnings" + register confirmation → level 7', await chip('ignores_warning') && await chip('mule') && await until(lap, () => document.getElementById('lvNum').textContent === '7'));
-check('bank view (no Lemon): 0 alerts, every check green, approved · sent', await until(lap, () => { const t = document.getElementById('bankView').textContent; return document.getElementById('bankAlerts').textContent === '0' && /approved · sent/.test(t) && /result: approved · no alert/.test(t) && !/Lemon|scam|level/i.test(t.replace('the bank on its own', '')); }));
+check('level column: level 7 is current', await until(lap, () => document.querySelector('#levelColumn [data-state="current"]')?.dataset.vlevel === '7'));
 check('behaviour meter: from normal (97%) down to "not normal behaviour"', await lap.evaluate(() => { const t = document.getElementById('owner').textContent; return /not normal behaviour/.test(t) && parseInt(t.match(/(\d+)%/)[1]) < 40; }));
 check('Lemon view counts the behaviours it saw', await lap.evaluate(() => Number(document.querySelector('#lemonCount b').textContent) >= 5));
 await ph.tap('#callGuardian');

@@ -1,6 +1,5 @@
 // The live page with the behaviour scenarios: the banking-trojan and mule scenarios play to level 7, each
-// behaviour shows as a chip under the Lemon view's heartbeat monitor, the bank view (the account as the
-// bank sees it without Lemon) shows nothing from Lemon, no page errors.   FYLAX_URL=http://127.0.0.1:3301 node chk-patterns.mjs
+// behaviour shows as a chip in the Lemon view, the vertical level column follows the level, no page errors.   FYLAX_URL=http://127.0.0.1:3301 node chk-patterns.mjs
 import { chromium } from 'playwright-core';
 const BASE = process.env.FYLAX_URL || 'http://127.0.0.1:3301', OUT = process.env.OUT || '.';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -11,7 +10,7 @@ const errs = []; p.on('pageerror', (e) => errs.push(e.message));
 await p.goto(BASE + '/'); await sleep(2500);
 await p.click('#ctlToggle');   // expand the demo controls
 await p.click('#reset'); await sleep(800);
-check('bank view: no account activity yet', await p.evaluate(() => /No account activity/.test(document.getElementById('bankView').textContent)));
+check('level column: 7 arrows, level 1 current', await p.evaluate(() => document.querySelectorAll('#levelColumn [data-vlevel]').length === 7 && document.querySelector('#levelColumn [data-vlevel="1"]').dataset.state === 'current'));
 const STEPS = { trojan: 10, mule: 7 };
 for (const id of ['trojan', 'mule']) {
   await p.click('#reset'); await sleep(600);
@@ -22,7 +21,7 @@ for (const id of ['trojan', 'mule']) {
   const t = await p.evaluate(() => ({ lv: document.getElementById('lvNum').textContent, bar: document.getElementById('scnBar').textContent, chips: document.querySelectorAll('#events [data-p]').length }));
   check(`scenario ${id} finishes at level 7`, t.lv === '7' && /Finished/.test(t.bar), `level ${t.lv} · ${t.bar.slice(0, 60)}`);
   check(`scenario ${id}: every behaviour shows as a chip`, t.chips >= STEPS[id] - 1, `${t.chips} chips`);
-  check(`bank view shows nothing from Lemon (${id}): no levels, still no account activity`, await p.evaluate(() => { const t = document.getElementById('bankView').textContent; return /No account activity/.test(t) && !/level|Lemon/i.test(t); }));
+  check(`level column follows the level (${id})`, await p.evaluate(() => document.querySelector('#levelColumn [data-state="current"]')?.dataset.vlevel === document.getElementById('lvNum').textContent));
   await p.screenshot({ path: `${OUT}/pat-scn-${id}.png` });
 }
 await p.click('#reset');

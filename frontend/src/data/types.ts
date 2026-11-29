@@ -32,6 +32,12 @@ export interface Pattern {
   w: number;
   /** where the weight comes from: the bank's risk model, the research strength, or the level default */
   wFrom: 'model' | 'research' | 'level';
+  /** a fact that time doesn't wash out (a snatch, a blocked payment): only a safe decision or a reset clears it */
+  sticky?: boolean;
+  /** the customer's answer at one of Lemon's decision points (see DECISION_TREE) */
+  choice?: 'safe' | 'risky';
+  /** a safe choice: the share (0-1) of the suspicion seen before it that it clears at once */
+  relief?: number;
 }
 
 /** A "do this now" step. `do` names a phone action the button performs. */

@@ -52,6 +52,11 @@ export class PreventionLadder {
     return (d?.seen || []).map((id) => PATTERN[id]).filter((p) => p && p.level >= min).sort((a, b) => b.level - a.level).slice(0, n);
   }
 
+  /** the customer's answer at a decision point: a behaviour for the session (safe answers calm it down) */
+  private decide(id: string, note: string): void {
+    this.phone.dash({ op: 'pattern', id, on: true, note });
+  }
+
   private show(o: Overlay): void { this.phone.overlay = o; this.phone.changed(); }
   close(): void { this.phone.overlay = null; this.phone.changed(); }
 
@@ -63,6 +68,12 @@ export class PreventionLadder {
     this.phone.changed();
     if (d.replay || !this.acting) return;
     if (d.owner < OWNER_LOCK && !this.fired.has('owner')) return this.fireOwner(d);
+    if (d.level < prev) {   // calmed down: the steps above the new level can step in again if it rises again
+      if (d.level < 4) this.fired.delete('warn');
+      if (d.level < 5) this.fired.delete('hold');
+      if (d.level < 6) this.fired.delete('voice');
+      if (d.level < 7 && this.phone.guardian?.req?.status !== 'pending') this.fired.delete('guardian');
+    }
     if (!up) return;
     if (d.level >= 4 && !this.fired.has('warn')) this.fireWarn(d);
     if (d.level === 5 && !this.fired.has('hold')) this.fireHold(d);
@@ -117,8 +128,8 @@ export class PreventionLadder {
         kind: 'hold', level: 5, icon: 'pause', title: 'Lemon put the caller on hold', el: 'Η κλήση είναι σε αναμονή', reasons: rs,
         body: ['This call reached ', { b: 'access grab' }, `: ${asked}. Bank of Cyprus never asks for a code or for control of your phone. The caller can't hear you now.`],
         buttons: [
-          { label: 'hang up · κλείστε', tone: 'red', onClick: () => { this.close(); if (this.phone.inCall()) this.phone.hangup(); this.report('hold', 'done', 'you hung up'); } },
-          { label: 'resume the call', tone: 'ghost', onClick: () => { this.close(); this.holdCall(false); this.report('hold', 'done', 'call resumed by you'); } },
+          { label: 'hang up · κλείστε', tone: 'red', onClick: () => { this.close(); if (this.phone.inCall()) this.phone.hangup(); this.report('hold', 'done', 'you hung up'); this.decide('hangs_up', 'He hangs up on the held caller: the safe answer, the suspicion drops.'); } },
+          { label: 'resume the call', tone: 'ghost', onClick: () => { this.close(); this.holdCall(false); this.report('hold', 'done', 'call resumed by you'); this.decide('resumes_call', 'He takes the held caller back.'); } },
         ],
       });
     } else {   // no call to cut: pause sign-ins and account changes, tell the customer (doesn't block the screen)
@@ -211,6 +222,7 @@ export class PreventionLadder {
     if (o) o.buttons = [];
     if (outcome === 'ok') {
       this.report('voice', 'done', 'AI check: customer says it is fine');
+      this.decide('voice_ok', 'The voice check answers fit a normal call.');
       await this.speak(fill(VOICE.ok), run); if (aborted()) return;
       if (this.held) this.holdCall(false);
       return this.close();
@@ -226,9 +238,9 @@ export class PreventionLadder {
       o.title = 'Lemon: this is a scam';
       o.el = 'Πρόκειται για απάτη. Κλείστε το τηλέφωνο.';
       o.buttons = [
-        { label: 'hang up · κλείστε', tone: 'red', onClick: () => { this.close(); if (this.phone.inCall()) this.phone.hangup(); } },
+        { label: 'hang up · κλείστε', tone: 'red', onClick: () => { this.close(); if (this.phone.inCall()) this.phone.hangup(); this.decide('hangs_up', 'He hangs up after the voice check: the safe answer.'); } },
         { label: `ask ${firstName(this.phone.guardianName())} to check`, tone: '', onClick: () => this.fireGuardian(this.last || d, 'the voice check found a scam pattern') },
-        { label: 'continue anyway (not advised)', tone: 'ghost', onClick: () => { this.close(); if (this.held) this.holdCall(false); } },
+        { label: 'continue anyway (not advised)', tone: 'ghost', onClick: () => { this.close(); if (this.held) this.holdCall(false); this.decide('continues_anyway', 'He goes on with the call although the voice check found a scam.'); } },
       ];
     }
     this.phone.ping('bad');

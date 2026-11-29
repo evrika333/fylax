@@ -5,9 +5,16 @@
  * patterns on. Each level collects the weight of its patterns seen; the session's level is the highest
  * level whose evidence passes its threshold (LEVEL_THRESHOLD), raised to 6 on a held payment, 7 on a
  * blocked one. The owner match is 97 minus the `own` of every pattern seen.
+ *
+ * Suspicion is not forever (data/logic.ts DECAY): once nothing suspicious has happened for a few
+ * seconds, every behaviour's weight halves with time (unless it is a state that is still there, or a
+ * sticky fact), and the level steps down one level at a time. The customer's answers at Lemon's
+ * decision points are behaviours too: a risky answer adds weight, a safe one (`relief`) clears a share
+ * of the suspicion at once. tick() moves the clock; the page calls it every second.
  * No DOM here: the UI subscribes to `change`, and the phone's prevention ladder to `level`.
  */
 import { LEVEL_THRESHOLD, LEVELS, OWNER_LOCK, PATTERNS } from '@/data/levels';
+import { DECAY, STATE_SIGNALS, type FloorId } from '@/data/logic';
 import type { Pattern } from '@/data/types';
 import { Emitter } from './emitter';
 import { tierN } from './format';
@@ -20,7 +27,23 @@ import type {
 export const LEVEL = Object.fromEntries(LEVELS.map((l) => [l.n, l]));
 export const PATTERN: Record<string, Pattern> = Object.fromEntries(PATTERNS.map((p) => [p.id, p]));
 
-export interface Seen { rel: number; live: boolean; fresh: boolean }
+export interface Seen {
+  rel: number;
+  live: boolean;
+  fresh: boolean;
+  /** ms clock when it was (last) triggered */
+  at: number;
+  /** what's left after safe decisions cleared part of it (1 = all of it) */
+  scale: number;
+  /** what's left after fading with time (1 = all of it) */
+  factor: number;
+  /** it doesn't fade right now (a state still on, a call still running, or a sticky fact) */
+  holding: boolean;
+}
+/** one step on the session's path: a behaviour, an answer, a level change */
+export interface TrailItem { at: number; rel: number; kind: 'behaviour' | 'safe' | 'risky' | 'up' | 'down' | 'fade'; lv: number; id?: string; text: string }
+/** where the decay clock stands (the Logic view and the X-ray read it) */
+export interface DecayInfo { quietS: number; graceLeftS: number; fading: boolean; target: number; nextDropS: number | null }
 export interface FeedItem { rel: number; lv: number; text: string; ok?: boolean; up?: boolean }
 export interface Narration { scenario: string; step: number; of: number; note: string; lv: number; done?: boolean }
 export interface PreventState { status: PreventStatus; note: string }
@@ -68,6 +91,12 @@ export class SessionModel extends Emitter<SessionEvents> {
 
   // ---- what Lemon concluded
   level = 1;
+  /** the level the evidence + floors point at right now (the level follows it, one step down at a time) */
+  target = 1;
+  /** the floors under the level right now (bank hold, not the owner…) */
+  floors = new Set<FloorId>();
+  /** the path the session took: behaviours, the customer's answers, level changes */
+  readonly trail: TrailItem[] = [];
   /** summed weight of the patterns seen, per level (what the threshold chart shows) */
   evidence: Record<number, number> = {};
   owner = 97;
@@ -93,8 +122,17 @@ export class SessionModel extends Emitter<SessionEvents> {
 
   private t0 = 0;
   private scnT0 = 0;
+  /** ms: the last time something suspicious was triggered (the decay clock starts from here) */
+  private lastActivity = 0;
+  /** ms: the last level change (a drop waits DECAY.stepDownS after it) */
+  private lastStep = 0;
+  /** behaviours that faded while their signal was still on: not counted again until the signal goes off */
+  private readonly faded = new Set<string>();
+  /** the bank tier the guardian released (floors from the bank only count above it) */
+  private releasedTier = 0;
+  private guardianBlocked = false;
 
-  constructor(private readonly sendFn: (cmd: DashboardCommand) => void) { super(); }
+  constructor(private readonly sendFn: (cmd: DashboardCommand) => void, private readonly now: () => number = Date.now) { super(); }
 
   send(cmd: DashboardCommand): void { this.sendFn(cmd); }
 
@@ -129,46 +167,133 @@ export class SessionModel extends Emitter<SessionEvents> {
     return s;
   }
 
-  evaluate(replay: boolean, ev?: object): void {
+  /** a behaviour's weight right now: its weight × what safe decisions left × what time left */
+  weightNow(id: string): number {
+    const st = this.seen.get(id), p = PATTERN[id];
+    return st && p ? p.w * st.scale * st.factor : 0;
+  }
+
+  /** how far the decay clock has run */
+  decayInfo(): DecayInfo {
+    const now = this.now();
+    const quietS = this.lastActivity ? (now - this.lastActivity) / 1000 : 0;
+    const fading = [...this.seen.values()].some((st) => !st.holding && st.factor < 1);
+    const nextDropS = this.target < this.level ? Math.max(0, DECAY.stepDownS - (now - this.lastStep) / 1000) : null;
+    return { quietS, graceLeftS: this.lastActivity ? Math.max(0, DECAY.graceS - quietS) : 0, fading, target: this.target, nextDropS };
+  }
+
+  /** move the clock: suspicion fades and the level steps down (called every second by the page) */
+  tick(): void {
+    if (this.seen.size || this.level > 1) this.evaluate(false, undefined, true);
+  }
+
+  /** what the screens show, coarsely: a tick only re-renders when this changes */
+  private shown = '';
+
+  private trailAdd(t: Omit<TrailItem, 'at'>): void {
+    this.trail.push({ at: this.now(), ...t });
+    if (this.trail.length > 60) this.trail.shift();
+  }
+
+  evaluate(replay: boolean, ev?: object, fromTick = false): void {
+    const now = this.now();
     const live = this.liveSignals();
+    const callOn = live.has('call_live');
     for (const p of PATTERNS) {
       if ((p.unless || []).some((c) => live.has(c))) { this.seen.delete(p.id); continue; }   // e.g. the "unexpected" call was the bank
-      const on = (p.signals || []).some((c) => live.has(c)) || this.simulated.has(p.id);
+      const bySignal = (p.signals || []).some((c) => live.has(c));
+      if (!bySignal) this.faded.delete(p.id);   // its signal went away: a new one counts again
+      const on = (bySignal && !this.faded.has(p.id)) || this.simulated.has(p.id);
       const st = this.seen.get(p.id);
-      if (on && !st) {
-        this.seen.set(p.id, { rel: this.relNow(ev), live: true, fresh: !replay });
-        this.addFeed({ rel: this.relNow(ev), lv: p.level, text: p.label + (this.simulated.has(p.id) && !this.fromScenario.has(p.id) ? ' (demo)' : ''), ok: p.level === 1 });
-      } else if (st) {
+      if (on && !st) this.trigger(p, now, replay, ev);
+      else if (st) {
         if (st.live && !on && p.level > 1) this.addFeed({ rel: this.relNow(ev), lv: p.level, text: `${p.label}: stopped`, ok: true });
         st.live = on;
       }
     }
+    // fading: quiet time after the last suspicious behaviour, then each weight halves per its level's half-life
+    for (const [id, st] of this.seen) {   // forget() deletes while iterating: fine for a Map
+      const p = PATTERN[id];
+      st.holding = !!p.sticky || (st.live && (p.signals || []).some((c) => STATE_SIGNALS.has(c) && live.has(c))) || (p.src === 'call' && callOn && st.live);
+      if (st.holding || replay) { st.factor = 1; continue; }
+      const age = (now - Math.max(st.at, this.lastActivity)) / 1000 - DECAY.graceS;
+      st.factor = age > 0 ? 0.5 ** (age / (DECAY.halfLifeS[p.level] || 30)) : 1;
+      if (st.factor * st.scale < DECAY.goneAt) this.forget(id, p, ev);
+    }
+
     const evidence: Record<number, number> = {};
-    for (const id of this.seen.keys()) { const p = PATTERN[id]; evidence[p.level] = (evidence[p.level] || 0) + p.w; }
+    for (const id of this.seen.keys()) { const p = PATTERN[id]; evidence[p.level] = (evidence[p.level] || 0) + this.weightNow(id); }
     this.evidence = evidence;
-    let lv = 1;
-    for (const l of LEVELS) if (l.n > 1 && (evidence[l.n] || 0) >= LEVEL_THRESHOLD[l.n] - 1e-9) lv = Math.max(lv, l.n);
-    if (tierN(this.maxTier) >= 3) lv = Math.max(lv, 6);
-    const ownerNow = Math.max(3, Math.min(99, 97 - [...this.seen.keys()].reduce((s, id) => s + (PATTERN[id].own || 0), 0)));
-    if (ownerNow < OWNER_LOCK) lv = Math.max(lv, 5);   // not the owner holding the phone: access grab at least
-    if (tierN(this.maxTier) >= 4) lv = 7;
-    if (lv > this.level && !replay) this.addFeed({ rel: this.relNow(ev), lv, text: `level ${lv} · ${LEVEL[lv].name}`, up: true });
-    this.level = lv;
 
     let own = 97;
-    for (const id of this.seen.keys()) own -= PATTERN[id].own || 0;
-    own = Math.max(3, Math.min(99, own));
-    if (own < OWNER_LOCK && this.owner >= OWNER_LOCK && !replay) this.addFeed({ rel: this.relNow(ev), lv: Math.max(5, lv), text: `owner match ${own}%: not Andreas`, up: true });
+    for (const [id, st] of this.seen) own -= (PATTERN[id].own || 0) * st.scale * st.factor;
+    own = Math.round(Math.max(3, Math.min(99, own)));
+
+    // the level the evidence points at, then the floors no evidence can talk down
+    let lv = 1;
+    for (const l of LEVELS) if (l.n > 1 && (evidence[l.n] || 0) >= LEVEL_THRESHOLD[l.n] - 1e-9) lv = Math.max(lv, l.n);
+    const tier = tierN(this.maxTier), bank = tier > this.releasedTier ? tier : 0;
+    const floors = new Set<FloorId>();
+    if (bank >= 3) floors.add('bank_hold');
+    if (bank >= 4) floors.add('bank_block');
+    if (own < OWNER_LOCK) floors.add('not_owner');   // not the owner holding the phone: access grab at least
+    if (this.guardianBlocked) floors.add('guardian_block');
+    if (floors.has('bank_hold')) lv = Math.max(lv, 6);
+    if (floors.has('not_owner')) lv = Math.max(lv, 5);
+    if (floors.has('bank_block') || floors.has('guardian_block')) lv = 7;
+    this.floors = floors;
+    this.target = lv;
+
+    // the level rises at once, and falls one step at a time
+    const was = this.level;
+    if (replay || lv > this.level) this.level = lv;
+    else if (lv < this.level && now - this.lastStep >= DECAY.stepDownS * 1000) this.level -= 1;
+    if (this.level !== was) {
+      this.lastStep = now;
+      if (!replay) {
+        const up = this.level > was;
+        this.addFeed({ rel: this.relNow(ev), lv: this.level, text: `level ${this.level} · ${LEVEL[this.level].name}${up ? '' : ' (calming down)'}`, up, ok: !up });
+        this.trailAdd({ rel: this.relNow(ev), kind: up ? 'up' : 'down', lv: this.level, text: `${up ? '↑' : '↓'} ${this.level} ${LEVEL[this.level].name}` });
+      }
+    }
+
+    if (own < OWNER_LOCK && this.owner >= OWNER_LOCK && !replay) this.addFeed({ rel: this.relNow(ev), lv: Math.max(5, this.level), text: `owner match ${own}%: not Andreas`, up: true });
     this.owner = own;
-    const suspicion = [...this.seen.keys()].reduce((s, id) => s + (PATTERN[id].level > 1 ? Math.max(0, PATTERN[id].w) : 0), 0);
+    const suspicion = [...this.seen.keys()].reduce((sum, id) => sum + (PATTERN[id].level > 1 ? Math.max(0, this.weightNow(id)) : 0), 0);
     this.normality = Math.max(3, Math.min(own, Math.round(97 - suspicion * 12)));
 
+    // a clock tick only tells the screens when something they show moved (a weight by 5%, the level, the floors)
+    const shown = `${this.level}|${this.target}|${own}|${this.normality}|${[...floors].join()}|${[...this.seen.keys()].map((id) => `${id}:${Math.round(this.weightNow(id) * 20)}`).join()}`;
+    const quietTick = fromTick && shown === this.shown;
+    this.shown = shown;
+    if (quietTick) return;
     this.emit('change', undefined);
     this.emit('level', {
       level: this.level, owner: this.owner, replay, seen: [...this.seen.keys()],
-      callLive: live.has('call_live'), realCall: this.call.state === 'connected',
+      callLive: callOn, realCall: this.call.state === 'connected',
       scenario: !!(this.narration && !this.narration.done), amount: this.lastAmount(),
     });
+  }
+
+  /** a behaviour starts: it's remembered, a safe answer clears part of what came before */
+  private trigger(p: Pattern, now: number, replay: boolean, ev?: object): void {
+    const rel = this.relNow(ev);
+    if (p.relief) {
+      for (const st of this.seen.values()) st.scale *= 1 - p.relief;
+      this.lastStep = Math.min(this.lastStep, now - DECAY.stepDownS * 1000 + 1500);   // the first step down comes soon
+    }
+    if (p.w > 0 && p.level > 1) this.lastActivity = now;
+    this.seen.set(p.id, { rel, live: true, fresh: !replay, at: now, scale: 1, factor: 1, holding: false });
+    this.addFeed({ rel, lv: p.level, text: p.label + (this.simulated.has(p.id) && !this.fromScenario.has(p.id) ? ' (demo)' : ''), ok: p.level === 1 || p.w < 0 });
+    if (!replay) this.trailAdd({ rel, kind: p.choice || 'behaviour', lv: p.level, id: p.id, text: p.label });
+  }
+
+  /** a behaviour faded away: forgotten until it happens again */
+  private forget(id: string, p: Pattern, ev?: object): void {
+    this.seen.delete(id);
+    this.simulated.delete(id);
+    if ((p.signals || []).length) this.faded.add(id);
+    if (p.level > 1 && p.w > 0) this.trailAdd({ rel: this.relNow(ev), kind: 'fade', lv: p.level, id, text: `${p.label}: faded` });
   }
 
   lastAmount(): number | null {
@@ -203,6 +328,9 @@ export class SessionModel extends Emitter<SessionEvents> {
     this.held = false;
     this.owner = 97;
     this.normality = 97;
+    this.level = 1; this.target = 1; this.floors = new Set();
+    this.lastActivity = 0; this.lastStep = 0; this.releasedTier = 0; this.guardianBlocked = false;
+    this.faded.clear(); this.trail.length = 0;
     if (this.guardian) this.guardian = { ...this.guardian, req: null };
     if (why) this.emit('reset', { why });   // the phone clears its Lemon overlays + lock
     this.riskCodes.clear(); this.simulated.clear(); this.fromScenario.clear(); this.seen.clear(); this.done.clear();
@@ -331,6 +459,8 @@ export class SessionModel extends Emitter<SessionEvents> {
   private onPrevent(m: { step: PreventStepId; status: PreventStatus; note?: string; rel?: number }, replay: boolean): void {
     const was = this.prevent[m.step]?.status;
     this.prevent[m.step] = { status: m.status, note: m.note || '' };
+    // the lockdown lifted (right passcode, or the guardian): the owner is back, most suspicion clears
+    if (m.step === 'owner' && m.status === 'done' && was !== 'done' && !this.seen.has('owner_back')) { this.simulated.add('owner_back'); this.evaluate(replay, m); }
     const lv = ({ warn: 4, hold: 5, voice: 6, guardian: 7, owner: 5 } as Record<string, number>)[m.step] || this.level;
     if (!replay && m.status !== was && m.note) this.addFeed({ rel: this.relNow(m), lv, text: `Lemon: ${m.note}`, ok: m.status === 'done' });
     this.emit('change', undefined);
@@ -338,6 +468,13 @@ export class SessionModel extends Emitter<SessionEvents> {
 
   private onGuardian(m: GuardianInfo & { status: string; rel?: number }, replay: boolean): void {
     this.guardian = { guardian: m.guardian, req: m.req, online: m.online, customer: m.customer };
+    // the guardian's answer is a decision too: approve releases the bank's hold, block freezes everything
+    if (m.status === 'approve' && !this.seen.has('guardian_ok')) {
+      this.releasedTier = tierN(this.maxTier);
+      this.simulated.add('guardian_ok');
+      this.evaluate(replay, m);
+    }
+    if (m.status === 'block' && !this.guardianBlocked) { this.guardianBlocked = true; this.evaluate(replay, m); }
     if (!replay && m.req && ['approve', 'block', 'call'].includes(m.status)) {
       const what = ({ approve: 'approved', block: 'blocked + froze the card', call: 'is calling Andreas' } as Record<string, string>)[m.status];
       this.addFeed({ rel: this.relNow(m), lv: 7, text: `guardian ${m.guardian.name}: ${what}`, ok: true });

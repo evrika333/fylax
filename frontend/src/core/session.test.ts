@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LEVEL_THRESHOLD, OWNER_LOCK, PATTERNS } from '@/data/levels';
 import type { Pattern } from '@/data/types';
+import { DECAY } from '@/data/logic';
 import { SessionModel } from './session';
 
 const fresh = () => new SessionModel(() => {});
@@ -34,15 +35,17 @@ describe('SessionModel level rule', () => {
     });
   }
 
-  it('drops back when the patterns are switched off', () => {
-    const s = fresh();
+  it('drops back, one level at a time, when the patterns are switched off', () => {
+    let t = 1_000_000;
+    const s = new SessionModel(() => {}, () => t);
     const ps = plain(4);
     let sum = 0;
     for (const p of ps) { on(s, p.id); sum += p.w; if (sum >= LEVEL_THRESHOLD[4]) break; }
     expect(s.level).toBe(4);
     for (const id of Array.from(s.seen.keys())) off(s, id);   // a copy: off() deletes from the map
-    expect(s.level).toBe(1);
     expect(s.seen.size).toBe(0);
+    expect(s.target).toBe(1);
+    for (const want of [3, 2, 1]) { t += DECAY.stepDownS * 1000; s.tick(); expect(s.level).toBe(want); }
   });
 
   it('takes the highest level that passes, not the sum of all levels', () => {

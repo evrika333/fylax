@@ -180,7 +180,8 @@ export const PATTERNS: Pattern[] = [
     "label": "Sends anyway after Lemon's warnings",
     "hint": "presses Send on a payment Lemon warned about (tip, question, \"please don't send\"): stopped on behaviour alone",
     "w": 1.2,
-    "wFrom": "level"
+    "wFrom": "level",
+    "sticky": true
   },
   {
     "id": "confirms_article",
@@ -732,7 +733,8 @@ export const PATTERNS: Pattern[] = [
     "hint": "accelerometer + gyro: a sudden jolt and spin. Lemon goes into lockdown",
     "own": 60,
     "w": 0.9,
-    "wFrom": "level"
+    "wFrom": "level",
+    "sticky": true
   },
   {
     "id": "new_place",
@@ -1124,7 +1126,8 @@ export const PATTERNS: Pattern[] = [
     "hint": "someone who doesn't know the code tries to unlock the phone after a lockdown",
     "own": 10,
     "w": 1.4,
-    "wFrom": "level"
+    "wFrom": "level",
+    "sticky": true
   },
   {
     "id": "contact_change",
@@ -1485,7 +1488,8 @@ export const PATTERNS: Pattern[] = [
     ],
     "ref": "TXN-06",
     "w": 2.5,
-    "wFrom": "model"
+    "wFrom": "model",
+    "sticky": true
   },
   {
     "id": "stopped",
@@ -1497,7 +1501,8 @@ export const PATTERNS: Pattern[] = [
       "payment_held"
     ],
     "w": 2,
-    "wFrom": "level"
+    "wFrom": "level",
+    "sticky": true
   },
   {
     "id": "drain",
@@ -1606,7 +1611,18 @@ export const PATTERNS: Pattern[] = [
     "ref": "TXN-14",
     "w": 1.2,
     "wFrom": "research"
-  }
+  },
+  // ---- the customer's answers at Lemon's decision points (DECISION_TREE in data/logic.ts)
+  { "id": "heeds_tip", "level": 4, "src": "app", "label": "Stops after Lemon's tip", "hint": "closes the transfer when Lemon's tip asks him to think first: the suspicion seen so far halves", "w": -0.8, "wFrom": "level", "choice": "safe", "relief": 0.5 },
+  { "id": "continues_after_tip", "level": 4, "src": "app", "label": "Carries on after Lemon's tip", "hint": "reads the tip and goes on with the payment to the new payee", "w": 0.3, "wFrom": "level", "choice": "risky" },
+  { "id": "hangs_up", "level": 5, "src": "call", "label": "Hangs up on the caller", "hint": "ends the call when Lemon holds the caller or the voice check finds a scam", "w": -1.0, "wFrom": "level", "choice": "safe", "relief": 0.6 },
+  { "id": "resumes_call", "level": 5, "src": "call", "label": "Takes the held caller back", "hint": "resumes the call Lemon put on hold", "w": 0.5, "wFrom": "level", "choice": "risky" },
+  { "id": "denies_article", "level": 6, "src": "app", "label": "Says the IBAN isn't from the article", "hint": "answers \"no\" although Lemon saw the IBAN come from the article: a sign of coaching or of not wanting to be stopped", "w": 1.3, "wFrom": "level", "choice": "risky" },
+  { "id": "cancels_payment", "level": 6, "src": "payment", "label": "Cancels the payment Lemon warned about", "hint": "presses Cancel instead of Send anyway: most of the suspicion clears and the level steps down", "w": -1.2, "wFrom": "level", "choice": "safe", "relief": 0.65 },
+  { "id": "voice_ok", "level": 6, "src": "call", "label": "Voice check: sounds like a normal call", "hint": "the answers to Lemon's voice check don't fit a scam", "w": -0.8, "wFrom": "level", "choice": "safe", "relief": 0.5 },
+  { "id": "continues_anyway", "level": 7, "src": "call", "label": "Goes on after the voice check found a scam", "hint": "chooses \"continue anyway\" after Lemon's voice check said this is a scam", "w": 1.3, "wFrom": "level", "choice": "risky" },
+  { "id": "guardian_ok", "level": 7, "src": "account", "label": "The guardian approved", "hint": "the guardian looked at it and said it's fine: the block lifts", "w": -1.0, "wFrom": "level", "choice": "safe", "relief": 0.75 },
+  { "id": "owner_back", "level": 5, "src": "device", "label": "The owner unlocked with the passcode", "hint": "the right passcode on the lockdown screen: it's the owner again", "w": -1.0, "wFrom": "level", "choice": "safe", "relief": 0.9 },
 ];
 
 /** "Do this now" steps per level (what the customer should do). */

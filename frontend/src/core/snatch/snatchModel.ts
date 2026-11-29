@@ -440,11 +440,39 @@ export class SnatchModel extends Emitter<SnatchEvents> {
     }
   }
 
+  /** the tip's "I understand, continue": the risky branch, he goes on with the payment */
   closeTip(): void {
     if (!this.view.tip || this.view.tip.left > 0) return;
     clearInterval(this.tipTimer);
     this.lure.lastInput = Date.now();
     this.set({ tip: null });
+    this.pattern('continues_after_tip', 'He reads the tip and carries on with the payment to the new payee.', INVEST_SCENARIO);
+  }
+
+  /** the tip's "stop, don't pay": the safe branch. The transfer closes and Lemon calms down. */
+  stopAfterTip(): void {
+    if (!this.view.tip || this.view.tip.left > 0) return;
+    clearInterval(this.tipTimer);
+    this.pattern('heeds_tip', 'He listens to the tip and closes the transfer: the safe answer. Half the suspicion clears, the level steps down.', INVEST_SCENARIO);
+    this.calmDown('Good call', 'Transfer closed. Lemon calms down; it watches a little longer, just in case.');
+  }
+
+  /** the red "Cancel payment" next to "Send anyway": the safe branch at level 6 */
+  cancelPayment(): void {
+    if (!this.view.warnSend) return;
+    this.pattern('cancels_payment', 'He cancels the payment Lemon warned about: the safe answer. Most of the suspicion clears, the level steps down.', INVEST_SCENARIO);
+    this.calmDown('Payment cancelled', 'Nothing was sent. Lemon calms down step by step.');
+  }
+
+  /**
+   * After a safe answer: back to the bank's home screen, and the story's checks can fire again,
+   * so if he comes back to the same payment later, Lemon steps in again (from the level it has fallen to).
+   */
+  private calmDown(title: string, body: string): void {
+    for (const id of ['bank_after_news', 'lure_to_payment', 'iban_from_article', 'hesitates_after_article', 'rechecks_article', 'confirms_article', 'denies_article', 'continues_after_tip', 'heeds_tip', 'cancels_payment']) this.sent.delete(id);
+    this.lure.lastInput = Date.now();
+    this.set({ tip: null, ibanCheck: null, warnSend: false, bankView: 'home', form: { name: '', iban: '', amount: '' }, sendMsg: null });
+    this.notify(title, body, 'info', 7000);
   }
 
   /** the IBAN of the article lands in the transfer: Lemon asks, and the answers stay locked until it has been read */
@@ -466,7 +494,12 @@ export class SnatchModel extends Emitter<SnatchEvents> {
     clearInterval(this.readTimer);
     this.set({ ibanCheck: null });
     this.lure.lastInput = Date.now();
-    if (fromArticle) this.pattern('confirms_article', `He confirms: the IBAN is from the lemon-grove article promising €${ARTICLE.payout} for €${ARTICLE.stake}. Lemon advises him not to send.`, INVEST_SCENARIO);
+    if (!fromArticle) {   // the risky branch: Lemon saw where the IBAN came from
+      this.pattern('denies_article', `He answers "no, I know this payee", but Lemon saw the IBAN come straight from the article. Saying no doesn't make it safe.`, INVEST_SCENARIO);
+      this.set({ warnSend: true });
+      return this.notify('Lemon · the IBAN came from the article', `You copied it from the lemon-grove article a moment ago. If someone told you to say otherwise, that's a scam sign.`, 'stop', 12000);
+    }
+    this.pattern('confirms_article', `He confirms: the IBAN is from the lemon-grove article promising €${ARTICLE.payout} for €${ARTICLE.stake}. Lemon advises him not to send.`, INVEST_SCENARIO);
   }
 
   /** "send anyway": Lemon checks the recipient with the banks' shared scam-account API, and blocks */
