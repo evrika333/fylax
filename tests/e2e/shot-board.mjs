@@ -4,7 +4,7 @@ import path from 'node:path';
 const BASE = process.env.FYLAX_URL || 'http://127.0.0.1:3301', OUT = process.env.OUT || path.join(path.dirname(new URL(import.meta.url).pathname), 'out');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const W = Number(process.env.W || 1280), H = Number(process.env.H || 720);
-const b = await chromium.launch({ args: ['--disable-gpu'] });
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']   /* --disable-gpu crashed headless Chrome here (trap int3) */ });
 const lap = await b.newPage({ viewport: { width: W, height: H } });
 const ph = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
 const errs = []; for (const p of [lap, ph]) p.on('pageerror', (e) => errs.push(e.message));
