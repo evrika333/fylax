@@ -12,4 +12,4 @@ onnxruntime==1.32.0
 faster-whisper==1.2.1
 ctranslate2==4.9.1
 # optional LLM judge
-anthropic==2.14.0
+anthropic==2.16.0
