@@ -1,6 +1,6 @@
 # Lemon (formerly Fylax) runtime (Python 3.12+; tested on 3.14). Versions as tested on 2026-11-27.
 # Development tools (pytest, ruff): requirements-dev.txt
-fastapi==0.165.0
+fastapi==0.168.1
 uvicorn==0.54.0
 httpx==0.29.0
 python-dotenv==1.2.4
